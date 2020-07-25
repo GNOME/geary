@@ -95,6 +95,14 @@
                 <property name="accelerator">&lt;Shift&gt;Delete &lt;Shift&gt;BackSpace</property>
               </object>
             </child>
+            <child>
+              <object class="GtkShortcutsShortcut">
+                <property name="visible">True</property>
+                <property name="title"
+                          translatable="yes" context="shortcut window">Show remote images of the most recent mail</property>
+                <property name="accelerator">&lt;primary&gt;I</property>
+              </object>
+            </child>
           </object>
         </child>
         <child>

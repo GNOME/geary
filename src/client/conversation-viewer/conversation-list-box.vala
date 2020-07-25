@@ -1027,6 +1027,33 @@ public class ConversationListBox : Adw.Bin, Geary.BaseInterface {
             });
     }
 
+    /**
+     * Shows the remote images for the newest visible message that has
+     * blocked remote images.
+     */
+    public void show_remote_images() {
+        ConversationMessage? target = get_remote_images_target();
+        if (target != null) {
+            target.show_remote_images();
+        }
+    }
+
+    private ConversationMessage? get_remote_images_target() {
+        ConversationMessage? newest = null;
+        message_view_iterator().foreach((msg_view) => {
+            if (msg_view.can_show_remote_images && this.is_email_visible(msg_view)) {
+                if (newest == null ||
+                    (msg_view.header_date != null &&
+                     (newest.header_date == null ||
+                      msg_view.header_date.compare(newest.header_date) > 0))) {
+                    newest = msg_view;
+                }
+            }
+            return true;
+        });
+        return newest;
+    }
+
     /** Returns the email row for the given id, if any. */
     internal EmailRow? get_email_row_by_id(Geary.EmailIdentifier id) {
         return this.email_rows.get(id);
@@ -1431,6 +1458,43 @@ public class ConversationListBox : Adw.Bin, Geary.BaseInterface {
             is_in_folder && use == DRAFTS // ||
             //email.flags.is_draft()
         );
+    }
+
+    /**
+     * Returns true if an email takes up >50% of the viewport or is at least 50% visible
+     */
+    private bool is_email_visible(ConversationMessage msg_view) {
+        Gtk.Adjustment? listbox_adj = this.listbox.get_adjustment();
+        if (listbox_adj == null) {
+            return false;
+        }
+
+        Graphene.Rect msg_bounds;
+        if (!msg_view.compute_bounds(this.listbox, out msg_bounds)) {
+            return false;
+        }
+
+        // viewport bounds
+        int v_top = (int) listbox_adj.value;
+        int v_height = (int) listbox_adj.page_size;
+        int v_btm = v_top + v_height;
+        // email bounds
+        int m_top = (int) msg_bounds.origin.y;
+        int m_height = (int) msg_bounds.size.height;
+        int m_btm = m_top + m_height;
+
+        // not in the viewport
+        if (m_btm < v_top || v_btm < m_top) {
+            return false;
+        }
+
+        // find visible part
+        int start = m_top < v_top ? v_top : m_top;
+        int stop = v_btm < m_btm ? v_btm : m_btm;
+        int range = stop - start;
+
+        // visible part is >50% of the mail OR takes >50% of the viewport
+        return range >= 0.5 * m_height || range >= 0.5 * v_height;
     }
 
     private ConversationEmail action_target_to_view(GLib.Variant target) {

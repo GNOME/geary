@@ -27,6 +27,7 @@ public class Application.MainWindow :
     public const string ACTION_SEARCH = "search";
     public const string ACTION_SELECT_INBOX = "select-inbox";
     public const string ACTION_SHOW_COPY_MENU = "show-copy-menu";
+    public const string ACTION_SHOW_REMOTE_IMAGES = "show-remote-images";
     public const string ACTION_TOGGLE_JUNK = "toggle-conversation-junk";
     public const string ACTION_TRASH_CONVERSATION = "trash-conversation";
     public const string ACTION_ZOOM = "zoom";
@@ -64,6 +65,8 @@ public class Application.MainWindow :
         { ACTION_TOGGLE_JUNK, on_mark_as_junk_toggle },
         // Message viewer
         { ACTION_ZOOM, on_zoom, "s" },
+        // Conversation message
+        { ACTION_SHOW_REMOTE_IMAGES, on_show_remote_images }
     };
 
     private const int UPDATE_UI_INTERVAL = 60;
@@ -86,6 +89,11 @@ public class Application.MainWindow :
         );
         owner.add_window_accelerators(
             ACTION_ZOOM+("('normal')"), { "<Ctrl>0" }
+        );
+
+        // Show remote images
+        owner.add_window_accelerators(
+            ACTION_SHOW_REMOTE_IMAGES, { "<Ctrl>i" }
         );
     }
 
@@ -356,7 +364,6 @@ public class Application.MainWindow :
             break;
         }
     }
-
 
     internal MainWindow(Client application) {
         Object(
@@ -2472,6 +2479,13 @@ public class Application.MainWindow :
                 Geary.Collection.single(target.id));
         } catch (GLib.Error err) {
             handle_error(source.account.information, err);
+        }
+    }
+
+    private void on_show_remote_images() {
+        ConversationListBox? view = this.conversation_viewer.current_list;
+        if (view != null) {
+            view.show_remote_images();
         }
     }
 }

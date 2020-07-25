@@ -435,7 +435,6 @@ public class ConversationMessage : Gtk.Box, Geary.BaseInterface {
      */
     public signal void content_loaded();
 
-
     /**
      * Constructs a new view from an email's headers and body.
      *
@@ -656,6 +655,10 @@ public class ConversationMessage : Gtk.Box, Geary.BaseInterface {
         if (this.web_view == null)
             initialize_web_view();
         return yield web_view.get_selection_for_find();
+    }
+
+    public GLib.DateTime? header_date {
+        get { return this.local_date; }
     }
 
     /**
@@ -1017,6 +1020,27 @@ public class ConversationMessage : Gtk.Box, Geary.BaseInterface {
         this.date.set_text(date_text);
         this.date.set_tooltip_text(date_tooltip);
     }
+
+    /**
+     * Shows the remote images in this email.
+     */
+    public void show_remote_images() {
+        show_images(true);
+    }
+
+    /**
+     * Returns true if the message is expanded and has blocked remote images.
+     */
+    public bool can_show_remote_images {
+        get {
+            return (
+                this.body_revealer.child_revealed &&
+                !this.load_remote_resources &&
+                this.remote_images_info_bar != null
+            );
+        }
+    }
+
 
     private SimpleAction add_action(string name, bool enabled, VariantType? type = null) {
         SimpleAction action = new SimpleAction(name, type);
