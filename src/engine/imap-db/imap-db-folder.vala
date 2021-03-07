@@ -17,25 +17,6 @@
 
 private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
 
-    /**
-     * Fields required for a message to be stored in the database.
-     */
-    public const Geary.Email.Field REQUIRED_FIELDS = (
-        // Required for primary duplicate detection done with properties
-        Email.Field.PROPERTIES |
-        // Required for secondary duplicate detection via UID
-        Email.Field.REFERENCES |
-        // Required to ensure the unread count is up to date and so
-        // that when moving a message, the new copy turns back up as
-        // being not deleted.
-        Email.Field.FLAGS
-    );
-
-    /**
-     * Fields required for a message to be considered for full-text indexing.
-     */
-    public const Geary.Email.Field REQUIRED_FTS_FIELDS = Geary.Email.REQUIRED_FOR_MESSAGE;
-
     private const int LIST_EMAIL_WITH_MESSAGE_CHUNK_COUNT = 10;
     private const int LIST_EMAIL_METADATA_COUNT = 100;
     private const int LIST_EMAIL_FIELDS_CHUNK_COUNT = 500;
@@ -48,7 +29,7 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
     private const int MINIMUM_MESSAGES_TO_RETAIN_DURING_GC = 100;
 
     [Flags]
-    public enum ListFlags {
+    public enum LoadFlags {
         NONE = 0,
         PARTIAL_OK,
         INCLUDE_MARKED_FOR_REMOVE,
@@ -56,7 +37,30 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
         OLDEST_TO_NEWEST,
         ONLY_INCOMPLETE;
 
-        public bool is_all_set(ListFlags flags) {
+        public static LoadFlags from_folder_get(Geary.Folder.GetFlags flags) {
+            LoadFlags result = NONE;
+            if (Geary.Folder.GetFlags.INCLUDING_PARTIAL in flags) {
+                result |= PARTIAL_OK;
+            }
+            return result;
+        }
+
+        public static LoadFlags from_folder_list(Geary.Folder.ListFlags flags) {
+            LoadFlags result = NONE;
+
+            if (flags.is_all_set(Geary.Folder.ListFlags.INCLUDING_ID))
+                result |= INCLUDING_ID;
+
+            if (flags.is_all_set(Geary.Folder.ListFlags.INCLUDING_PARTIAL))
+                result |= PARTIAL_OK;
+
+            if (flags.is_all_set(Geary.Folder.ListFlags.OLDEST_TO_NEWEST))
+                result |= OLDEST_TO_NEWEST;
+
+            return result;
+        }
+
+        public bool is_all_set(LoadFlags flags) {
             return (this & flags) == flags;
         }
 
@@ -64,17 +68,6 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
             return is_all_set(INCLUDE_MARKED_FOR_REMOVE);
         }
 
-        public static ListFlags from_folder_flags(Geary.Folder.ListFlags flags) {
-            ListFlags result = NONE;
-
-            if (flags.is_all_set(Geary.Folder.ListFlags.INCLUDING_ID))
-                result |= INCLUDING_ID;
-
-            if (flags.is_all_set(Geary.Folder.ListFlags.OLDEST_TO_NEWEST))
-                result |= OLDEST_TO_NEWEST;
-
-            return result;
-        }
     }
 
     private class LocationIdentifier {
@@ -91,14 +84,16 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
         }
     }
 
+    internal Geary.Folder.Path path { get; private set; }
+
+    internal Geary.Imap.FolderProperties properties { get; set; }
+
     protected int manual_ref_count { get; protected set; }
 
     private Geary.Db.Database db;
-    private Geary.FolderPath path;
     private GLib.File attachments_path;
     private string account_owner_email;
     private int64 folder_id;
-    private Geary.Imap.FolderProperties properties;
 
     /**
      * Fired after one or more emails have been fetched with all Fields, and
@@ -106,14 +101,9 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
      */
     public signal void email_complete(Gee.Collection<Geary.EmailIdentifier> email_ids);
 
-    /**
-     * Fired when an email's unread (aka seen) status has changed.  This allows the account to
-     * change the unread count for other folders that contain the email.
-     */
-    public signal void unread_updated(Gee.Map<ImapDB.EmailIdentifier, bool> unread_status);
 
     internal Folder(Geary.Db.Database db,
-                    Geary.FolderPath path,
+                    Geary.Folder.Path path,
                     GLib.File attachments_path,
                     string account_owner_email,
                     int64 folder_id,
@@ -127,25 +117,56 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
         this.properties = properties;
     }
 
-    public unowned Geary.FolderPath get_path() {
-        return path;
-    }
-
-    public Geary.Imap.FolderProperties get_properties() {
-        return properties;
-    }
-
-    internal void set_properties(Geary.Imap.FolderProperties properties) {
-        this.properties = properties;
-    }
-
-    public async int get_email_count_async(ListFlags flags, Cancellable? cancellable) throws Error {
+    public async int get_email_count_async(LoadFlags flags,
+                                           GLib.Cancellable? cancellable)
+        throws GLib.Error {
         int count = 0;
-        yield db.exec_transaction_async(Db.TransactionType.RO, (cx) => {
-            count = do_get_email_count(cx, flags, cancellable);
+        yield db.exec_transaction_async(
+            RO,
+            (cx) => {
+                Db.Statement stmt = cx.prepare(
+                    "SELECT COUNT(*) FROM MessageLocationTable WHERE folder_id=?");
+                stmt.bind_rowid(0, folder_id);
 
-            return Db.TransactionOutcome.SUCCESS;
-        }, cancellable);
+                Db.Result results = stmt.exec(cancellable);
+                if (!results.finished) {
+                    count = results.int_at(0);
+                    if (!flags.include_marked_for_remove()) {
+                        count -= do_get_marked_removed_count(cx, cancellable);
+                    }
+                }
+                return SUCCESS;
+            },
+            cancellable
+        );
+
+        return count;
+    }
+
+    public async int get_email_unread_async(GLib.Cancellable? cancellable)
+        throws GLib.Error {
+        int count = 0;
+        yield db.exec_transaction_async(
+            RO,
+            (cx) => {
+                Db.Statement stmt = cx.prepare(
+                    """
+                    SELECT COUNT(*) FROM MessageLocationTable
+                    WHERE folder_id = ?
+                      AND remove_marker <> ?
+                      AND message_id IN (SELECT rowid FROM MessageSearchTable WHERE MessageSearchTable MATCH '{flags} : UNREAD')
+                    """
+                );
+                stmt.bind_rowid(0, folder_id);
+                stmt.bind_bool(1, true);
+                Db.Result results = stmt.exec(cancellable);
+                if (!results.finished) {
+                    count = results.int_at(0);
+                }
+                return SUCCESS;
+            },
+            cancellable
+        );
 
         return count;
     }
@@ -280,7 +301,6 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
     // not be able to find them after this function.  Be warned.
     public async Gee.Map<Email, bool>
         create_or_merge_email_async(Gee.Collection<Email> emails,
-                                    bool update_totals,
                                     ContactHarvester harvester,
                                     GLib.Cancellable? cancellable)
         throws GLib.Error {
@@ -293,16 +313,13 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
             Gee.List<Geary.Email> slice = list.slice(index, stop);
 
             Gee.ArrayList<Geary.EmailIdentifier> complete_ids = new Gee.ArrayList<Geary.EmailIdentifier>();
-            int total_unread_change = 0;
             yield db.exec_transaction_async(Db.TransactionType.RW, (cx) => {
                 foreach (Geary.Email email in slice) {
                     Geary.Email.Field pre_fields;
                     Geary.Email.Field post_fields;
-                    int unread_change = 0;
                     bool created = do_create_or_merge_email(
                         cx, email,
                         out pre_fields, out post_fields,
-                        ref unread_change,
                         cancellable
                     );
 
@@ -312,23 +329,10 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
                     // have all the fields but after the create/merge now does
                     if (post_fields.is_all_set(Geary.Email.Field.ALL) && !pre_fields.is_all_set(Geary.Email.Field.ALL))
                         complete_ids.add(email.id);
-
-                    if (update_totals) {
-                        // Update unread count in DB.
-                        do_add_to_unread_count(cx, unread_change, cancellable);
-                        total_unread_change += unread_change;
-                    }
                 }
 
                 return Db.TransactionOutcome.COMMIT;
             }, cancellable);
-
-            if (update_totals) {
-                // Update the email_unread properties.
-                properties.set_status_unseen(
-                    (properties.email_unread + total_unread_change).clamp(0, int.MAX)
-                );
-            }
 
             if (complete_ids.size > 0)
                 email_complete(complete_ids);
@@ -394,15 +398,21 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
         return contained_ids.values;
     }
 
-    public async Gee.List<Geary.Email>? list_email_by_id_async(ImapDB.EmailIdentifier? initial_id,
-        int count, Geary.Email.Field required_fields, ListFlags flags, Cancellable? cancellable)
-        throws Error {
-        if (count <= 0)
-            return null;
+    public async Gee.List<Geary.Email> list_email_by_id_async(
+        ImapDB.EmailIdentifier? initial_id,
+        int count,
+        Email.Field required_fields,
+        LoadFlags flags,
+        GLib.Cancellable? cancellable
+    ) throws GLib.Error {
+        var results = new Gee.LinkedList<Email>();
+        if (count <= 0) {
+            return results;
+        }
 
-        bool including_id = flags.is_all_set(ListFlags.INCLUDING_ID);
-        bool oldest_to_newest = flags.is_all_set(ListFlags.OLDEST_TO_NEWEST);
-        bool only_incomplete = flags.is_all_set(ListFlags.ONLY_INCOMPLETE);
+        bool including_id = flags.is_all_set(LoadFlags.INCLUDING_ID);
+        bool oldest_to_newest = flags.is_all_set(LoadFlags.OLDEST_TO_NEWEST);
+        bool only_incomplete = flags.is_all_set(LoadFlags.ONLY_INCOMPLETE);
 
         // Break up work so all reading isn't done in single transaction that locks up the
         // database ... first, gather locations of all emails in database
@@ -413,10 +423,12 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
             if (initial_id != null) {
                 // use INCLUDE_MARKED_FOR_REMOVE because this is a ranged list ...
                 // do_results_to_location() will deal with removing EmailIdentifiers if necessary
-                LocationIdentifier? location = do_get_location_for_id(cx, initial_id,
-                    ListFlags.INCLUDE_MARKED_FOR_REMOVE, cancellable);
-                if (location == null)
-                    return Db.TransactionOutcome.DONE;
+                LocationIdentifier? location = do_get_location_for_id(
+                    cx, initial_id, INCLUDE_MARKED_FOR_REMOVE, cancellable
+                );
+                if (location == null) {
+                    throw new EngineError.NOT_FOUND("Initial id not found");
+                }
 
                 start_uid = location.uid;
 
@@ -470,128 +482,35 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
         if (only_incomplete)
             locations = yield remove_complete_locations_in_chunks_async(locations, cancellable);
 
-        // Next, read in email in chunks
-        return yield list_email_in_chunks_async(locations, required_fields, flags, cancellable);
+        yield list_email_in_chunks_async(
+            locations, results, required_fields, flags, true, cancellable
+        );
+        return results;
     }
 
-    // ListFlags.OLDEST_TO_NEWEST is ignored.  INCLUDING_ID means including *both* identifiers.
-    // Without this flag, neither are considered as part of the range.
-    public async Gee.List<Geary.Email>? list_email_by_range_async(ImapDB.EmailIdentifier start_id,
-        ImapDB.EmailIdentifier end_id, Geary.Email.Field required_fields, ListFlags flags, Cancellable? cancellable)
-        throws Error {
-        bool including_id = flags.is_all_set(ListFlags.INCLUDING_ID);
-
-        // Break up work so all reading isn't done in single transaction that locks up the
-        // database ... first, gather locations of all emails in database
-        Gee.List<LocationIdentifier>? locations = null;
-        yield db.exec_transaction_async(Db.TransactionType.RO, (cx) => {
-            // use INCLUDE_MARKED_FOR_REMOVE because this is a ranged list ...
-            // do_results_to_location() will deal with removing EmailIdentifiers if necessary
-            LocationIdentifier? start_location = do_get_location_for_id(cx, start_id,
-                ListFlags.INCLUDE_MARKED_FOR_REMOVE, cancellable);
-            if (start_location == null)
-                return Db.TransactionOutcome.DONE;
-
-            Imap.UID start_uid = start_location.uid;
-
-            // see note above about INCLUDE_MARKED_FOR_REMOVE
-            LocationIdentifier? end_location = do_get_location_for_id(cx, end_id,
-                ListFlags.INCLUDE_MARKED_FOR_REMOVE, cancellable);
-            if (end_location == null)
-                return Db.TransactionOutcome.DONE;
-
-            Imap.UID end_uid = end_location.uid;
-
-            if (!including_id) {
-                start_uid = start_uid.next(false);
-                end_uid = end_uid.previous(false);
-            }
-
-            if (!start_uid.is_valid() || !end_uid.is_valid() || start_uid.compare_to(end_uid) > 0)
-                return Db.TransactionOutcome.DONE;
-
-            Db.Statement stmt = cx.prepare("""
-                SELECT message_id, ordering, remove_marker
-                FROM MessageLocationTable
-                WHERE folder_id = ? AND ordering >= ? AND ordering <= ?
-            """);
-            stmt.bind_rowid(0, folder_id);
-            stmt.bind_int64(1, start_uid.value);
-            stmt.bind_int64(2, end_uid.value);
-
-            locations = do_results_to_locations(stmt.exec(cancellable), int.MAX, flags, cancellable);
-
-            return Db.TransactionOutcome.SUCCESS;
-        }, cancellable);
-
-        // Next, read in email in chunks
-        return yield list_email_in_chunks_async(locations, required_fields, flags, cancellable);
-    }
-
-    // ListFlags.OLDEST_TO_NEWEST is ignored.  INCLUDING_ID means including *both* identifiers.
-    // Without this flag, neither are considered as part of the range.
-    public async Gee.List<Geary.Email>? list_email_by_uid_range_async(Imap.UID start,
-        Imap.UID end, Geary.Email.Field required_fields, ListFlags flags, Cancellable? cancellable)
-        throws Error {
-        bool including_id = flags.is_all_set(ListFlags.INCLUDING_ID);
-        bool only_incomplete = flags.is_all_set(ListFlags.ONLY_INCOMPLETE);
-
-        Imap.UID start_uid = start;
-        Imap.UID end_uid = end;
-
-        if (!including_id) {
-            start_uid = start_uid.next(false);
-            end_uid = end_uid.previous(false);
+    public async Gee.Set<Email> list_email_by_sparse_id_async(
+        Gee.Collection<ImapDB.EmailIdentifier> ids,
+        Geary.Email.Field required_fields,
+        LoadFlags flags,
+        bool require_all_email,
+        GLib.Cancellable? cancellable
+    ) throws GLib.Error {
+        var results = Email.new_identifier_based_set();
+        if (ids.size == 0) {
+            return results;
         }
 
-        if (!start_uid.is_valid() || !end_uid.is_valid() || start_uid.compare_to(end_uid) > 0)
-            return null;
+        bool only_incomplete = flags.is_all_set(LoadFlags.ONLY_INCOMPLETE);
 
         // Break up work so all reading isn't done in single transaction that locks up the
         // database ... first, gather locations of all emails in database
         Gee.List<LocationIdentifier>? locations = null;
         yield db.exec_transaction_async(Db.TransactionType.RO, (cx) => {
-            StringBuilder sql = new StringBuilder("""
-                SELECT MessageLocationTable.message_id, ordering, remove_marker
-                FROM MessageLocationTable
-            """);
-
-            sql.append("WHERE folder_id = ? AND ordering >= ? AND ordering <= ? ");
-
-            Db.Statement stmt = cx.prepare(sql.str);
-            stmt.bind_rowid(0, folder_id);
-            stmt.bind_int64(1, start_uid.value);
-            stmt.bind_int64(2, end_uid.value);
-
-            locations = do_results_to_locations(stmt.exec(cancellable), int.MAX, flags, cancellable);
-
-            return Db.TransactionOutcome.SUCCESS;
-        }, cancellable);
-
-        // remove complete locations (emails with all fields downloaded)
-        if (only_incomplete)
-            locations = yield remove_complete_locations_in_chunks_async(locations, cancellable);
-
-        // Next, read in email in chunks
-        return yield list_email_in_chunks_async(locations, required_fields, flags, cancellable);
-    }
-
-    public async Gee.List<Geary.Email>? list_email_by_sparse_id_async(Gee.Collection<ImapDB.EmailIdentifier> ids,
-        Geary.Email.Field required_fields, ListFlags flags, Cancellable? cancellable) throws Error {
-        if (ids.size == 0)
-            return null;
-
-        bool only_incomplete = flags.is_all_set(ListFlags.ONLY_INCOMPLETE);
-
-        // Break up work so all reading isn't done in single transaction that locks up the
-        // database ... first, gather locations of all emails in database
-        Gee.List<LocationIdentifier> locations = new Gee.ArrayList<LocationIdentifier>();
-        yield db.exec_transaction_async(Db.TransactionType.RO, (cx) => {
             // convert ids into LocationIdentifiers
-            Gee.List<LocationIdentifier>? locs = do_get_locations_for_ids(cx, ids, flags,
-                cancellable);
-            if (locs == null || locs.size == 0)
-                return Db.TransactionOutcome.DONE;
+            var locs = do_get_locations_for_ids(cx, ids, flags, cancellable);
+            if (locs == null || locs.is_empty) {
+                throw new EngineError.NOT_FOUND("No email found");
+            }
 
             StringBuilder sql = new StringBuilder("""
                 SELECT MessageLocationTable.message_id, ordering, remove_marker
@@ -618,17 +537,35 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
             Db.Statement stmt = cx.prepare(sql.str);
             stmt.bind_rowid(0, folder_id);
 
-            locations = do_results_to_locations(stmt.exec(cancellable), int.MAX, flags, cancellable);
+            locations = do_results_to_locations(
+                stmt.exec(cancellable), int.MAX, flags, cancellable
+            );
+            if (locations == null || locations.is_empty) {
+                throw new EngineError.NOT_FOUND("No email found");
+            }
 
             return Db.TransactionOutcome.SUCCESS;
         }, cancellable);
 
-        // remove complete locations (emails with all fields downloaded)
-        if (only_incomplete)
-            locations = yield remove_complete_locations_in_chunks_async(locations, cancellable);
+        if (locations != null) {
+            // remove complete locations (emails with all fields downloaded)
+            if (only_incomplete) {
+                locations = yield remove_complete_locations_in_chunks_async(
+                    locations, cancellable
+                );
+            }
 
-        // Next, read in email in chunks
-        return yield list_email_in_chunks_async(locations, required_fields, flags, cancellable);
+            yield list_email_in_chunks_async(
+                locations,
+                results,
+                required_fields,
+                flags,
+                require_all_email,
+                cancellable
+            );
+        }
+
+        return results;
     }
 
     private async Gee.List<LocationIdentifier>? remove_complete_locations_in_chunks_async(
@@ -662,10 +599,16 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
         return (incomplete_locations.size > 0) ? incomplete_locations : null;
     }
 
-    private async Gee.List<Geary.Email>? list_email_in_chunks_async(Gee.List<LocationIdentifier>? ids,
-        Geary.Email.Field required_fields, ListFlags flags, Cancellable? cancellable) throws Error {
+    private async void list_email_in_chunks_async(
+        Gee.List<LocationIdentifier>? ids,
+        Gee.Collection<Email> results,
+        Geary.Email.Field required_fields,
+        LoadFlags flags,
+        bool require_all_email,
+        GLib.Cancellable? cancellable
+    ) throws Error {
         if (ids == null || ids.size == 0)
-            return null;
+            return;
 
         // chunk count depends on whether or not the message -- body + headers -- is being fetched
         int chunk_count = required_fields.requires_any(Email.Field.BODY | Email.Field.HEADER)
@@ -673,7 +616,6 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
 
         int length_rounded_up = Numeric.int_round_up(ids.size, chunk_count);
 
-        Gee.List<Geary.Email> results = new Gee.ArrayList<Geary.Email>();
         for (int start = 0; start < length_rounded_up; start += chunk_count) {
             // stop is the index *after* the end of the slice
             int stop = Numeric.int_ceiling((start + chunk_count), ids.size);
@@ -682,24 +624,34 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
             assert(slice != null && slice.size > 0);
 
             Gee.List<Geary.Email>? list = null;
-            yield db.exec_transaction_async(Db.TransactionType.RO, (cx, cancellable) => {
-                list = do_list_email(cx, slice, required_fields, flags, cancellable);
+            yield db.exec_transaction_async(
+                RO,
+                (cx, cancellable) => {
+                    list = do_list_email(
+                        cx,
+                        slice,
+                        required_fields,
+                        flags,
+                        require_all_email,
+                        cancellable
+                    );
+                    return SUCCESS;
+                },
+                cancellable
+            );
 
-                return Db.TransactionOutcome.SUCCESS;
-            }, cancellable);
-
-            if (list != null)
+            if (list != null) {
                 results.add_all(list);
+            }
         }
 
-        if (results.size != ids.size)
+        if (results.size != ids.size) {
             debug("list_email_in_chunks_async: Requested %d email, returned %d", ids.size, results.size);
-
-        return (results.size > 0) ? results : null;
+        }
     }
 
     public async Geary.Email fetch_email_async(ImapDB.EmailIdentifier id,
-        Geary.Email.Field required_fields, ListFlags flags, Cancellable? cancellable) throws Error {
+        Geary.Email.Field required_fields, LoadFlags flags, Cancellable? cancellable) throws Error {
         Geary.Email? email = null;
         yield db.exec_transaction_async(Db.TransactionType.RO, (cx) => {
             LocationIdentifier? location = do_get_location_for_id(cx, id, flags, cancellable);
@@ -785,24 +737,8 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
         return id;
     }
 
-    public async Imap.UID? get_uid_async(ImapDB.EmailIdentifier id, ListFlags flags,
-        Cancellable? cancellable) throws Error {
-        // Always look up the UID rather than pull the one from the EmailIdentifier; it could be
-        // for another Folder
-        Imap.UID? uid = null;
-        yield db.exec_transaction_async(Db.TransactionType.RO, (cx) => {
-            LocationIdentifier? location = do_get_location_for_id(cx, id, flags, cancellable);
-            if (location != null)
-                uid = location.uid;
-
-            return Db.TransactionOutcome.DONE;
-        }, cancellable);
-
-        return uid;
-    }
-
     public async Gee.Set<Imap.UID>? get_uids_async(Gee.Collection<ImapDB.EmailIdentifier> ids,
-        ListFlags flags, Cancellable? cancellable) throws Error {
+        LoadFlags flags, Cancellable? cancellable) throws Error {
         // Always look up the UID rather than pull the one from the EmailIdentifier; it could be
         // for another Folder
         Gee.Set<Imap.UID> uids = new Gee.HashSet<Imap.UID>();
@@ -820,24 +756,8 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
         return (uids.size > 0) ? uids : null;
     }
 
-    // Returns null if the UID is not found in this Folder.
-    public async ImapDB.EmailIdentifier? get_id_async(Imap.UID uid, ListFlags flags,
-        Cancellable? cancellable) throws Error {
-        ImapDB.EmailIdentifier? id = null;
-        yield db.exec_transaction_async(Db.TransactionType.RO, (cx) => {
-            LocationIdentifier? location = do_get_location_for_uid(cx, uid, flags,
-                cancellable);
-            if (location != null)
-                id = location.email_id;
-
-            return Db.TransactionOutcome.DONE;
-        }, cancellable);
-
-        return id;
-    }
-
     public async Gee.Set<ImapDB.EmailIdentifier>? get_ids_async(Gee.Collection<Imap.UID> uids,
-        ListFlags flags, Cancellable? cancellable) throws Error {
+        LoadFlags flags, Cancellable? cancellable) throws Error {
         Gee.Set<ImapDB.EmailIdentifier> ids = new Gee.HashSet<ImapDB.EmailIdentifier>();
         yield db.exec_transaction_async(Db.TransactionType.RO, (cx) => {
             Gee.List<LocationIdentifier>? locs = do_get_locations_for_uids(cx, uids, flags,
@@ -887,19 +807,15 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
 
     public async void detach_multiple_emails_async(Gee.Collection<ImapDB.EmailIdentifier> ids,
         Cancellable? cancellable) throws Error {
-        int unread_count = 0;
         // TODO: Right now, deleting an email is merely detaching its association with a folder
         // (since it may be located in multiple folders).  This means at some point in the future
         // a vacuum will be required to remove emails that are completely unassociated with the
         // account.
         yield db.exec_transaction_async(Db.TransactionType.RW, (cx) => {
             Gee.List<LocationIdentifier>? locs = do_get_locations_for_ids(cx, ids,
-                ListFlags.INCLUDE_MARKED_FOR_REMOVE, cancellable);
+                LoadFlags.INCLUDE_MARKED_FOR_REMOVE, cancellable);
             if (locs == null || locs.size == 0)
                 return Db.TransactionOutcome.DONE;
-
-            unread_count = do_get_unread_count_for_ids(cx, ids, cancellable);
-            do_add_to_unread_count(cx, -unread_count, cancellable);
 
             StringBuilder sql = new StringBuilder("""
                 DELETE FROM MessageLocationTable WHERE message_id IN (
@@ -919,9 +835,6 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
 
             return Db.TransactionOutcome.COMMIT;
         }, cancellable);
-
-        if (unread_count > 0)
-            properties.set_status_unseen(properties.email_unread - unread_count);
     }
 
     public async void detach_all_emails_async(Cancellable? cancellable) throws Error {
@@ -1060,15 +973,13 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
         return deleted_email_ids;
     }
 
-    public async int mark_email_async(Gee.Collection<ImapDB.EmailIdentifier> to_mark,
+    public async void mark_email_async(Gee.Collection<ImapDB.EmailIdentifier> to_mark,
         Geary.EmailFlags? flags_to_add, Geary.EmailFlags? flags_to_remove, Cancellable? cancellable)
         throws Error {
-        int unread_change = 0; // Negative means messages are read, positive means unread.
-        Gee.Map<ImapDB.EmailIdentifier, bool> unread_status = new Gee.HashMap<ImapDB.EmailIdentifier, bool>();
         yield db.exec_transaction_async(Db.TransactionType.RW, (cx, cancellable) => {
             // fetch flags for each email
             Gee.Map<ImapDB.EmailIdentifier, Geary.EmailFlags>? map = do_get_email_flags(cx,
-                to_mark, ListFlags.NONE, cancellable);
+                to_mark, cancellable);
             if (map == null)
                 return Db.TransactionOutcome.COMMIT;
 
@@ -1082,11 +993,6 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
                             continue;
 
                         flags.add(flag);
-
-                        if (flag.equal_to(Geary.EmailFlags.UNREAD)) {
-                            unread_change++;
-                            unread_status.set(id, true);
-                        }
                     }
                 }
 
@@ -1096,11 +1002,6 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
                             continue;
 
                         flags.remove(flag);
-
-                        if (flag.equal_to(Geary.EmailFlags.UNREAD)) {
-                            unread_change--;
-                            unread_status.set(id, false);
-                        }
                     }
                 }
             }
@@ -1108,39 +1009,15 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
             // write them all back out
             do_set_email_flags(cx, map, cancellable);
 
-            // Update unread count.
-            do_add_to_unread_count(cx, unread_change, cancellable);
-
             return Db.TransactionOutcome.COMMIT;
         }, cancellable);
-
-        // Update the email_unread properties.
-        properties.set_status_unseen((properties.email_unread + unread_change).clamp(0, int.MAX));
-
-        // Signal changes so other folders can be updated.
-        if (unread_status.size > 0)
-            unread_updated(unread_status);
-
-        return unread_change;
-    }
-
-    internal async Gee.List<Imap.UID>? get_email_uids_async(
-        Gee.Collection<EmailIdentifier> ids, Cancellable? cancellable) throws Error {
-        Gee.List<Imap.UID> uids = null;
-        yield db.exec_transaction_async(Db.TransactionType.RO, (cx, cancellable) => {
-            uids = do_get_email_uids(cx, ids, cancellable);
-
-            return Db.TransactionOutcome.SUCCESS;
-        }, cancellable);
-
-        return uids;
     }
 
     internal async Gee.Map<ImapDB.EmailIdentifier, Geary.EmailFlags>? get_email_flags_async(
         Gee.Collection<EmailIdentifier> ids, Cancellable? cancellable) throws Error {
         Gee.Map<EmailIdentifier, Geary.EmailFlags>? map = null;
         yield db.exec_transaction_async(Db.TransactionType.RO, (cx, cancellable) => {
-            map = do_get_email_flags(cx, ids, ListFlags.NONE, cancellable);
+            map = do_get_email_flags(cx, ids, cancellable);
 
             return Db.TransactionOutcome.SUCCESS;
         }, cancellable);
@@ -1150,68 +1027,23 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
 
     public async void set_email_flags_async(Gee.Map<ImapDB.EmailIdentifier, Geary.EmailFlags> map,
         Cancellable? cancellable) throws Error {
-        Error? error = null;
-        int unread_change = 0; // Negative means messages are read, positive means unread.
-
-        try {
-            yield db.exec_transaction_async(Db.TransactionType.RW, (cx, cancellable) => {
-                // TODO get current flags, compare to ones being set
-                Gee.Map<ImapDB.EmailIdentifier, Geary.EmailFlags>? existing_map =
-                    do_get_email_flags(cx, map.keys, ListFlags.NONE, cancellable);
-
-                if (existing_map != null) {
-                    foreach(ImapDB.EmailIdentifier id in map.keys) {
-                        Geary.EmailFlags? existing_flags = existing_map.get(id);
-                        if (existing_flags == null)
-                            continue;
-
-                        Geary.EmailFlags new_flags = map.get(id);
-                        if (!existing_flags.contains(Geary.EmailFlags.UNREAD) &&
-                            new_flags.contains(Geary.EmailFlags.UNREAD))
-                            unread_change++;
-                        else if (existing_flags.contains(Geary.EmailFlags.UNREAD) &&
-                            !new_flags.contains(Geary.EmailFlags.UNREAD))
-                            unread_change--;
-                    }
-                }
-
+        yield db.exec_transaction_async(Db.TransactionType.RW, (cx, cancellable) => {
                 do_set_email_flags(cx, map, cancellable);
-
-                // Update unread count.
-                do_add_to_unread_count(cx, unread_change, cancellable);
 
                 // TODO set db unread count
                 return Db.TransactionOutcome.COMMIT;
             }, cancellable);
-        } catch (Error e) {
-            error = e;
-        }
-
-        // Update the email_unread properties.
-        if (error == null) {
-            properties.set_status_unseen((properties.email_unread + unread_change).clamp(0, int.MAX));
-        } else {
-            throw error;
-        }
     }
 
     public async void detach_single_email_async(ImapDB.EmailIdentifier id, Cancellable? cancellable,
         out bool is_marked) throws Error {
         bool internal_is_marked = false;
-        bool was_unread = false;
         yield db.exec_transaction_async(Db.TransactionType.RW, (cx) => {
-            LocationIdentifier? location = do_get_location_for_id(cx, id, ListFlags.INCLUDE_MARKED_FOR_REMOVE,
+            LocationIdentifier? location = do_get_location_for_id(cx, id, LoadFlags.INCLUDE_MARKED_FOR_REMOVE,
                 cancellable);
             if (location == null) {
                 throw new EngineError.NOT_FOUND("Message %s cannot be removed from %s: not found",
                     id.to_string(), to_string());
-            }
-
-            // Check to see if message is unread (this only affects non-marked emails.)
-            if (do_get_unread_count_for_ids(cx,
-                Geary.iterate<ImapDB.EmailIdentifier>(id).to_array_list(), cancellable) > 0) {
-                do_add_to_unread_count(cx, -1, cancellable);
-                was_unread = true;
             }
 
             internal_is_marked = location.marked_removed;
@@ -1222,13 +1054,10 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
         }, cancellable);
 
         is_marked = internal_is_marked;
-
-        if (was_unread)
-            properties.set_status_unseen(properties.email_unread - 1);
     }
 
     // Mark messages as removed (but not expunged) from the folder.  Marked messages are skipped
-    // on most operations unless ListFlags.INCLUDE_MARKED_REMOVED is true.  Use detach_email_async()
+    // on most operations unless LoadFlags.INCLUDE_MARKED_REMOVED is true.  Use detach_email_async()
     // to formally remove the messages from the folder.
     //
     // If ids is null, all messages are marked for removal.
@@ -1238,21 +1067,16 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
     public async Gee.Set<ImapDB.EmailIdentifier>? mark_removed_async(
         Gee.Collection<ImapDB.EmailIdentifier>? ids, bool mark_removed, Cancellable? cancellable)
         throws Error {
-        int total_changed = 0;
-        int unread_count = 0;
         Gee.Set<ImapDB.EmailIdentifier> removed_ids = new Gee.HashSet<ImapDB.EmailIdentifier>();
         yield db.exec_transaction_async(Db.TransactionType.RW, (cx) => {
             Gee.List<LocationIdentifier?> locs;
-            if (ids == null || ids.size == 0)
-                locs = do_get_all_locations(cx, ListFlags.INCLUDE_MARKED_FOR_REMOVE, cancellable);
+            if (ids != null)
+                locs = do_get_locations_for_ids(cx, ids, LoadFlags.INCLUDE_MARKED_FOR_REMOVE, cancellable);
             else
-                locs = do_get_locations_for_ids(cx, ids, ListFlags.INCLUDE_MARKED_FOR_REMOVE, cancellable);
+                locs = do_get_all_locations(cx, LoadFlags.INCLUDE_MARKED_FOR_REMOVE, cancellable);
 
             if (locs == null || locs.size == 0)
                 return Db.TransactionOutcome.DONE;
-
-            total_changed = locs.size;
-            unread_count = do_get_unread_count_for_ids(cx, ids, cancellable);
 
             Gee.HashSet<Imap.UID> uids = new Gee.HashSet<Imap.UID>();
             foreach (LocationIdentifier location in locs) {
@@ -1261,41 +1085,10 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
             }
 
             do_mark_unmark_removed(cx, uids, mark_removed, cancellable);
-            do_add_to_unread_count(cx, -unread_count, cancellable);
-
             return Db.TransactionOutcome.DONE;
         }, cancellable);
-
-
-        // Update the folder properties so client sees the changes
-        // right away
-
-        // Email total
-        if (mark_removed) {
-            total_changed = -total_changed;
-        }
-        int total = this.properties.select_examine_messages + total_changed;
-        if (total >= 0) {
-            this.properties.set_select_examine_message_count(total);
-        }
-
-        // Unread total
-        if (unread_count > 0)
-            properties.set_status_unseen(properties.email_unread - unread_count);
 
         return (removed_ids.size > 0) ? removed_ids : null;
-    }
-
-    // Returns the number of messages marked for removal in this folder
-    public async int get_marked_for_remove_count_async(Cancellable? cancellable) throws Error {
-        int count = 0;
-        yield db.exec_transaction_async(Db.TransactionType.RO, (cx) => {
-            count = do_get_marked_removed_count(cx, cancellable);
-
-            return Db.TransactionOutcome.DONE;
-        }, cancellable);
-
-        return count;
     }
 
     public async Gee.Set<ImapDB.EmailIdentifier>? get_marked_ids_async(Cancellable? cancellable)
@@ -1358,52 +1151,6 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
         }, cancellable);
     }
 
-    public async Gee.Map<ImapDB.EmailIdentifier, Geary.Email.Field>? list_email_fields_by_id_async(
-        Gee.Collection<ImapDB.EmailIdentifier> ids, ListFlags flags, Cancellable? cancellable)
-        throws Error {
-        if (ids.size == 0)
-            return null;
-
-        Gee.HashMap<ImapDB.EmailIdentifier,Geary.Email.Field> map = new Gee.HashMap<
-            ImapDB.EmailIdentifier,Geary.Email.Field>();
-
-        // Break up the work
-        Gee.List<ImapDB.EmailIdentifier> list = new Gee.ArrayList<ImapDB.EmailIdentifier>();
-        Gee.Iterator<ImapDB.EmailIdentifier> iter = ids.iterator();
-        while (iter.next()) {
-            list.add(iter.get());
-            if (list.size < LIST_EMAIL_FIELDS_CHUNK_COUNT && iter.has_next())
-                continue;
-
-            yield db.exec_transaction_async(Db.TransactionType.RO, (cx, cancellable) => {
-                Gee.List<LocationIdentifier>? locs = do_get_locations_for_ids(cx, ids, flags,
-                    cancellable);
-                if (locs == null || locs.size == 0)
-                    return Db.TransactionOutcome.DONE;
-
-                Db.Statement fetch_stmt = cx.prepare(
-                    "SELECT fields FROM MessageTable WHERE id = ?");
-
-                // TODO: Unroll loop
-                foreach (LocationIdentifier location in locs) {
-                    fetch_stmt.reset(Db.ResetScope.CLEAR_BINDINGS);
-                    fetch_stmt.bind_rowid(0, location.message_id);
-
-                    Db.Result results = fetch_stmt.exec(cancellable);
-                    if (!results.finished)
-                        map.set(location.email_id, (Geary.Email.Field) results.int_at(0));
-                }
-
-                return Db.TransactionOutcome.SUCCESS;
-            }, cancellable);
-
-            list.clear();
-        }
-        assert(list.size == 0);
-
-        return (map.size > 0) ? map : null;
-    }
-
     public string to_string() {
         return path.to_string();
     }
@@ -1412,21 +1159,6 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
     // Database transaction helper methods
     // These should only be called from within a TransactionMethod.
     //
-
-    private int do_get_email_count(Db.Connection cx, ListFlags flags, Cancellable? cancellable)
-        throws Error {
-        Db.Statement stmt = cx.prepare(
-            "SELECT COUNT(*) FROM MessageLocationTable WHERE folder_id=?");
-        stmt.bind_rowid(0, folder_id);
-
-        Db.Result results = stmt.exec(cancellable);
-        if (results.finished)
-            return 0;
-
-        int marked = !flags.include_marked_for_remove() ? do_get_marked_removed_count(cx, cancellable) : 0;
-
-        return Numeric.int_floor(results.int_at(0) - marked, 0);
-    }
 
     private int do_get_marked_removed_count(Db.Connection cx, Cancellable? cancellable) throws Error {
         Db.Statement stmt = cx.prepare(
@@ -1479,7 +1211,7 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
         throws Error {
         int64 id = -1;
         // if fields not present, then no duplicate can reliably be found
-        if (!email.fields.is_all_set(REQUIRED_FIELDS)) {
+        if (!email.fields.is_all_set(Account.MIN_REQUIRED_FIELDS)) {
             debug(
                 "%s: Unable to detect duplicates for %s, fields available: %s",
                 this.to_string(),
@@ -1569,7 +1301,6 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
                                           Geary.Email email,
                                           out Geary.Email.Field pre_fields,
                                           out Geary.Email.Field post_fields,
-                                          ref int unread_count_change,
                                           GLib.Cancellable? cancellable)
         throws GLib.Error {
 
@@ -1592,7 +1323,7 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
         LocationIdentifier? location = do_get_location_for_uid(
             cx,
             email_id.uid,
-            ListFlags.INCLUDE_MARKED_FOR_REMOVE,
+            LoadFlags.INCLUDE_MARKED_FOR_REMOVE,
             cancellable
         );
         if (location != null) {
@@ -1622,18 +1353,13 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
                 do_merge_email(
                     cx, location, email,
                     out pre_fields, out post_fields,
-                    ref unread_count_change,
                     cancellable
                 );
-
-                // Already associated with folder and flags were known.
-                if (is_associated && pre_fields.is_all_set(Geary.Email.Field.FLAGS))
-                    unread_count_change = 0;
             } else {
                 do_merge_email_flags(
                     cx, location, email,
                     out pre_fields, out post_fields,
-                    ref unread_count_change, cancellable
+                    cancellable
                 );
             }
         } else {
@@ -1686,10 +1412,6 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
             }
 
             do_add_email_to_search_table(cx, message_id, email, cancellable);
-
-            // Update unread count if our new email is unread.
-            if (email.email_flags != null && email.email_flags.is_unread())
-                unread_count_change++;
         }
 
         // Finally, update the email's message id and add it to the
@@ -1765,20 +1487,27 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
         return !result.finished;
     }
 
-    private Gee.List<Geary.Email>? do_list_email(Db.Connection cx, Gee.List<LocationIdentifier> locations,
-        Geary.Email.Field required_fields, ListFlags flags, Cancellable? cancellable) throws Error {
-        Gee.List<Geary.Email> emails = new Gee.ArrayList<Geary.Email>();
+    private Gee.List<Email>? do_list_email(
+        Db.Connection cx,
+        Gee.List<LocationIdentifier> locations,
+        Email.Field required_fields,
+        LoadFlags flags,
+        bool require_all_email,
+        GLib.Cancellable? cancellable
+    ) throws GLib.Error {
+        var emails = new Gee.ArrayList<Geary.Email>();
         foreach (LocationIdentifier location in locations) {
             try {
-                emails.add(do_location_to_email(cx, location, required_fields, flags, cancellable));
-            } catch (EngineError err) {
-                if (err is EngineError.NOT_FOUND) {
-                    debug("Warning: Message not found, dropping: %s", err.message);
-                } else if (!(err is EngineError.INCOMPLETE_MESSAGE)) {
-                    // if not all required_fields available, simply drop with no comment; it's up to
-                    // the caller to detect and fulfill from the network
+                emails.add(
+                    do_location_to_email(
+                        cx, location, required_fields, flags, cancellable
+                    )
+                );
+            } catch (EngineError.NOT_FOUND err) {
+                if (require_all_email) {
                     throw err;
                 }
+                debug("Warning: Message not found, dropping: %s", err.message);
             }
         }
 
@@ -1803,7 +1532,7 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
     }
 
     private Geary.Email do_location_to_email(Db.Connection cx, LocationIdentifier location,
-        Geary.Email.Field required_fields, ListFlags flags, Cancellable? cancellable) throws Error {
+        Geary.Email.Field required_fields, LoadFlags flags, Cancellable? cancellable) throws Error {
         if (!flags.include_marked_for_remove() && location.marked_removed) {
             throw new EngineError.NOT_FOUND("Message %s marked as removed in %s",
                 location.email_id.to_string(), to_string());
@@ -1816,7 +1545,7 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
         Geary.Email.Field db_fields;
         MessageRow row = do_fetch_message_row(cx, location.message_id, required_fields,
             out db_fields, cancellable);
-        if (!flags.is_all_set(ListFlags.PARTIAL_OK) && !row.fields.fulfills(required_fields)) {
+        if (!flags.is_all_set(LoadFlags.PARTIAL_OK) && !row.fields.fulfills(required_fields)) {
             throw new EngineError.INCOMPLETE_MESSAGE(
                 "Message %s in folder %s only fulfills %Xh fields (required: %Xh)",
                 location.email_id.to_string(), to_string(), row.fields, required_fields);
@@ -1896,31 +1625,10 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
         return builder.str;
     }
 
-    private Gee.List<Imap.UID>? do_get_email_uids(Db.Connection cx,
-        Gee.Collection<ImapDB.EmailIdentifier> ids, Cancellable? cancellable) throws Error {
-        Gee.List<LocationIdentifier>? locs = do_get_locations_for_ids(cx, ids, ListFlags.NONE,
-            cancellable);
-        if (locs == null)
-            return null;
-
-        Gee.List<Imap.UID> uids = new Gee.ArrayList<Imap.UID>();
-        foreach (LocationIdentifier location in locs) {
-            uids.insert(0, location.uid);
-        }
-
-        return (uids.size > 0) ? uids : null;
-    }
-
     private Gee.Map<ImapDB.EmailIdentifier, Geary.EmailFlags>? do_get_email_flags(Db.Connection cx,
-        Gee.Collection<ImapDB.EmailIdentifier>? ids, ListFlags flags,
-        Cancellable? cancellable) throws Error {
-        Gee.List<LocationIdentifier>? locs;
-
-        if (ids == null || ids.size == 0)
-            locs = do_get_all_locations(cx, flags, cancellable);
-        else
-            locs = do_get_locations_for_ids(cx, ids, flags, cancellable);
-
+        Gee.Collection<ImapDB.EmailIdentifier> ids, Cancellable? cancellable) throws Error {
+        Gee.List<LocationIdentifier>? locs = do_get_locations_for_ids(cx, ids, LoadFlags.NONE,
+            cancellable);
         if (locs == null || locs.size == 0)
             return null;
 
@@ -1945,19 +1653,6 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
         return (map.size > 0) ? map : null;
     }
 
-    private Geary.EmailFlags? do_get_email_flags_single(Db.Connection cx, int64 message_id,
-        Cancellable? cancellable) throws Error {
-        Db.Statement fetch_stmt = cx.prepare("SELECT flags FROM MessageTable WHERE id=?");
-        fetch_stmt.bind_rowid(0, message_id);
-
-        Db.Result results = fetch_stmt.exec(cancellable);
-
-        if (results.finished || results.is_null_at(0))
-            return null;
-
-        return new Geary.Imap.EmailFlags(Geary.Imap.MessageFlags.deserialize(results.string_at(0)));
-    }
-
     // TODO: Unroll loop
     private void do_set_email_flags(Db.Connection cx, Gee.Map<ImapDB.EmailIdentifier, Geary.EmailFlags> map,
         Cancellable? cancellable) throws Error {
@@ -1976,7 +1671,7 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
                 cx,
                 id,
                 // Could be setting a flag on a deleted message
-                ListFlags.INCLUDE_MARKED_FOR_REMOVE,
+                LoadFlags.INCLUDE_MARKED_FOR_REMOVE,
                 cancellable
             );
             if (location == null) {
@@ -2029,7 +1724,6 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
     private void do_merge_message_row(Db.Connection cx,
                                       MessageRow row,
                                       out Geary.Email.Field new_fields,
-                                      ref int unread_count_change,
                                       GLib.Cancellable? cancellable)
         throws GLib.Error {
         Geary.Email.Field available_fields;
@@ -2125,16 +1819,6 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
         }
 
         if (new_fields.is_any_set(Geary.Email.Field.FLAGS)) {
-            // Fetch existing flags to update unread count
-            Geary.EmailFlags? old_flags = do_get_email_flags_single(cx, row.id, cancellable);
-            Geary.EmailFlags new_flags = new Geary.Imap.EmailFlags(
-                    Geary.Imap.MessageFlags.deserialize(row.email_flags));
-
-            if (old_flags != null && (old_flags.is_unread() != new_flags.is_unread()))
-                unread_count_change += new_flags.is_unread() ? 1 : -1;
-            else if (new_flags.is_unread())
-                unread_count_change++;
-
             Db.Statement stmt = cx.prepare(
                 "UPDATE MessageTable SET flags=? WHERE id=?");
             stmt.bind_string(0, row.email_flags);
@@ -2256,7 +1940,6 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
                                       Geary.Email email,
                                       out Geary.Email.Field pre_fields,
                                       out Geary.Email.Field post_fields,
-                                      ref int unread_count_change,
                                       GLib.Cancellable? cancellable)
         throws GLib.Error {
         assert(email.fields == Geary.Email.Field.FLAGS);
@@ -2271,12 +1954,6 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
         Geary.Email row_email = row.to_email(location.email_id);
         if (row_email.email_flags == null ||
             !row_email.email_flags.equal_to(email.email_flags)) {
-
-            // Check for unread count changes
-            if (row_email.email_flags != null &&
-                row_email.email_flags.is_unread() != email.email_flags.is_unread()) {
-                unread_count_change += email.email_flags.is_unread() ? 1 : -1;
-            }
 
             // do_set_email_flags requires a valid message location,
             // but doesn't accept one as an arg, so despite knowing
@@ -2299,7 +1976,6 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
                                 Geary.Email email,
                                 out Geary.Email.Field pre_fields,
                                 out Geary.Email.Field post_fields,
-                                ref int unread_count_change,
                                 GLib.Cancellable? cancellable)
         throws GLib.Error {
         // fetch message from database and merge in this email
@@ -2314,7 +1990,6 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
             return;
 
         // Merge in any fields in the submitted email that aren't already in the database or are mutable
-        int new_unread_count = 0;
         if (((fetched_fields & email.fields) != email.fields) ||
             email.fields.is_any_set(Geary.Email.MUTABLE_FIELDS)) {
             // Build the combined email from the merge, which will be used to save the attachments
@@ -2338,7 +2013,6 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
             do_merge_message_row(
                 cx, row,
                 out new_fields,
-                ref new_unread_count,
                 cancellable
             );
 
@@ -2346,41 +2020,13 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
                 do_merge_email_in_search_table(cx, location.message_id, new_fields, combined_email, cancellable);
             else
                 do_add_email_to_search_table(cx, location.message_id, combined_email, cancellable);
-        } else {
-            // If the email is ready to go, we still may need to update the unread count.
-            Geary.EmailFlags? combined_flags = do_get_email_flags_single(cx, location.message_id,
-                cancellable);
-            if (combined_flags != null && combined_flags.is_unread())
-                new_unread_count = 1;
         }
-
-        unread_count_change += new_unread_count;
-    }
-
-    /**
-     * Adds a value to the unread count.  If this makes the unread count negative, it will be
-     * set to zero.
-     */
-    internal void do_add_to_unread_count(Db.Connection cx, int to_add, Cancellable? cancellable)
-        throws Error {
-        if (to_add == 0)
-            return; // Nothing to do.
-
-        Db.Statement update_stmt = cx.prepare(
-            "UPDATE FolderTable SET unread_count = CASE WHEN unread_count + ? < 0 THEN 0 ELSE " +
-            "unread_count + ? END WHERE id=?");
-
-        update_stmt.bind_int(0, to_add);
-        update_stmt.bind_int(1, to_add);
-        update_stmt.bind_rowid(2, folder_id);
-
-        update_stmt.exec(cancellable);
     }
 
     // Db.Result must include columns for "message_id", "ordering", and "remove_marker" from the
     // MessageLocationTable
     private Gee.List<LocationIdentifier> do_results_to_locations(Db.Result results, int count,
-        ListFlags flags, Cancellable? cancellable) throws Error {
+        LoadFlags flags, Cancellable? cancellable) throws Error {
         Gee.List<LocationIdentifier> locations = new Gee.ArrayList<LocationIdentifier>();
 
         if (results.finished)
@@ -2446,7 +2092,7 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
     }
 
     private LocationIdentifier? do_get_location_for_id(Db.Connection cx, ImapDB.EmailIdentifier id,
-        ListFlags flags, Cancellable? cancellable) throws Error {
+        LoadFlags flags, Cancellable? cancellable) throws Error {
         Db.Statement stmt = cx.prepare("""
             SELECT ordering, remove_marker
             FROM MessageLocationTable
@@ -2466,7 +2112,7 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
     }
 
     private Gee.List<LocationIdentifier>? do_get_locations_for_ids(Db.Connection cx,
-        Gee.Collection<ImapDB.EmailIdentifier>? ids, ListFlags flags, Cancellable? cancellable)
+        Gee.Collection<ImapDB.EmailIdentifier>? ids, LoadFlags flags, Cancellable? cancellable)
         throws Error {
         if (ids == null || ids.size == 0)
             return null;
@@ -2496,7 +2142,7 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
     }
 
     private LocationIdentifier? do_get_location_for_uid(Db.Connection cx, Imap.UID uid,
-        ListFlags flags, Cancellable? cancellable) throws Error {
+        LoadFlags flags, Cancellable? cancellable) throws Error {
         Db.Statement stmt = cx.prepare("""
             SELECT message_id, remove_marker
             FROM MessageLocationTable
@@ -2515,7 +2161,7 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
     }
 
     private Gee.List<LocationIdentifier>? do_get_locations_for_uids(Db.Connection cx,
-        Gee.Collection<Imap.UID>? uids, ListFlags flags, Cancellable? cancellable)
+        Gee.Collection<Imap.UID>? uids, LoadFlags flags, Cancellable? cancellable)
         throws Error {
         if (uids == null || uids.size == 0)
             return null;
@@ -2544,7 +2190,7 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
         return (locs.size > 0) ? locs : null;
     }
 
-    private Gee.List<LocationIdentifier>? do_get_all_locations(Db.Connection cx, ListFlags flags,
+    private Gee.List<LocationIdentifier>? do_get_all_locations(Db.Connection cx, LoadFlags flags,
         Cancellable? cancellable) throws Error {
         Db.Statement stmt = cx.prepare("""
             SELECT message_id, ordering, remove_marker
@@ -2557,20 +2203,6 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
             flags, cancellable);
 
         return (locs.size > 0) ? locs : null;
-    }
-
-    private int do_get_unread_count_for_ids(Db.Connection cx,
-        Gee.Collection<ImapDB.EmailIdentifier>? ids, Cancellable? cancellable) throws Error {
-
-        // Fetch flags for each email and update this folder's unread count.
-        // (Note that this only flags for emails which have NOT been marked for removal
-        // are included.)
-        Gee.Map<ImapDB.EmailIdentifier, Geary.EmailFlags>? flag_map = do_get_email_flags(cx,
-            ids, ListFlags.INCLUDE_MARKED_FOR_REMOVE, cancellable);
-        if (flag_map != null)
-            return Geary.traverse<Geary.EmailFlags>(flag_map.values).count_matching(f => f.is_unread());
-
-        return 0;
     }
 
     // For SELECT/EXAMINE responses, not STATUS responses
@@ -2618,4 +2250,3 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
     }
 
 }
-

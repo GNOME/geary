@@ -15,7 +15,7 @@ public class Application.AccountContext : Geary.BaseObject {
     public Geary.Account account { get; private set; }
 
     /** The account's Inbox folder */
-    public Geary.Folder? inbox = null;
+    public Geary.RemoteFolder? inbox = null;
 
     /** The account's search folder */
     public Geary.App.SearchFolder search = null;
@@ -66,8 +66,8 @@ public class Application.AccountContext : Geary.BaseObject {
         get; internal set; default = false;
     }
 
-    private Gee.Map<Geary.FolderPath,FolderContext> folders =
-        new Gee.HashMap<Geary.FolderPath,FolderContext>();
+    private Gee.Map<Geary.Folder.Path,FolderContext> folders =
+        new Gee.HashMap<Geary.Folder.Path,FolderContext>();
 
 
     /** Emitted when folders contexts become available. */

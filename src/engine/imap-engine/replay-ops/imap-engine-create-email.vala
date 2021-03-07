@@ -67,10 +67,10 @@ private class Geary.ImapEngine.CreateEmail : SendReplayOperation {
             Gee.Map<Geary.Email, bool> results =
                 yield this.engine.local_folder.create_or_merge_email_async(
                     Geary.iterate<Geary.Email>(created).to_array_list(),
-                    true,
                     this.engine.harvester,
                     this.cancellable
                 );
+            yield this.engine.update_email_counts(cancellable);
 
             if (results.size > 0) {
                 this.created_id = Collection.first(results.keys).id;

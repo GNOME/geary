@@ -9,11 +9,12 @@
 /**
  * A folder for storing outgoing mail.
  */
-public class Geary.Outbox.Folder :
-    Geary.AbstractLocalFolder,
-    Geary.FolderSupport.Create,
-    Geary.FolderSupport.Mark,
-    Geary.FolderSupport.Remove {
+public class Geary.Outbox.Folder : BaseObject,
+    Logging.Source,
+    Geary.Folder,
+    FolderSupport.Create,
+    FolderSupport.Mark,
+    FolderSupport.Remove {
 
 
     /** The canonical name of the outbox folder. */
@@ -43,11 +44,8 @@ public class Geary.Outbox.Folder :
 
 
     /** {@inheritDoc} */
-    public override Account account { get { return this._account; } }
-
-    /** {@inheritDoc} */
-    public override Geary.FolderProperties properties {
-        get { return _properties; }
+    public override Account account {
+        get { return this._account; }
     }
 
     /**
@@ -56,12 +54,21 @@ public class Geary.Outbox.Folder :
      * This is always the child of the root given to the constructor,
      * with the name given by {@link MAGIC_BASENAME}.
      */
-    public override FolderPath path {
-        get {
-            return _path;
-        }
+    public override Geary.Folder.Path path {
+        get { return this._path; }
     }
-    private FolderPath _path;
+    private Geary.Folder.Path _path;
+
+    /** {@inheritDoc} */
+    public int email_total {
+        get { return this._email_total; }
+    }
+    private int _email_total = 0;
+
+    /** {@inheritDoc} */
+    public int email_unread {
+        get { return 0; }
+    }
 
     /**
      * Returns the type of this folder.
@@ -74,36 +81,22 @@ public class Geary.Outbox.Folder :
         }
     }
 
+    /** {@inheritDoc} */
+    public Logging.Source? logging_parent {
+        owned get { return this.account; }
+    }
+
     private weak Account _account;
-    private weak ImapDB.Account local;
-    private Db.Database? db = null;
-    private FolderProperties _properties = new FolderProperties(0, 0);
+    private Db.Database db = null;
     private int64 next_ordering = 0;
 
 
-    internal Folder(Account account, FolderRoot root, ImapDB.Account local) {
+    internal Folder(Account account,
+                    Geary.Folder.Root root,
+                    Db.Database db) {
         this._account = account;
         this._path = root.get_child(MAGIC_BASENAME, Trillian.TRUE);
-        this.local = local;
-    }
-
-    public override async bool open_async(Geary.Folder.OpenFlags open_flags,
-                                          GLib.Cancellable? cancellable = null)
-        throws GLib.Error {
-        bool opened = yield base.open_async(open_flags, cancellable);
-        if (opened) {
-            this.db = this.local.db;
-        }
-        return opened;
-    }
-
-    public override async bool close_async(GLib.Cancellable? cancellable = null)
-        throws GLib.Error {
-        bool closed = yield base.close_async(cancellable);
-        if (closed) {
-            this.db = null;
-        }
-        return closed;
+        this.db = db;
     }
 
     public virtual async Geary.EmailIdentifier?
@@ -112,9 +105,6 @@ public class Geary.Outbox.Folder :
                            GLib.DateTime? date_received,
                            GLib.Cancellable? cancellable = null)
         throws GLib.Error {
-        check_open();
-
-        int email_count = 0;
         OutboxRow? row = null;
         yield db.exec_transaction_async(Db.TransactionType.WR, (cx) => {
             int64 ordering = do_get_next_ordering(cx, cancellable);
@@ -129,20 +119,16 @@ public class Geary.Outbox.Folder :
             int position = do_get_position_by_ordering(cx, ordering, cancellable);
 
             row = new OutboxRow(new_id, position, ordering, false, null);
-            email_count = do_get_email_count(cx, cancellable);
 
             return Db.TransactionOutcome.COMMIT;
         }, cancellable);
 
-        // update properties
-        _properties.set_total(yield get_email_count_async(cancellable));
+        this._email_total++;
+        notify_property("email-total");
 
-        Gee.List<EmailIdentifier> list = new Gee.ArrayList<EmailIdentifier>();
-        list.add(row.outbox_id);
-
-        notify_email_appended(list);
-        notify_email_locally_appended(list);
-        notify_email_count_changed(email_count, CountChangeReason.APPENDED);
+        var list = Geary.Collection.single(row.outbox_id);
+        this.account.email_added(list, this);
+        email_inserted(list);
 
         return row.outbox_id;
     }
@@ -153,7 +139,6 @@ public class Geary.Outbox.Folder :
                          EmailFlags? flags_to_remove,
                          GLib.Cancellable? cancellable = null)
         throws GLib.Error {
-        check_open();
         Gee.Map<Geary.EmailIdentifier,EmailFlags> changed =
             new Gee.HashMap<Geary.EmailIdentifier,EmailFlags>();
 
@@ -169,17 +154,14 @@ public class Geary.Outbox.Folder :
             }
         }
 
-        notify_email_flags_changed(changed);
+        email_flags_changed(changed);
     }
 
     public virtual async void
         remove_email_async(Gee.Collection<Geary.EmailIdentifier> email_ids,
                            GLib.Cancellable? cancellable = null)
         throws GLib.Error {
-        check_open();
-
-        Gee.List<Geary.EmailIdentifier> removed = new Gee.ArrayList<Geary.EmailIdentifier>();
-        int final_count = 0;
+        var removed = new Gee.ArrayList<Geary.EmailIdentifier>();
         yield db.exec_transaction_async(Db.TransactionType.WR, (cx) => {
             foreach (Geary.EmailIdentifier id in email_ids) {
                 // ignore anything not belonging to the outbox, but also don't report it as removed
@@ -193,29 +175,25 @@ public class Geary.Outbox.Folder :
                 // never reuse an ordering value while Geary is running.
                 do_get_next_ordering(cx, cancellable);
 
-                if (do_remove_email(cx, outbox_id, cancellable))
+                if (do_remove_email(cx, outbox_id, cancellable)) {
                     removed.add(outbox_id);
+                }
             }
-
-            final_count = do_get_email_count(cx, cancellable);
-
             return Db.TransactionOutcome.COMMIT;
         }, cancellable);
 
-        if (removed.size >= 0) {
-            _properties.set_total(final_count);
-
-            notify_email_removed(removed);
-            notify_email_count_changed(final_count, CountChangeReason.REMOVED);
+        if (!removed.is_empty) {
+            this._email_total -= removed.size;
+            notify_property("email-total");
+            email_removed(removed);
         }
     }
 
     /** {@inheritDoc} */
-    public override async Gee.Collection<Geary.EmailIdentifier> contains_identifiers(
+    public async Gee.Collection<Geary.EmailIdentifier> contains_identifiers(
         Gee.Collection<Geary.EmailIdentifier> ids,
         GLib.Cancellable? cancellable = null)
     throws GLib.Error {
-        check_open();
         var contains = new Gee.HashSet<Geary.EmailIdentifier>();
         yield db.exec_transaction_async(
             RO,
@@ -238,23 +216,73 @@ public class Geary.Outbox.Folder :
         return contains;
     }
 
-    public override async Gee.List<Email>?
-        list_email_by_id_async(Geary.EmailIdentifier? _initial_id,
-                               int count,
-                               Geary.Email.Field required_fields,
-                               Geary.Folder.ListFlags flags,
-                               GLib.Cancellable? cancellable = null)
+    /** {@inheritDoc} */
+    public async Email get_email_by_id(Geary.EmailIdentifier id,
+                                       Email.Field required_fields = ALL,
+                                       GetFlags flags = NONE,
+                                       GLib.Cancellable? cancellable = null)
         throws GLib.Error {
-        check_open();
+        EmailIdentifier? outbox_id = id as EmailIdentifier;
+        if (outbox_id == null)
+            throw new EngineError.BAD_PARAMETERS("%s is not outbox EmailIdentifier", id.to_string());
 
+        OutboxRow? row = null;
+        yield db.exec_transaction_async(Db.TransactionType.RO, (cx) => {
+            row = do_fetch_row_by_ordering(cx, outbox_id.ordering, cancellable);
+
+            return Db.TransactionOutcome.DONE;
+        }, cancellable);
+
+        if (row == null)
+            throw new EngineError.NOT_FOUND("No message with ID %s in outbox", id.to_string());
+
+        return row_to_email(row);
+    }
+
+    /** {@inheritDoc} */
+    public async Gee.Set<Email> get_multiple_email_by_id(
+        Gee.Collection<Geary.EmailIdentifier> ids,
+        Email.Field required_fields = ALL,
+        GetFlags flags = NONE,
+        GLib.Cancellable? cancellable = null
+    ) throws GLib.Error {
+        var email = Email.new_identifier_based_set();
+        yield db.exec_transaction_async(Db.TransactionType.RO, (cx) => {
+            foreach (Geary.EmailIdentifier id in ids) {
+                EmailIdentifier? outbox_id = id as EmailIdentifier;
+                if (outbox_id == null)
+                    throw new EngineError.BAD_PARAMETERS("%s is not outbox EmailIdentifier", id.to_string());
+
+                OutboxRow? row = do_fetch_row_by_ordering(cx, outbox_id.ordering, cancellable);
+                if (row == null)
+                    continue;
+
+                email.add(row_to_email(row));
+            }
+
+            return DONE;
+        }, cancellable);
+
+        return email;
+    }
+
+    public async Gee.List<Email> list_email_range_by_id(
+        Geary.EmailIdentifier? _initial_id,
+        int count,
+        Email.Field required_fields,
+        Geary.Folder.ListFlags flags,
+        GLib.Cancellable? cancellable = null
+    ) throws GLib.Error {
         EmailIdentifier? initial_id = _initial_id as EmailIdentifier;
         if (_initial_id != null && initial_id == null) {
             throw new EngineError.BAD_PARAMETERS("EmailIdentifier %s not for Outbox",
                 initial_id.to_string());
         }
 
-        if (count <= 0)
-            return null;
+        var list = new Gee.LinkedList<Email>();
+        if (count <= 0)  {
+            return list;
+        }
 
         bool list_all = (required_fields != Email.Field.NONE);
 
@@ -263,7 +291,6 @@ public class Geary.Outbox.Folder :
             select = select + ", message, sent";
         }
 
-        Gee.List<Geary.Email>? list = null;
         yield db.exec_transaction_async(Db.TransactionType.RO, (cx) => {
             string dir = flags.is_newest_to_oldest() ? "DESC" : "ASC";
 
@@ -293,7 +320,6 @@ public class Geary.Outbox.Folder :
             if (results.finished)
                 return Db.TransactionOutcome.DONE;
 
-            list = new Gee.ArrayList<Geary.Email>();
             int position = -1;
             do {
                 int64 ordering = results.int64_at(1);
@@ -325,62 +351,30 @@ public class Geary.Outbox.Folder :
         return list;
     }
 
-    public override async Gee.List<Geary.Email>?
-        list_email_by_sparse_id_async(Gee.Collection<Geary.EmailIdentifier> ids,
-                                      Geary.Email.Field required_fields,
-                                      Geary.Folder.ListFlags flags,
-                                      GLib.Cancellable? cancellable = null)
-        throws GLib.Error {
-        check_open();
-
-        Gee.List<Geary.Email> list = new Gee.ArrayList<Geary.Email>();
-        yield db.exec_transaction_async(Db.TransactionType.RO, (cx) => {
-            foreach (Geary.EmailIdentifier id in ids) {
-                EmailIdentifier? outbox_id = id as EmailIdentifier;
-                if (outbox_id == null)
-                    throw new EngineError.BAD_PARAMETERS("%s is not outbox EmailIdentifier", id.to_string());
-
-                OutboxRow? row = do_fetch_row_by_ordering(cx, outbox_id.ordering, cancellable);
-                if (row == null)
-                    continue;
-
-                list.add(row_to_email(row));
-            }
-
-            return Db.TransactionOutcome.DONE;
-        }, cancellable);
-
-        return (list.size > 0) ? list : null;
-    }
-
-    public override async Email
-        fetch_email_async(Geary.EmailIdentifier id,
-                          Geary.Email.Field required_fields,
-                          Geary.Folder.ListFlags flags,
-                          GLib.Cancellable? cancellable = null)
-        throws GLib.Error {
-        check_open();
-
-        EmailIdentifier? outbox_id = id as EmailIdentifier;
-        if (outbox_id == null)
-            throw new EngineError.BAD_PARAMETERS("%s is not outbox EmailIdentifier", id.to_string());
-
-        OutboxRow? row = null;
-        yield db.exec_transaction_async(Db.TransactionType.RO, (cx) => {
-            row = do_fetch_row_by_ordering(cx, outbox_id.ordering, cancellable);
-
-            return Db.TransactionOutcome.DONE;
-        }, cancellable);
-
-        if (row == null)
-            throw new EngineError.NOT_FOUND("No message with ID %s in outbox", id.to_string());
-
-        return row_to_email(row);
-    }
-
-    public override void set_used_as_custom(bool enabled)
+    /** {@inheritDoc} */
+    public void set_used_as_custom(bool enabled)
         throws EngineError.UNSUPPORTED {
         throw new EngineError.UNSUPPORTED("Folder special use cannot be changed");
+    }
+
+    /** {@inheritDoc} */
+    public virtual Logging.State to_logging_state() {
+        return new Logging.State(this, this.path.to_string());
+    }
+
+    /** Initialises outbox state from the database */
+    internal async void load(GLib.Cancellable cancellable) throws GLib.Error {
+        yield this.db.exec_transaction_async(
+            RO, (cx) => {
+                Db.Statement stmt = cx.prepare("SELECT COUNT(*) FROM SmtpOutboxTable");
+                Db.Result results = stmt.exec(cancellable);
+                if (!results.finished) {
+                    this._email_total = results.int_at(0);
+                }
+                return DONE;
+            },
+            cancellable
+        );
     }
 
     // Utility for getting an email object back from an outbox row.
@@ -408,17 +402,6 @@ public class Geary.Outbox.Folder :
         return email;
     }
 
-    private async int get_email_count_async(Cancellable? cancellable) throws Error {
-        int count = 0;
-        yield db.exec_transaction_async(Db.TransactionType.RO, (cx) => {
-            count = do_get_email_count(cx, cancellable);
-
-            return Db.TransactionOutcome.DONE;
-        }, cancellable);
-
-        return count;
-    }
-
     //
     // Transaction helper methods
     //
@@ -437,14 +420,6 @@ public class Geary.Outbox.Folder :
 
             return next_ordering++;
         }
-    }
-
-    private int do_get_email_count(Db.Connection cx, Cancellable? cancellable) throws Error {
-        Db.Statement stmt = cx.prepare("SELECT COUNT(*) FROM SmtpOutboxTable");
-
-        Db.Result results = stmt.exec(cancellable);
-
-        return (!results.finished) ? results.int_at(0) : 0;
     }
 
     private int do_get_position_by_ordering(Db.Connection cx, int64 ordering, Cancellable? cancellable)

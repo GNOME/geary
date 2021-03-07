@@ -72,7 +72,7 @@ public abstract class Geary.Account : BaseObject, Logging.Source {
 
     /**
      * A utility method to sort a Gee.Collection of {@link Folder}s by
-     * their {@link FolderPath}s to ensure they comport with {@link
+     * their {@link Folder.Path}s to ensure they comport with {@link
      * folders_available_unavailable}, {@link folders_created}, {@link
      * folders_deleted} signals' contracts.
      */
@@ -137,8 +137,8 @@ public abstract class Geary.Account : BaseObject, Logging.Source {
      * Any local folders create by the engine or clients must use this
      * as the root for local folders.
      */
-    public FolderRoot local_folder_root {
-        get; private set; default = new Geary.FolderRoot("$geary-local", true);
+    public Folder.Root local_folder_root {
+        get; private set; default = new Folder.Root("$geary-local", true);
     }
 
     public ProgressMonitor background_progress { get; protected set; }
@@ -157,10 +157,15 @@ public abstract class Geary.Account : BaseObject, Logging.Source {
      */
     public GLib.DateTime? last_storage_cleanup { get; set; }
 
+    /** {@inheritDoc} */
+    public Logging.Source? logging_parent { owned get { return null; } }
+
+
+    /** Emitted when the account has been opened. */
     public signal void opened();
 
+    /** Emitted when the account has been closed. */
     public signal void closed();
-
 
     /**
      * Emitted to notify the client that some problem has occurred.
@@ -170,7 +175,7 @@ public abstract class Geary.Account : BaseObject, Logging.Source {
      * ProblemReport} class provides context about the nature of the
      * problem itself.
      */
-    public signal void report_problem(Geary.ProblemReport problem);
+    public virtual signal void report_problem(Geary.ProblemReport problem);
 
     /**
      * Fired when folders become available or unavailable in the account.
@@ -186,9 +191,10 @@ public abstract class Geary.Account : BaseObject, Logging.Source {
      *
      * @see sort_by_path
      */
-    public signal void
-        folders_available_unavailable(Gee.BidirSortedSet<Folder>? available,
-                                      Gee.BidirSortedSet<Folder>? unavailable);
+    public virtual signal void folders_available_unavailable(
+        Gee.BidirSortedSet<Folder>? available,
+        Gee.BidirSortedSet<Folder>? unavailable
+    );
 
     /**
      * Fired when new folders have been created.
@@ -203,7 +209,9 @@ public abstract class Geary.Account : BaseObject, Logging.Source {
      * words, parents are listed before children, assuming the
      * collection is traversed in natural order.
      */
-    public signal void folders_created(Gee.BidirSortedSet<Geary.Folder> created);
+    public virtual signal void folders_created(
+        Gee.BidirSortedSet<Geary.Folder> created
+    );
 
     /**
      * Fired when existing folders are deleted.
@@ -218,56 +226,101 @@ public abstract class Geary.Account : BaseObject, Logging.Source {
      * words, parents are listed before children, assuming the
      * collection is traversed in natural order.
      */
-    public signal void folders_deleted(Gee.BidirSortedSet<Geary.Folder> deleted);
+    public virtual signal void folders_deleted(
+        Gee.BidirSortedSet<Folder> deleted
+    );
 
     /**
      * Fired when a Folder's special use is detected having changed.
      */
-    public signal void folders_use_changed(Gee.Collection<Geary.Folder> altered);
+    public virtual signal void folders_use_changed(
+        Gee.Collection<Folder> altered
+    );
 
     /**
-     * Fired when emails are appended to a folder in this account.
-     */
-    public signal void email_appended(Geary.Folder folder, Gee.Collection<Geary.EmailIdentifier> ids);
-
-    /**
-     * Fired when emails are inserted to a folder in this account.
+     * Emitted when emails are appended to a folder for this account.
      *
+     * This is by default emitted by {@link Folder.email_appended}
+     * after that signal is emitted.
+     *
+     * @see email_inserted_into_folder
+     * @see Folder.email_appended
+     */
+    public virtual signal void email_appended_to_folder(
+        Gee.Collection<EmailIdentifier> ids,
+        Folder source
+    );
+
+    /**
+     * Emitted when email messages are inserted into a folder for this account.
+     *
+     * This is by default emitted by {@link Folder.email_inserted}
+     * after that signal is emitted.
+     *
+     * @see email_appended_to_folder
      * @see Folder.email_inserted
      */
-    public signal void email_inserted(Geary.Folder folder, Gee.Collection<Geary.EmailIdentifier> ids);
+    public virtual signal void email_inserted_into_folder(
+        Gee.Collection<EmailIdentifier> ids,
+        Folder source
+    );
 
     /**
-     * Fired when emails are removed from a folder in this account.
+     * Emitted when email messages are removed from a folder for this account.
+     *
+     * This is by default emitted by {@link Folder.email_removed}
+     * after that signal is emitted.
+     *
+     * @see Folder.email_removed
      */
-    public signal void email_removed(Geary.Folder folder, Gee.Collection<Geary.EmailIdentifier> ids);
-
-    /**
-     * Fired when emails are removed from a local folder in this account.
-     */
-    public signal void email_locally_removed(Geary.Folder folder, Gee.Collection<Geary.EmailIdentifier> ids);
-
-    /**
-     * Fired when one or more emails have been locally saved to a folder with
-     * the full set of Fields.
-     */
-    public signal void email_locally_complete(Geary.Folder folder,
-        Gee.Collection<Geary.EmailIdentifier> ids);
-
-    /**
-     * Fired when one or more emails have been discovered (added) to the Folder, but not necessarily
-     * appended (i.e. old email pulled down due to user request or background fetching).
-     */
-    public signal void email_discovered(Geary.Folder folder, Gee.Collection<Geary.EmailIdentifier> ids);
+    public virtual signal void email_removed_from_folder(
+        Gee.Collection<EmailIdentifier> ids,
+        Folder source
+    );
 
     /**
      * Fired when the supplied email flags have changed from any folder.
+     *
+     * This is by default emitted by {@link
+     * Folder.email_flags_changed} after that signal is emitted.
+     *
+     * @see Folder.email_flags_changed
      */
-    public signal void email_flags_changed(Geary.Folder folder,
-        Gee.Map<Geary.EmailIdentifier, Geary.EmailFlags> map);
+    public virtual signal void email_flags_changed_in_folder(
+        Gee.Map<EmailIdentifier,EmailFlags> map,
+        Folder source
+    );
 
-    /** {@inheritDoc} */
-    public Logging.Source? logging_parent { owned get { return null; } }
+    /**
+     * Emitted when email has been added to the account.
+     *
+     * This will be fired for one or more email messages when they are
+     * added to an the account for the first time, including the
+     * folder in they first appear.
+     */
+    public virtual signal void email_added(
+        Gee.Collection<EmailIdentifier> ids,
+        Folder containing_folder
+    );
+
+    /**
+     * Emitted when email has been removed from the account.
+     *
+     * This will be fired for one or more email messages when they
+     * have been removed from the account, at some point (not not
+     * necessarily immediately) after they have been removed from all
+     * folders they have been present.
+     */
+    public virtual signal void email_removed(
+        Gee.Collection<EmailIdentifier> ids
+    );
+
+    /**
+     * Emitted when email messages have been fully downloaded.
+     */
+    public virtual signal void email_complete(
+        Gee.Collection<EmailIdentifier> ids
+    );
 
 
     protected Account(AccountInformation information,
@@ -352,12 +405,12 @@ public abstract class Geary.Account : BaseObject, Logging.Source {
      * not guarantee that the folder represented by the path will
      * exist.
      *
-     * @see FolderPath.to_variant
+     * @see Folder.Path.to_variant
      * @throws EngineError.BAD_PARAMETERS when the variant is not the
      * have the correct type or if no folder root with an appropriate
      * label exists.
      */
-    public abstract FolderPath to_folder_path(GLib.Variant serialised)
+    public abstract Folder.Path to_folder_path(GLib.Variant serialised)
         throws EngineError.BAD_PARAMETERS;
 
     /**
@@ -366,7 +419,7 @@ public abstract class Geary.Account : BaseObject, Logging.Source {
      * This method only considers currently known folders, it does not
      * check the remote to see if a previously folder exists.
      */
-    public virtual bool has_folder(FolderPath path) {
+    public virtual bool has_folder(Folder.Path path) {
         try {
             get_folder(path);
             return true;
@@ -383,7 +436,7 @@ public abstract class Geary.Account : BaseObject, Logging.Source {
      *
      * @throws EngineError.NOT_FOUND if the folder does not exist.
      */
-    public abstract Folder get_folder(FolderPath path)
+    public abstract Folder get_folder(Folder.Path path)
         throws EngineError.NOT_FOUND;
 
     /**
@@ -400,7 +453,7 @@ public abstract class Geary.Account : BaseObject, Logging.Source {
      * thrown. However, the caller should be prepared to deal with an
      * empty list being returned instead.
      */
-    public abstract Gee.Collection<Folder> list_matching_folders(FolderPath? parent)
+    public abstract Gee.Collection<Folder> list_matching_folders(Folder.Path? parent)
         throws EngineError.NOT_FOUND;
 
     /**
@@ -477,37 +530,70 @@ public abstract class Geary.Account : BaseObject, Logging.Source {
      * optionally ignoring emails that don't have the requested fields set.
      * Don't include emails that appear in any of the blacklisted folders in
      * the result.  If null is included in the blacklist, omit emails appearing
-     * in no folders.  Return a map of Email object to a list of FolderPaths
+     * in no folders.  Return a map of Email object to a list of Folder.Paths
      * it's in, which can be null if it's in no folders.
      */
-    public abstract async Gee.MultiMap<Geary.Email, Geary.FolderPath?>? local_search_message_id_async(
+    public abstract async Gee.MultiMap<Geary.Email, Folder.Path?>? local_search_message_id_async(
         Geary.RFC822.MessageID message_id, Geary.Email.Field requested_fields, bool partial_ok,
-        Gee.Collection<Geary.FolderPath?>? folder_blacklist, Geary.EmailFlags? flag_blacklist,
+        Gee.Collection<Folder.Path?>? folder_blacklist, Geary.EmailFlags? flag_blacklist,
         Cancellable? cancellable = null) throws Error;
 
     /**
-     * Return a single email fulfilling the required fields.  The email to pull
-     * is identified by an EmailIdentifier from a previous call to
-     * local_search_message_id_async() or local_search_async().  Throw
-     * EngineError.NOT_FOUND if the email isn't found and
-     * EngineError.INCOMPLETE_MESSAGE if the fields aren't available.
+     * Returns an email from local storage.
+     *
+     * The returned email object will have its property values set for
+     * at least all requested fields, others may or may not be. If is
+     * good practice for callers request only the fields be loaded
+     * that they actually require, since the time taken to load the
+     * message will be reduced as there will be less data to load from
+     * local storage.
+     *
+     * Note that for remote-backed folders, an email may not have yet
+     * been fully downloaded and hence might exist incomplete in local
+     * storage. If the requested fields are not available, {@link
+     * EngineError.INCOMPLETE_MESSAGE} is thrown, unless the {@link
+     * Folder.GetFlags.INCLUDING_PARTIAL} in specified. Connect to the {@link
+     * Account.email_complete} signal to be notified of when email is
+     * fully downloaded in this case.
+     *
+     * If any of the given email identifiers are not present in local
+     * storage, an {@link EngineError.NOT_FOUND} error is
+     * thrown.
+     *
+     * @see Folder.get_email_by_id
      */
-    public abstract async Geary.Email local_fetch_email_async(Geary.EmailIdentifier email_id,
-        Geary.Email.Field required_fields, Cancellable? cancellable = null) throws Error;
+    public abstract async Geary.Email get_email_by_id(
+        EmailIdentifier email_id,
+        Email.Field required_fields = ALL,
+        Folder.GetFlags flags = NONE,
+        GLib.Cancellable? cancellable = null
+    ) throws GLib.Error;
 
     /**
-     * Return a collection of email with the given identifiers.
+     * Returns a set of email from local storage.
      *
-     * The returned collection will be in the same order as the
-     * natural ordering of the given identifiers.
+     * Any {@link Gee.Collection} of email identifiers is accepted,
+     * but the returned set will only contain one email for each
+     * requested; duplicates are ignored.
      *
-     * Throws {@link EngineError.NOT_FOUND} if any email is not found
-     * and {@link EngineError.INCOMPLETE_MESSAGE} if the fields aren't
-     * available.
+     * Note that for remote-backed folders, email may not have yet
+     * been fully downloaded and hence might exist incomplete in local
+     * storage. If the requested fields are not available for all
+     * given identifiers, {@link EngineError.INCOMPLETE_MESSAGE} is
+     * thrown, unless the {@link Folder.GetFlags.INCLUDING_PARTIAL} in
+     * specified. Connect to the {@link Account.email_complete} signal
+     * to be notified of when email is fully downloaded in this case.
+     *
+     * If any of the given email identifiers are not present in local
+     * storage, an {@link EngineError.NOT_FOUND} error is
+     * thrown.
+     *
+     * @see Folder.get_multiple_email_by_id
      */
-    public abstract async Gee.List<Email> list_local_email_async(
+    public abstract async Gee.Set<Email> get_multiple_email_by_id(
         Gee.Collection<EmailIdentifier> ids,
-        Email.Field required_fields,
+        Email.Field required_fields = ALL,
+        Folder.GetFlags flags = NONE,
         GLib.Cancellable? cancellable = null
     ) throws GLib.Error;
 
@@ -528,7 +614,7 @@ public abstract class Geary.Account : BaseObject, Logging.Source {
      * offset must not be negative.
      */
     public abstract async Gee.Collection<Geary.EmailIdentifier>? local_search_async(Geary.SearchQuery query,
-        int limit = 100, int offset = 0, Gee.Collection<Geary.FolderPath?>? folder_blacklist = null,
+        int limit = 100, int offset = 0, Gee.Collection<Folder.Path?>? folder_blacklist = null,
         Gee.Collection<Geary.EmailIdentifier>? search_ids = null, Cancellable? cancellable = null) throws Error;
 
     /**
@@ -544,7 +630,7 @@ public abstract class Geary.Account : BaseObject, Logging.Source {
      * would be empty.  Only throw database errors et al., not errors due to
      * the email id not being found.
      */
-    public abstract async Gee.MultiMap<Geary.EmailIdentifier, Geary.FolderPath>? get_containing_folders_async(
+    public abstract async Gee.MultiMap<Geary.EmailIdentifier,Folder.Path>? get_containing_folders_async(
         Gee.Collection<Geary.EmailIdentifier> ids, Cancellable? cancellable) throws Error;
 
     /** {@inheritDoc} */
@@ -562,71 +648,6 @@ public abstract class Geary.Account : BaseObject, Logging.Source {
      */
     public abstract async void cleanup_storage(GLib.Cancellable? cancellable)
         throws GLib.Error;
-
-    /** Fires a {@link opened} signal. */
-    protected virtual void notify_opened() {
-        opened();
-    }
-
-    /** Fires a {@link closed} signal. */
-    protected virtual void notify_closed() {
-        closed();
-    }
-
-    /** Fires a {@link folders_available_unavailable} signal. */
-    protected virtual void
-        notify_folders_available_unavailable(Gee.BidirSortedSet<Folder>? available,
-                                             Gee.BidirSortedSet<Folder>? unavailable) {
-        folders_available_unavailable(available, unavailable);
-    }
-
-    /** Fires a {@link folders_created} signal. */
-    protected virtual void notify_folders_created(Gee.BidirSortedSet<Geary.Folder> created) {
-        folders_created(created);
-    }
-
-    /** Fires a {@link folders_deleted} signal. */
-    protected virtual void notify_folders_deleted(Gee.BidirSortedSet<Geary.Folder> deleted) {
-        folders_deleted(deleted);
-    }
-
-    /** Fires a {@link email_appended} signal. */
-    protected virtual void notify_email_appended(Geary.Folder folder, Gee.Collection<Geary.EmailIdentifier> ids) {
-        email_appended(folder, ids);
-    }
-
-    /** Fires a {@link email_inserted} signal. */
-    protected virtual void notify_email_inserted(Geary.Folder folder, Gee.Collection<Geary.EmailIdentifier> ids) {
-        email_inserted(folder, ids);
-    }
-
-    /** Fires a {@link email_removed} signal. */
-    protected virtual void notify_email_removed(Geary.Folder folder, Gee.Collection<Geary.EmailIdentifier> ids) {
-        email_removed(folder, ids);
-    }
-
-    /** Fires a {@link email_locally_removed} signal. */
-    protected virtual void notify_email_locally_removed(Geary.Folder folder, Gee.Collection<Geary.EmailIdentifier> ids) {
-        email_locally_removed(folder, ids);
-    }
-
-    /** Fires a {@link email_locally_complete} signal. */
-    protected virtual void notify_email_locally_complete(Geary.Folder folder,
-        Gee.Collection<Geary.EmailIdentifier> ids) {
-        email_locally_complete(folder, ids);
-    }
-
-    /** Fires a {@link email_discovered} signal. */
-    protected virtual void notify_email_discovered(Geary.Folder folder,
-        Gee.Collection<Geary.EmailIdentifier> ids) {
-        email_discovered(folder, ids);
-    }
-
-    /** Fires a {@link email_flags_changed} signal. */
-    protected virtual void notify_email_flags_changed(Geary.Folder folder,
-        Gee.Map<Geary.EmailIdentifier, Geary.EmailFlags> flag_map) {
-        email_flags_changed(folder, flag_map);
-    }
 
     /** Fires a {@link report_problem} signal for this account. */
     protected virtual void notify_report_problem(ProblemReport report) {

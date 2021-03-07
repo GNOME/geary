@@ -10,10 +10,6 @@ private class Geary.ImapEngine.ReplayRemoval : Geary.ImapEngine.ReplayOperation 
     private int remote_count;
     private Imap.SequenceNumber position;
 
-    public signal void email_removed(Gee.Collection<Geary.EmailIdentifier> ids);
-    public signal void marked_email_removed(Gee.Collection<Geary.EmailIdentifier> ids);
-    public signal void email_count_changed(int count, Folder.CountChangeReason reason);
-
 
     public ReplayRemoval(MinimalFolder owner, int remote_count, Imap.SequenceNumber position) {
         // Although technically a local-only operation, must treat as
@@ -69,7 +65,8 @@ private class Geary.ImapEngine.ReplayRemoval : Geary.ImapEngine.ReplayOperation 
             // remote count already being decremented in MinimalFolder
             // when this op was queued.
             local_count = yield this.owner.local_folder.get_email_count_async(
-                ImapDB.Folder.ListFlags.INCLUDE_MARKED_FOR_REMOVE, null);
+                INCLUDE_MARKED_FOR_REMOVE, null
+            );
             local_position = this.position.value - (this.remote_count + 1 - local_count);
 
             // zero or negative means the message exists beyond the local vector's range, so
@@ -109,13 +106,10 @@ private class Geary.ImapEngine.ReplayRemoval : Geary.ImapEngine.ReplayOperation 
                 to_string(), this.position.value, this.remote_count, local_position, local_count);
         }
 
-        // for debugging
-        int new_local_count = -1;
         try {
-            new_local_count = yield this.owner.local_folder.get_email_count_async(
-                ImapDB.Folder.ListFlags.INCLUDE_MARKED_FOR_REMOVE, null);
+            yield this.owner.update_email_counts(null);
         } catch (Error err) {
-            debug("%s do_replay_removed_message: error fetching new local count: %s", to_string(),
+            debug("%s do_replay_removed_message: unable to update remote count: %s", to_string(),
                 err.message);
         }
 
@@ -133,21 +127,15 @@ private class Geary.ImapEngine.ReplayRemoval : Geary.ImapEngine.ReplayOperation 
         if (owned_id != null) {
             Gee.List<EmailIdentifier> removed = Geary.iterate<Geary.EmailIdentifier>(owned_id).to_array_list();
             if (!marked)
-                email_removed(removed);
+                this.owner.email_removed(removed);
             else
-                marked_email_removed(removed);
-        }
-
-        if (!marked) {
-            this.owner.replay_notify_email_count_changed(
-                this.remote_count, Folder.CountChangeReason.REMOVED
-            );
+                this.owner.marked_email_removed(removed);
         }
 
         debug("%s ReplayRemoval: completed, "
             + "(this.remote_count=%d local_count=%d starting local_count=%d this.position=%lld local_position=%lld marked=%s)",
               this.owner.to_string(),
-              this.remote_count, new_local_count, local_count,
+              this.remote_count, this.owner.email_total, local_count,
               this.position.value, local_position, marked.to_string());
     }
 

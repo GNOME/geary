@@ -37,6 +37,7 @@ public class Geary.FtsSearchQueryTest : TestCase {
 
         this.account = new ImapDB.Account(
             config,
+            NONE,
             this.tmp_dir,
             GLib.File.new_for_path(Config.SOURCE_ROOT_DIR).get_child("sql")
         );

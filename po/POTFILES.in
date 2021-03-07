@@ -141,10 +141,8 @@ src/client/util/util-migrate.vala
 src/client/web-process/web-process-extension.vala
 src/console/main.vala
 src/engine/api/geary.vala
-src/engine/api/geary-abstract-local-folder.vala
 src/engine/api/geary-account-information.vala
 src/engine/api/geary-account.vala
-src/engine/api/geary-aggregated-folder-properties.vala
 src/engine/api/geary-attachment.vala
 src/engine/api/geary-base-object.vala
 src/engine/api/geary-client-service.vala
@@ -161,8 +159,6 @@ src/engine/api/geary-email.vala
 src/engine/api/geary-endpoint.vala
 src/engine/api/geary-engine-error.vala
 src/engine/api/geary-engine.vala
-src/engine/api/geary-folder-path.vala
-src/engine/api/geary-folder-properties.vala
 src/engine/api/geary-folder-supports-archive.vala
 src/engine/api/geary-folder-supports-copy.vala
 src/engine/api/geary-folder-supports-create.vala
@@ -175,6 +171,7 @@ src/engine/api/geary-named-flag.vala
 src/engine/api/geary-named-flags.vala
 src/engine/api/geary-problem-report.vala
 src/engine/api/geary-progress-monitor.vala
+src/engine/api/geary-remote-folder.vala
 src/engine/api/geary-revokable.vala
 src/engine/api/geary-search-query.vala
 src/engine/api/geary-service-information.vala
@@ -194,7 +191,6 @@ src/engine/app/conversation-monitor/app-insert-operation.vala
 src/engine/app/conversation-monitor/app-local-search-operation.vala
 src/engine/app/conversation-monitor/app-load-operation.vala
 src/engine/app/conversation-monitor/app-remove-operation.vala
-src/engine/app/conversation-monitor/app-reseed-operation.vala
 src/engine/app/conversation-monitor/app-terminate-operation.vala
 src/engine/app/email-store/app-async-folder-operation.vala
 src/engine/app/email-store/app-copy-operation.vala
@@ -288,13 +284,11 @@ src/engine/imap-engine/other/imap-engine-other-account.vala
 src/engine/imap-engine/other/imap-engine-other-folder.vala
 src/engine/imap-engine/outlook/imap-engine-outlook-account.vala
 src/engine/imap-engine/outlook/imap-engine-outlook-folder.vala
-src/engine/imap-engine/replay-ops/imap-engine-abstract-list-email.vala
 src/engine/imap-engine/replay-ops/imap-engine-copy-email.vala
 src/engine/imap-engine/replay-ops/imap-engine-create-email.vala
 src/engine/imap-engine/replay-ops/imap-engine-empty-folder.vala
+src/engine/imap-engine/replay-ops/imap-engine-expand-vector.vala
 src/engine/imap-engine/replay-ops/imap-engine-fetch-email.vala
-src/engine/imap-engine/replay-ops/imap-engine-list-email-by-id.vala
-src/engine/imap-engine/replay-ops/imap-engine-list-email-by-sparse-id.vala
 src/engine/imap-engine/replay-ops/imap-engine-mark-email.vala
 src/engine/imap-engine/replay-ops/imap-engine-move-email-commit.vala
 src/engine/imap-engine/replay-ops/imap-engine-move-email-prepare.vala
@@ -303,8 +297,6 @@ src/engine/imap-engine/replay-ops/imap-engine-remove-email.vala
 src/engine/imap-engine/replay-ops/imap-engine-replay-append.vala
 src/engine/imap-engine/replay-ops/imap-engine-replay-removal.vala
 src/engine/imap-engine/replay-ops/imap-engine-replay-update.vala
-src/engine/imap-engine/replay-ops/imap-engine-server-search-email.vala
-src/engine/imap-engine/replay-ops/imap-engine-user-close.vala
 src/engine/imap/message/imap-data-format.vala
 src/engine/imap/message/imap-envelope.vala
 src/engine/imap/message/imap-fetch-body-data-specifier.vala
@@ -378,7 +370,6 @@ src/engine/nonblocking/nonblocking-reporting-semaphore.vala
 src/engine/nonblocking/nonblocking-variants.vala
 src/engine/outbox/outbox-email-identifier.vala
 src/engine/outbox/outbox-email-properties.vala
-src/engine/outbox/outbox-folder-properties.vala
 src/engine/outbox/outbox-folder.vala
 src/engine/rfc822/rfc822-error.vala
 src/engine/rfc822/rfc822-gmime-filter-blockquotes.vala

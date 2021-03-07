@@ -43,6 +43,7 @@ class Geary.ImapDB.FolderTest : TestCase {
 
         this.account = new Account(
             config,
+            NONE,
             this.tmp_dir,
             GLib.File.new_for_path(Config.SOURCE_ROOT_DIR).get_child("sql")
         );
@@ -85,7 +86,6 @@ class Geary.ImapDB.FolderTest : TestCase {
 
         this.folder.create_or_merge_email_async.begin(
             Collection.single(mock),
-            true,
             new MockContactHarvester(),
             null,
             this.async_completion
@@ -95,7 +95,7 @@ class Geary.ImapDB.FolderTest : TestCase {
 
         assert_equal<int?>(results.size, 1);
         assert_true(results.get(mock));
-        assert_equal(this.folder.get_properties().email_unread, 0);
+        assert_equal(this.folder.properties.email_unread, 0);
     }
 
     public void create_unread_email() throws GLib.Error {
@@ -105,7 +105,6 @@ class Geary.ImapDB.FolderTest : TestCase {
 
         this.folder.create_or_merge_email_async.begin(
             Collection.single(mock),
-            true,
             new MockContactHarvester(),
             null,
             this.async_completion
@@ -115,7 +114,7 @@ class Geary.ImapDB.FolderTest : TestCase {
 
         assert_equal<int?>(results.size, 1);
         assert_true(results.get(mock));
-        assert_equal<int?>(this.folder.get_properties().email_unread, 1);
+        assert_equal<int?>(this.folder.properties.email_unread, 0);
     }
 
     public void create_no_unread_update() throws GLib.Error {
@@ -125,7 +124,6 @@ class Geary.ImapDB.FolderTest : TestCase {
 
         this.folder.create_or_merge_email_async.begin(
             Collection.single(mock),
-            false,
             new MockContactHarvester(),
             null,
             this.async_completion
@@ -135,7 +133,7 @@ class Geary.ImapDB.FolderTest : TestCase {
 
         assert_equal<int?>(results.size, 1);
         assert_true(results.get(mock));
-        assert_equal<int?>(this.folder.get_properties().email_unread, 0);
+        assert_equal<int?>(this.folder.properties.email_unread, 0);
     }
 
     public void merge_email() throws GLib.Error {
@@ -155,7 +153,6 @@ class Geary.ImapDB.FolderTest : TestCase {
 
         this.folder.create_or_merge_email_async.begin(
             Collection.single(mock),
-            true,
             new MockContactHarvester(),
             null,
             this.async_completion
@@ -171,7 +168,7 @@ class Geary.ImapDB.FolderTest : TestCase {
         this.folder.fetch_email_async.begin(
             (EmailIdentifier) mock.id,
             fixture_fields | mock.fields,
-            Folder.ListFlags.NONE,
+            NONE,
             null,
             this.async_completion
         );
@@ -206,7 +203,6 @@ class Geary.ImapDB.FolderTest : TestCase {
         Email test = new_mock_remote_email(1, null, test_flags);
         this.folder.create_or_merge_email_async.begin(
             Collection.single(test),
-            true,
             new MockContactHarvester(),
             null,
             this.async_completion
@@ -240,7 +236,6 @@ class Geary.ImapDB.FolderTest : TestCase {
         Email test = new_mock_remote_email(1, null, test_flags);
         this.folder.create_or_merge_email_async.begin(
             Collection.single(test),
-            true,
             new MockContactHarvester(),
             null,
             this.async_completion
@@ -433,7 +428,7 @@ class Geary.ImapDB.FolderTest : TestCase {
         this.folder.fetch_email_async.begin(
             id,
             Email.Field.FLAGS,
-            Folder.ListFlags.INCLUDE_MARKED_FOR_REMOVE,
+            INCLUDE_MARKED_FOR_REMOVE,
             null,
             this.async_completion
         );

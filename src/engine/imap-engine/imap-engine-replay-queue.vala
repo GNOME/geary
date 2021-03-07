@@ -38,9 +38,14 @@ private class Geary.ImapEngine.ReplayQueue : BaseObject, Logging.Source {
         bool local_closed = false;
         bool remote_closed = false;
 
-        public CloseReplayQueue() {
-            // LOCAL_AND_REMOTE to make sure this operation is flushed all the way down the pipe
-            base ("CloseReplayQueue", ReplayOperation.Scope.LOCAL_AND_REMOTE, OnError.IGNORE_REMOTE);
+        public CloseReplayQueue(bool flush_remote) {
+            base(
+                "CloseReplayQueue",
+                flush_remote
+                    ? ReplayOperation.Scope.LOCAL_AND_REMOTE
+                    : ReplayOperation.Scope.LOCAL_ONLY,
+                IGNORE_REMOTE
+            );
         }
 
         public override async ReplayOperation.Status replay_local_async()
@@ -89,13 +94,33 @@ private class Geary.ImapEngine.ReplayQueue : BaseObject, Logging.Source {
     }
 
 
-    public int local_count { get {
-        return local_queue.size;
-    } }
+    public int local_count {
+        get { return local_queue.size; }
+    }
 
-    public int remote_count { get {
-        return remote_queue.size;
-    } }
+    public bool has_local_operation {
+        get {
+            return this.local_op_active != null || !this.local_queue.is_empty;
+        }
+    }
+
+    public int remote_count {
+        get { return remote_queue.size; }
+    }
+
+    public bool has_remote_operation {
+        get {
+            return (
+                this.remote_op_active != null ||
+                !this.remote_queue.is_empty ||
+                (this.local_op_active != null &&
+                 this.local_op_active.scope == LOCAL_AND_REMOTE) ||
+                this.local_queue.get_all().any_match(
+                    op => (op.scope == LOCAL_AND_REMOTE)
+                )
+            );
+        }
+    }
 
     /** {@inheritDoc} */
     public override string logging_domain {
@@ -108,17 +133,22 @@ private class Geary.ImapEngine.ReplayQueue : BaseObject, Logging.Source {
     }
 
     private weak MinimalFolder owner;
+
+    private ReplayOperation? local_op_active = null;
     private Nonblocking.Queue<ReplayOperation> local_queue =
         new Nonblocking.Queue<ReplayOperation>.fifo();
+
+    private ReplayOperation? remote_op_active = null;
     private Nonblocking.Queue<ReplayOperation> remote_queue =
         new Nonblocking.Queue<ReplayOperation>.fifo();
-    private ReplayOperation? local_op_active = null;
-    private ReplayOperation? remote_op_active = null;
+    private GLib.Cancellable remote_cancellable = new GLib.Cancellable();
+
     private Gee.ArrayList<ReplayOperation> notification_queue = new Gee.ArrayList<ReplayOperation>();
     private Scheduler.Scheduled? notification_timer = null;
+
     private int64 next_submission_number = 0;
     private State state = State.OPEN;
-    private Cancellable remote_wait_cancellable = new Cancellable();
+
 
     public virtual signal void scheduled(ReplayOperation op) {
         debug("Scheduled: %s", op.to_string());
@@ -181,15 +211,29 @@ private class Geary.ImapEngine.ReplayQueue : BaseObject, Logging.Source {
      */
     public ReplayQueue(MinimalFolder owner) {
         this.owner = owner;
+        this.do_replay_local_async.begin();
 
-        // fire off background queue processors
-        do_replay_local_async.begin();
-        do_replay_remote_async.begin();
+        // Start off with the remote queue not running
+        this.remote_cancellable.cancel();
     }
 
     ~ReplayQueue() {
-        if (notification_timer != null)
+        if (notification_timer != null) {
             notification_timer.cancel();
+        }
+    }
+
+    /** Starts the remote queue running */
+    public void start_remote() {
+        if (this.remote_cancellable.is_cancelled()) {
+            this.remote_cancellable = new GLib.Cancellable();
+            this.do_replay_remote_async.begin();
+        }
+    }
+
+    /** Starts the remote queue running */
+    public void stop_remote() {
+        this.remote_cancellable.cancel();
     }
 
     /**
@@ -361,9 +405,12 @@ private class Geary.ImapEngine.ReplayQueue : BaseObject, Logging.Source {
      *
      * A ReplayQueue cannot be re-opened.
      */
-    public async void close_async(bool flush_pending, Cancellable? cancellable = null) throws Error {
+    public async void close(GLib.Cancellable? cancellable = null)
+        throws GLib.Error {
         if (state != State.OPEN)
             return;
+
+        var flush_pending = !this.remote_cancellable.is_cancelled();
 
         // cancel notification queue timeout
         if (notification_timer != null)
@@ -382,37 +429,18 @@ private class Geary.ImapEngine.ReplayQueue : BaseObject, Logging.Source {
         // and clear out all waiting operations, backing out any that
         // need to be backed out
         if (!flush_pending) {
-            this.remote_wait_cancellable.cancel();
+            this.remote_cancellable.cancel();
             yield clear_pending_async(cancellable);
         }
 
         // flush a ReplayClose operation down the pipe so all working operations complete
-        CloseReplayQueue close_op = new CloseReplayQueue();
-        bool is_scheduled = schedule(close_op);
-        assert(is_scheduled);
+        CloseReplayQueue close_op = new CloseReplayQueue(flush_pending);
+        schedule(close_op);
 
         yield close_op.wait_for_ready_async(cancellable);
 
         state = State.CLOSED;
         closed();
-    }
-
-    /**
-     * Get pending unread change.
-     */
-    public int pending_unread_change() {
-        int unread_change = 0;
-        Gee.Collection<ReplayOperation> replay_ops = traverse(
-            remote_queue.get_all()
-        ).to_array_list();
-        replay_ops.add(this.remote_op_active);
-        foreach (ReplayOperation op in replay_ops) {
-            if (op is ImapEngine.MarkEmail) {
-                ImapEngine.MarkEmail mark_email = op as ImapEngine.MarkEmail;
-                unread_change += mark_email.unread_change;
-            }
-        }
-        return unread_change;
     }
 
     /** {@inheritDoc} */
@@ -465,7 +493,7 @@ private class Geary.ImapEngine.ReplayQueue : BaseObject, Logging.Source {
                 break;
             }
 
-            this.local_op_active = op;
+            local_op_active = op;
 
             // If this is a Close operation, shut down the queue after processing it
             if (op is CloseReplayQueue)
@@ -544,57 +572,63 @@ private class Geary.ImapEngine.ReplayQueue : BaseObject, Logging.Source {
                     failed(op);
             }
 
-            this.local_op_active = null;
+            local_op_active = null;
         }
 
         debug("ReplayQueue.do_replay_local_async %s exiting", to_string());
     }
 
     private async void do_replay_remote_async() {
-        bool folder_opened = true;
-        bool queue_running = true;
-        while (queue_running) {
-            // wait for the next operation ... do this *before* waiting for remote
+        while (!this.remote_cancellable.is_cancelled()) {
+            // Wait for the next operation ... do this *before*
+            // waiting for remote
             ReplayOperation op;
             try {
-                op = yield remote_queue.receive();
-            } catch (Error recv_err) {
-                debug("Unable to receive next replay operation on remote queue %s: %s", to_string(),
-                    recv_err.message);
-
+                op = yield this.remote_queue.peek(this.remote_cancellable);
+            } catch (GLib.IOError.CANCELLED err) {
+                // all good
+                break;
+            } catch (GLib.Error recv_err) {
+                warning(
+                    "Unable to receive next replay operation on remote queue %s: %s", to_string(),
+                    recv_err.message
+                );
                 break;
             }
 
-            this.remote_op_active = op;
-
-            // ReplayClose means this queue (and the folder) are closing, so handle errors a little
-            // differently
-            bool is_close_op = op is CloseReplayQueue;
-            if (is_close_op)
-                queue_running = false;
-
-            // wait until the remote folder is opened (or throws an exception, in which case closed)
             Imap.FolderSession? remote = null;
-            try {
-                if (!is_close_op && folder_opened && state != State.CLOSED) {
+            bool is_close_op = op is CloseReplayQueue;
+            if (!is_close_op) {
+                try {
                     remote = yield owner.claim_remote_session(
-                        this.remote_wait_cancellable
+                        this.remote_cancellable
                     );
+                    yield this.remote_queue.receive();
+                } catch (GLib.IOError.CANCELLED err) {
+                    // all good, just bail out
+                    break;
+                } catch (GLib.Error remote_err) {
+                    // Have to bail out completely if we can't get a
+                    // remote, since any op that runs will fail
+                    this.remote_cancellable.cancel();
+                    warning(
+                        "Folder %s closed or failed to open, remote replay queue closing: %s",
+                        to_string(),
+                        remote_err.message
+                    );
+                    break;
                 }
-            } catch (Error remote_err) {
-                debug("Folder %s closed or failed to open, remote replay queue closing: %s",
-                      to_string(), remote_err.message);
-
-                // not open
-                folder_opened = false;
-
-                // fall through
+            } else {
+                this.remote_cancellable.cancel();
             }
 
+            this.remote_op_active = op;
             remotely_executing(op);
 
-            Error? remote_err = null;
-            if (remote != null) {
+            GLib.Error? remote_err = null;
+            // Don't actually execute a close op, since there's no
+            // remote to pass to it.
+            if (remote != null && !is_close_op) {
                 if (op.remote_retry_count > 0)
                     debug("Retrying op %s on %s", op.to_string(), to_string());
 
@@ -648,18 +682,19 @@ private class Geary.ImapEngine.ReplayQueue : BaseObject, Logging.Source {
                 }
             }
 
-            // use the remote error (not the backout error) for the operation's completion
-            // state
+            // Clear the current op so that when signalling completion
+            // next it doesn't look like there are any remaining
+            // remote ops if this is the last one
+            this.remote_op_active = null;
+
+            // use the remote error (not the backout error) for the
+            // operation's completion state
             op.notify_ready(remote_err);
-
             remotely_executed(op);
-
             if (op.err == null)
                 completed(op);
             else
                 failed(op);
-
-            this.remote_op_active = null;
         }
 
         debug("ReplayQueue.do_replay_remote_async %s exiting", to_string());

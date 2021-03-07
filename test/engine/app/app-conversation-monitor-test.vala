@@ -1,5 +1,5 @@
 /*
- * Copyright 2018 Michael Gratton <mike@vee.net>
+ * Copyright © 2018-2020 Michael Gratton <mike@vee.net>
  *
  * This software is licensed under the GNU Lesser General Public License
  * (version 2.1 or later). See the COPYING file in this distribution.
@@ -11,17 +11,25 @@ class Geary.App.ConversationMonitorTest : TestCase {
 
     AccountInformation? account_info = null;
     Mock.Account? account = null;
-    FolderRoot? folder_root = null;
-    Mock.Folder? base_folder = null;
+    Folder.Root? folder_root = null;
+    Mock.RemoteFolder? base_folder = null;
     Mock.Folder? other_folder = null;
 
 
     public ConversationMonitorTest() {
         base("Geary.App.ConversationMonitorTest");
-        add_test("start_stop_monitoring", start_stop_monitoring);
-        add_test("open_error", open_error);
-        add_test("close_during_open_error", close_during_open_error);
-        add_test("close_after_open_error", close_after_open_error);
+        add_test(
+            "start_stop_monitoring_remote_not_started",
+            start_stop_monitoring_remote_not_started
+        );
+        add_test(
+            "start_stop_monitoring_remote_already_started",
+            start_stop_monitoring_remote_already_started
+        );
+        add_test(
+            "start_stop_monitoring_local",
+            start_stop_monitoring_local
+        );
         add_test("load_single_message", load_single_message);
         add_test("load_multiple_messages", load_multiple_messages);
         add_test("load_related_message", load_related_message);
@@ -29,6 +37,8 @@ class Geary.App.ConversationMonitorTest : TestCase {
         add_test("base_folder_message_removed", base_folder_message_removed);
         add_test("external_folder_message_appended", external_folder_message_appended);
         add_test("conversation_marked_as_deleted", conversation_marked_as_deleted);
+        add_test("incomplete_base_folder", incomplete_base_folder);
+        add_test("incomplete_external_folder", incomplete_external_folder);
     }
 
     public override void set_up() {
@@ -39,17 +49,18 @@ class Geary.App.ConversationMonitorTest : TestCase {
             new RFC822.MailboxAddress(null, "test1@example.com")
         );
         this.account = new Mock.Account(this.account_info);
-        this.folder_root = new FolderRoot("#test", false);
-        this.base_folder = new Mock.Folder(
+        this.folder_root = new Folder.Root("#test", false);
+        this.base_folder = new Mock.RemoteFolder(
             this.account,
             null,
             this.folder_root.get_child("base"),
             NONE,
-            null
+            null,
+            false,
+            false
         );
         this.other_folder = new Mock.Folder(
             this.account,
-            null,
             this.folder_root.get_child("other"),
             NONE,
             null
@@ -64,9 +75,19 @@ class Geary.App.ConversationMonitorTest : TestCase {
         this.account = null;
     }
 
-    public void start_stop_monitoring() throws Error {
+    public void start_stop_monitoring_remote_not_started() throws GLib.Error {
+        var test_article = new Mock.RemoteFolder(
+            this.account,
+            null,
+            this.folder_root.get_child("base"),
+            NONE,
+            null,
+            false,
+            false
+        );
+        test_article.set_email_total(1);
         ConversationMonitor monitor = new ConversationMonitor(
-            this.base_folder, Email.Field.NONE, 10
+            test_article, Email.Field.NONE, 10
         );
         Cancellable test_cancellable = new Cancellable();
 
@@ -75,12 +96,13 @@ class Geary.App.ConversationMonitorTest : TestCase {
         monitor.scan_started.connect(() => { saw_scan_started = true; });
         monitor.scan_completed.connect(() => { saw_scan_completed = true; });
 
-        this.base_folder.expect_call("open_async");
-        this.base_folder.expect_call("list_email_by_id_async");
-        this.base_folder.expect_call("close_async");
+        test_article.expect_call("start_monitoring");
+        test_article.expect_call("list_email_range_by_id")
+            .returns_object(new Gee.ArrayList<Email>());
+        test_article.expect_call("stop_monitoring");
 
         monitor.start_monitoring.begin(
-            NONE, test_cancellable, this.async_completion
+            test_cancellable, this.async_completion
         );
         monitor.start_monitoring.end(async_result());
 
@@ -97,96 +119,103 @@ class Geary.App.ConversationMonitorTest : TestCase {
         assert_true(saw_scan_started, "scan_started not fired");
         assert_true(saw_scan_completed, "scan_completed not fired");
 
-        this.base_folder.assert_expectations();
+        test_article.assert_expectations();
     }
 
-    public void open_error() throws Error {
-        ConversationMonitor monitor = new ConversationMonitor(
-            this.base_folder, Email.Field.NONE, 10
+    public void start_stop_monitoring_remote_already_started()
+        throws GLib.Error {
+        var test_article = new Mock.RemoteFolder(
+            this.account,
+            null,
+            this.folder_root.get_child("base"),
+            NONE,
+            null,
+            true,
+            false
         );
+        test_article.set_email_total(1);
+        ConversationMonitor monitor = new ConversationMonitor(
+            test_article, Email.Field.NONE, 10
+        );
+        Cancellable test_cancellable = new Cancellable();
 
-        ValaUnit.ExpectedCall open = this.base_folder
-            .expect_call("open_async")
-            .throws(new EngineError.SERVER_UNAVAILABLE("Mock error"));
+        bool saw_scan_started = false;
+        bool saw_scan_completed = false;
+        monitor.scan_started.connect(() => { saw_scan_started = true; });
+        monitor.scan_completed.connect(() => { saw_scan_completed = true; });
+
+        test_article.expect_call("list_email_range_by_id")
+            .returns_object(new Gee.ArrayList<Email>());
 
         monitor.start_monitoring.begin(
-            NONE, null, this.async_completion
+            test_cancellable, this.async_completion
         );
-        try {
-            monitor.start_monitoring.end(async_result());
-            assert_not_reached();
-        } catch (Error err) {
-            assert_error(open.throw_error, err);
+        monitor.start_monitoring.end(async_result());
+
+        // Process all of the async tasks arising from the open
+        while (this.main_loop.pending()) {
+            this.main_loop.iteration(true);
         }
 
-        assert_false(monitor.is_monitoring, "is monitoring");
-
-        this.base_folder.assert_expectations();
-    }
-
-    public void close_during_open_error() throws GLib.Error {
-        ConversationMonitor monitor = new ConversationMonitor(
-            this.base_folder, Email.Field.NONE, 10
+        monitor.stop_monitoring.begin(
+            test_cancellable, this.async_completion
         );
-
-        ValaUnit.ExpectedCall open = this.base_folder
-            .expect_call("open_async")
-            .async_call(PAUSE)
-            .throws(new GLib.IOError.CANCELLED("Mock error"));
-        this.base_folder
-            .expect_call("close_async")
-            .throws(new EngineError.ALREADY_CLOSED("Mock error"));
-
-        var start_waiter = new ValaUnit.AsyncResultWaiter(this.main_loop);
-        monitor.start_monitoring.begin(NONE, null, start_waiter.async_completion);
-
-        var stop_waiter = new ValaUnit.AsyncResultWaiter(this.main_loop);
-        monitor.stop_monitoring.begin(null, stop_waiter.async_completion);
-
-        open.async_resume();
-        try {
-            monitor.start_monitoring.end(start_waiter.async_result());
-            assert_not_reached();
-        } catch (GLib.Error err) {
-            assert_error(open.throw_error, err);
-        }
-
-        // base_folder.close_async should not be called, so should not
-        // throw an error
-        monitor.stop_monitoring.end(stop_waiter.async_result());
-    }
-
-    public void close_after_open_error() throws GLib.Error {
-        ConversationMonitor monitor = new ConversationMonitor(
-            this.base_folder, Email.Field.NONE, 10
-        );
-
-        ValaUnit.ExpectedCall open = this.base_folder
-            .expect_call("open_async")
-            .throws(new EngineError.SERVER_UNAVAILABLE("Mock error"));
-        this.base_folder
-            .expect_call("close_async")
-            .throws(new EngineError.ALREADY_CLOSED("Mock error"));
-
-        monitor.start_monitoring.begin(NONE, null, this.async_completion);
-        try {
-            monitor.start_monitoring.end(async_result());
-            assert_not_reached();
-        } catch (GLib.Error err) {
-            assert_error(open.throw_error, err);
-        }
-
-        // base_folder.close_async should not be called, so should not
-        // throw an error
-        monitor.stop_monitoring.begin(null, this.async_completion);
         monitor.stop_monitoring.end(async_result());
+
+        assert_true(saw_scan_started, "scan_started not fired");
+        assert_true(saw_scan_completed, "scan_completed not fired");
+
+        test_article.assert_expectations();
+    }
+
+    public void start_stop_monitoring_local()
+        throws GLib.Error {
+        var test_article = new Mock.Folder(
+            this.account,
+            this.folder_root.get_child("base"),
+            NONE,
+            null
+        );
+        test_article.set_email_total(1);
+        ConversationMonitor monitor = new ConversationMonitor(
+            test_article, Email.Field.NONE, 10
+        );
+        Cancellable test_cancellable = new Cancellable();
+
+        bool saw_scan_started = false;
+        bool saw_scan_completed = false;
+        monitor.scan_started.connect(() => { saw_scan_started = true; });
+        monitor.scan_completed.connect(() => { saw_scan_completed = true; });
+
+        test_article.expect_call("list_email_range_by_id")
+            .returns_object(new Gee.ArrayList<Email>());
+
+        monitor.start_monitoring.begin(
+            test_cancellable, this.async_completion
+        );
+        monitor.start_monitoring.end(async_result());
+
+        // Process all of the async tasks arising from the open
+        while (this.main_loop.pending()) {
+            this.main_loop.iteration(true);
+        }
+
+        monitor.stop_monitoring.begin(
+            test_cancellable, this.async_completion
+        );
+        monitor.stop_monitoring.end(async_result());
+
+        assert_true(saw_scan_started, "scan_started not fired");
+        assert_true(saw_scan_completed, "scan_completed not fired");
+
+        test_article.assert_expectations();
     }
 
     public void load_single_message() throws Error {
         Email e1 = setup_email(1);
 
-        Gee.MultiMap<EmailIdentifier,FolderPath> paths =
-            new Gee.HashMultiMap<EmailIdentifier,FolderPath>();
+        Gee.MultiMap<EmailIdentifier,Folder.Path> paths =
+            new Gee.HashMultiMap<EmailIdentifier,Folder.Path>();
         paths.set(e1.id, this.base_folder.path);
 
         ConversationMonitor monitor = setup_monitor({e1}, paths);
@@ -204,8 +233,8 @@ class Geary.App.ConversationMonitorTest : TestCase {
         Email e2 = setup_email(2, null);
         Email e3 = setup_email(3, null);
 
-        Gee.MultiMap<EmailIdentifier,FolderPath> paths =
-            new Gee.HashMultiMap<EmailIdentifier,FolderPath>();
+        Gee.MultiMap<EmailIdentifier,Folder.Path> paths =
+            new Gee.HashMultiMap<EmailIdentifier,Folder.Path>();
         paths.set(e1.id, this.base_folder.path);
         paths.set(e2.id, this.base_folder.path);
         paths.set(e3.id, this.base_folder.path);
@@ -221,13 +250,13 @@ class Geary.App.ConversationMonitorTest : TestCase {
         Email e1 = setup_email(1);
         Email e2 = setup_email(2, e1);
 
-        Gee.MultiMap<EmailIdentifier,FolderPath> paths =
-            new Gee.HashMultiMap<EmailIdentifier,FolderPath>();
+        Gee.MultiMap<EmailIdentifier,Folder.Path> paths =
+            new Gee.HashMultiMap<EmailIdentifier,Folder.Path>();
         paths.set(e1.id, this.other_folder.path);
         paths.set(e2.id, this.base_folder.path);
 
-        Gee.MultiMap<Email,FolderPath> related_paths =
-            new Gee.HashMultiMap<Email,FolderPath>();
+        Gee.MultiMap<Email,Folder.Path> related_paths =
+            new Gee.HashMultiMap<Email,Folder.Path>();
         related_paths.set(e1, this.other_folder.path);
         related_paths.set(e2, this.base_folder.path);
 
@@ -245,15 +274,18 @@ class Geary.App.ConversationMonitorTest : TestCase {
     public void base_folder_message_appended() throws Error {
         Email e1 = setup_email(1);
 
-        Gee.MultiMap<EmailIdentifier,FolderPath> paths =
-            new Gee.HashMultiMap<EmailIdentifier,FolderPath>();
+        Gee.MultiMap<EmailIdentifier,Folder.Path> paths =
+            new Gee.HashMultiMap<EmailIdentifier,Folder.Path>();
         paths.set(e1.id, this.base_folder.path);
 
         ConversationMonitor monitor = setup_monitor();
         assert_equal<int?>(monitor.size, 0, "Initial conversation count");
 
-        this.base_folder.expect_call("list_email_by_sparse_id_async")
-            .returns_object(new Gee.ArrayList<Email>.wrap({e1}));
+        this.base_folder.expect_call(
+            "get_multiple_email_by_id"
+        ).returns_object(
+            Collection.single_set(e1)
+        );
 
         this.account.expect_call("get_special_folder");
         this.account.expect_call("get_special_folder");
@@ -263,7 +295,9 @@ class Geary.App.ConversationMonitorTest : TestCase {
         this.account.expect_call("get_containing_folders_async")
             .returns_object(paths);
 
-        this.base_folder.email_appended(new Gee.ArrayList<EmailIdentifier>.wrap({e1.id}));
+        this.base_folder.email_appended(
+            new Gee.ArrayList<EmailIdentifier>.wrap({e1.id})
+        );
 
         wait_for_signal(monitor, "conversations-added");
         this.base_folder.assert_expectations();
@@ -277,14 +311,14 @@ class Geary.App.ConversationMonitorTest : TestCase {
         Email e2 = setup_email(2, e1);
         Email e3 = setup_email(3);
 
-        Gee.MultiMap<EmailIdentifier,FolderPath> paths =
-            new Gee.HashMultiMap<EmailIdentifier,FolderPath>();
+        Gee.MultiMap<EmailIdentifier,Folder.Path> paths =
+            new Gee.HashMultiMap<EmailIdentifier,Folder.Path>();
         paths.set(e1.id, this.other_folder.path);
         paths.set(e2.id, this.base_folder.path);
         paths.set(e3.id, this.base_folder.path);
 
-        Gee.MultiMap<Email,FolderPath> e2_related_paths =
-            new Gee.HashMultiMap<Email,FolderPath>();
+        Gee.MultiMap<Email,Folder.Path> e2_related_paths =
+            new Gee.HashMultiMap<Email,Folder.Path>();
         e2_related_paths.set(e1, this.other_folder.path);
         e2_related_paths.set(e2, this.base_folder.path);
 
@@ -294,11 +328,13 @@ class Geary.App.ConversationMonitorTest : TestCase {
         assert_equal<int?>(monitor.size, 2, "Initial conversation count");
         assert_equal(monitor.window_lowest, e2.id, "Lowest window id");
 
+        this.base_folder.set_email_total(1);
         this.base_folder.email_removed(new Gee.ArrayList<EmailIdentifier>.wrap({e2.id}));
         wait_for_signal(monitor, "conversations-removed");
         assert_equal<int?>(monitor.size, 1, "Conversation count");
         assert_equal(monitor.window_lowest, e3.id, "Lowest window id");
 
+        this.base_folder.set_email_total(0);
         this.base_folder.email_removed(new Gee.ArrayList<EmailIdentifier>.wrap({e3.id}));
         wait_for_signal(monitor, "conversations-removed");
         assert_equal<int?>(monitor.size, 0, "Conversation count");
@@ -306,7 +342,7 @@ class Geary.App.ConversationMonitorTest : TestCase {
 
         // Close the monitor to cancel the final load so it does not
         // error out during later tests
-        this.base_folder.expect_call("close_async");
+        this.base_folder.expect_call("stop_monitoring");
         monitor.stop_monitoring.begin(
             null, this.async_completion
         );
@@ -318,31 +354,36 @@ class Geary.App.ConversationMonitorTest : TestCase {
         Email e2 = setup_email(2, e1);
         Email e3 = setup_email(3, e1);
 
-        Gee.MultiMap<EmailIdentifier,FolderPath> paths =
-            new Gee.HashMultiMap<EmailIdentifier,FolderPath>();
+        Gee.MultiMap<EmailIdentifier,Folder.Path> paths =
+            new Gee.HashMultiMap<EmailIdentifier,Folder.Path>();
         paths.set(e1.id, this.base_folder.path);
         paths.set(e2.id, this.base_folder.path);
         paths.set(e3.id, this.other_folder.path);
 
-        Gee.MultiMap<Email,FolderPath> related_paths =
-            new Gee.HashMultiMap<Email,FolderPath>();
+        Gee.MultiMap<Email,Folder.Path> related_paths =
+            new Gee.HashMultiMap<Email,Folder.Path>();
         related_paths.set(e1, this.base_folder.path);
         related_paths.set(e3, this.other_folder.path);
 
         ConversationMonitor monitor = setup_monitor({e1}, paths);
         assert_equal<int?>(monitor.size, 1, "Initial conversation count");
 
-        this.other_folder.expect_call("open_async");
-        this.other_folder.expect_call("list_email_by_sparse_id_async")
-            .returns_object(new Gee.ArrayList<Email>.wrap({e3}));
-        this.other_folder.expect_call("list_email_by_sparse_id_async")
-            .returns_object(new Gee.ArrayList<Email>.wrap({e3}));
-        this.other_folder.expect_call("close_async");
-
         // ExternalAppendOperation's blacklist check
         this.account.expect_call("get_special_folder");
         this.account.expect_call("get_special_folder");
         this.account.expect_call("get_special_folder");
+
+        this.account.expect_call(
+            "get_multiple_email_by_id"
+        ).returns_object(
+            Collection.single_set(e3)
+        );
+
+        this.account.expect_call(
+            "get_multiple_email_by_id"
+        ).returns_object(
+            Collection.single_set(e3)
+        );
 
         /////////////////////////////////////////////////////////
         // First call to expand_conversations_async for e3's refs
@@ -372,21 +413,14 @@ class Geary.App.ConversationMonitorTest : TestCase {
         this.account.expect_call("get_containing_folders_async")
             .returns_object(paths);
 
-        // Should not be added, since it's actually in the base folder
-        this.account.email_appended(
-            this.base_folder,
-            new Gee.ArrayList<EmailIdentifier>.wrap({e2.id})
-        );
-
         // Should be added, since it's an external message
-        this.account.email_appended(
-            this.other_folder,
-            new Gee.ArrayList<EmailIdentifier>.wrap({e3.id})
+        this.account.email_appended_to_folder(
+            new Gee.ArrayList<EmailIdentifier>.wrap({e3.id}),
+            this.other_folder
         );
 
         wait_for_signal(monitor, "conversations-added");
         this.base_folder.assert_expectations();
-        this.other_folder.assert_expectations();
         this.account.assert_expectations();
 
         assert_equal<int?>(monitor.size, 1, "Conversation count");
@@ -400,8 +434,8 @@ class Geary.App.ConversationMonitorTest : TestCase {
     public void conversation_marked_as_deleted() throws Error {
         Email e1 = setup_email(1);
 
-        Gee.MultiMap<EmailIdentifier,FolderPath> paths =
-            new Gee.HashMultiMap<EmailIdentifier,FolderPath>();
+        Gee.MultiMap<EmailIdentifier,Folder.Path> paths =
+            new Gee.HashMultiMap<EmailIdentifier,Folder.Path>();
         paths.set(e1.id, this.base_folder.path);
 
         ConversationMonitor monitor = setup_monitor({e1}, paths);
@@ -411,10 +445,14 @@ class Geary.App.ConversationMonitorTest : TestCase {
         Gee.HashMap<EmailIdentifier,EmailFlags> flags_changed =
             new Gee.HashMap<EmailIdentifier,EmailFlags>();
         flags_changed.set(e1.id, new EmailFlags.with(EmailFlags.DELETED));
-        this.account.email_flags_changed(this.base_folder, flags_changed);
+        this.account.email_flags_changed_in_folder(
+            flags_changed,
+            this.base_folder
+        );
 
-        this.base_folder.expect_call("list_email_by_sparse_id_async");
-        this.base_folder.expect_call("list_email_by_id_async");
+        this.base_folder.expect_call("get_multiple_email_by_id");
+        this.base_folder.expect_call("list_email_range_by_id")
+            .returns_object(new Gee.ArrayList<Email>());
 
         wait_for_signal(monitor, "email-flags-changed");
 
@@ -424,29 +462,162 @@ class Geary.App.ConversationMonitorTest : TestCase {
         );
     }
 
+    public void incomplete_base_folder() throws Error {
+        var incomplete = new Email(new Mock.EmailIdentifer(1));
+        var complete = setup_email(1);
+
+        var paths = new Gee.HashMultiMap<EmailIdentifier,Folder.Path>();
+        paths.set(incomplete.id, this.base_folder.path);
+
+        var monitor = new ConversationMonitor(this.base_folder, NONE, 10);
+
+        this.base_folder.set_email_total(1);
+        this.base_folder.expect_call("start_monitoring");
+        ValaUnit.ExpectedCall incomplete_list_call = this.base_folder
+            .expect_call("list_email_range_by_id")
+            .returns_object(Collection.single(incomplete));
+
+        monitor.start_monitoring.begin(null, this.async_completion);
+        monitor.start_monitoring.end(async_result());
+        wait_for_call(incomplete_list_call);
+        assert_equal<int?>(monitor.size, 0, "incomplete count");
+
+        // Process all of the async tasks arising from the open
+        while (this.main_loop.pending()) {
+            this.main_loop.iteration(true);
+        }
+
+        this.base_folder
+            .expect_call("get_multiple_email_by_id")
+            .returns_object(Collection.single(complete));
+        this.account.expect_call("get_special_folder");
+        this.account.expect_call("get_special_folder");
+        this.account.expect_call("get_special_folder");
+        this.account.expect_call("local_search_message_id_async");
+        this.account.expect_call("get_containing_folders_async")
+            .returns_object(paths);
+
+        this.account.email_complete(Collection.single(complete.id));
+
+        wait_for_signal(monitor, "conversations-added");
+        assert_equal<int?>(monitor.size, 1, "complete count");
+
+        this.base_folder.assert_expectations();
+        this.account.assert_expectations();
+    }
+
+    public void incomplete_external_folder() throws Error {
+        var in_folder = setup_email(1);
+        var incomplete_external = new Email(new Mock.EmailIdentifer(2));
+        var complete_external = setup_email(2, in_folder);
+
+        var in_folder_paths = new Gee.HashMultiMap<EmailIdentifier,Folder.Path>();
+        in_folder_paths.set(in_folder.id, this.base_folder.path);
+
+        var external_paths = new Gee.HashMultiMap<EmailIdentifier,Folder.Path>();
+        external_paths.set(complete_external.id, this.other_folder.path);
+
+        var related_paths = new Gee.HashMultiMap<Email,Folder.Path>();
+        related_paths.set(in_folder, this.base_folder.path);
+        related_paths.set(complete_external, this.other_folder.path);
+
+        var monitor = setup_monitor({in_folder}, in_folder_paths);
+
+        // initial call with incomplete email
+
+        this.account.expect_call("get_special_folder");
+        this.account.expect_call("get_special_folder");
+        this.account.expect_call("get_special_folder");
+
+        var initial_incomplete_load = this.account
+            .expect_call("get_multiple_email_by_id")
+            .returns_object(Collection.single(incomplete_external));
+
+        // Should not get added, since it's incomplete
+        this.account.email_appended_to_folder(
+            Collection.single(incomplete_external.id),
+            this.other_folder
+        );
+
+        wait_for_call(initial_incomplete_load);
+        while (this.main_loop.pending()) {
+            this.main_loop.iteration(true);
+        }
+
+        assert_equal<int?>(monitor.size, 1, "incomplete count");
+        var c1 = Collection.first(monitor.read_only_view);
+        assert_equal<int?>(c1.get_count(), 1, "incomplete conversation count");
+
+        // email completed
+
+        this.account.expect_call("get_special_folder");
+        this.account.expect_call("get_special_folder");
+        this.account.expect_call("get_special_folder");
+
+        this.account
+            .expect_call("get_multiple_email_by_id")
+            .returns_object(Collection.single(complete_external));
+
+        this.account
+            .expect_call("get_multiple_email_by_id")
+            .returns_object(Collection.single(complete_external));
+
+        this.account.expect_call("get_special_folder");
+        this.account.expect_call("get_special_folder");
+        this.account.expect_call("get_special_folder");
+
+        this.account.expect_call("local_search_message_id_async")
+            .returns_object(related_paths);
+        this.account.expect_call("local_search_message_id_async");
+
+        this.account.expect_call("get_special_folder");
+        this.account.expect_call("get_special_folder");
+        this.account.expect_call("get_special_folder");
+
+        this.account.expect_call("local_search_message_id_async");
+        this.account.expect_call("get_containing_folders_async")
+            .returns_object(external_paths);
+
+        this.account.email_complete(Collection.single(complete_external.id));
+
+        wait_for_signal(monitor, "conversation-appended");
+        while (this.main_loop.pending()) {
+            this.main_loop.iteration(true);
+        }
+
+        assert_equal<int?>(monitor.size, 1, "incomplete count");
+        var c2 = Collection.first(monitor.read_only_view);
+        assert_equal<int?>(c2.get_count(), 2, "incomplete conversation count");
+        assert_equal(c2.get_email_by_id(complete_external.id), complete_external,
+                     "completed email not present in conversation");
+    }
+
     private Email setup_email(int id, Email? references = null) {
         Email email = new Email(new Mock.EmailIdentifer(id));
+
         DateTime now = new DateTime.now_local();
+        email.set_send_date(new RFC822.Date(now));
+        email.set_email_properties(new Mock.EmailProperties(now));
+
         Geary.RFC822.MessageID mid = new Geary.RFC822.MessageID(
             "test%d@localhost".printf(id)
         );
-
         Geary.RFC822.MessageIDList refs_list = null;
         if (references != null) {
             refs_list = new Geary.RFC822.MessageIDList.single(
                 references.message_id
             );
         }
-        email.set_send_date(new RFC822.Date(now));
-        email.set_email_properties(new Mock.EmailProperties(now));
         email.set_full_references(mid, null, refs_list);
+
+        email.set_flags(new EmailFlags());
         return email;
     }
 
     private ConversationMonitor
         setup_monitor(Email[] base_folder_email = {},
-                      Gee.MultiMap<EmailIdentifier,FolderPath>? paths = null,
-                      Gee.MultiMap<Email,FolderPath>[] related_paths = {})
+                      Gee.MultiMap<EmailIdentifier,Folder.Path>? paths = null,
+                      Gee.MultiMap<Email,Folder.Path>[] related_paths = {})
         throws Error {
         ConversationMonitor monitor = new ConversationMonitor(
             this.base_folder, Email.Field.NONE, 10
@@ -456,7 +627,7 @@ class Geary.App.ConversationMonitorTest : TestCase {
         /*
          * The process for loading messages looks roughly like this:
          * - load_by_id_async
-         *   - base_folder.list_email_by_id_async
+         *   - base_folder.list_email_range_by_id
          *   - process_email_async
          *     - gets all related messages from listing
          *     - expand_conversations_async
@@ -467,9 +638,10 @@ class Geary.App.ConversationMonitorTest : TestCase {
          *           - get_containing_folders_async
          */
 
-        this.base_folder.expect_call("open_async");
+        this.base_folder.set_email_total(int.max(base_folder_email.length, 1));
+        this.base_folder.expect_call("start_monitoring");
         ValaUnit.ExpectedCall list_call = this.base_folder
-            .expect_call("list_email_by_id_async")
+            .expect_call("list_email_range_by_id")
             .returns_object(new Gee.ArrayList<Email>.wrap(base_folder_email));
 
         if (base_folder_email.length > 0) {
@@ -518,7 +690,7 @@ class Geary.App.ConversationMonitorTest : TestCase {
                 this.account.expect_call("get_special_folder");
 
                 seen_ids.clear();
-                foreach (Gee.MultiMap<Email,FolderPath> related in related_paths) {
+                foreach (Gee.MultiMap<Email,Folder.Path> related in related_paths) {
                     if (related != null) {
                         foreach (Email email in related.get_keys()) {
                             if (!base_email_ids.contains(email.message_id)) {
@@ -542,7 +714,7 @@ class Geary.App.ConversationMonitorTest : TestCase {
         }
 
         monitor.start_monitoring.begin(
-            NONE, test_cancellable, this.async_completion
+            test_cancellable, this.async_completion
         );
         monitor.start_monitoring.end(async_result());
 

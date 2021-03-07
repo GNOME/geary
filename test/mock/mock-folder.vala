@@ -5,7 +5,9 @@
  * (version 2.1 or later). See the COPYING file in this distribution.
  */
 
-public class Mock.Folder : Geary.Folder,
+public class Mock.Folder : GLib.Object,
+    Geary.Logging.Source,
+    Geary.Folder,
     ValaUnit.TestAssertions,
     ValaUnit.MockObject {
 
@@ -14,20 +16,28 @@ public class Mock.Folder : Geary.Folder,
         get { return this._account; }
     }
 
-    public override Geary.FolderProperties properties {
-        get { return this._properties; }
+    public override Geary.Folder.Path path {
+        get { return this._path; }
     }
 
-    public override Geary.FolderPath path {
-        get { return this._path; }
+    public override int email_total {
+        get { return this._email_total; }
+    }
+
+    public void set_email_total(int total) {
+        this._email_total = total;
+    }
+
+    public override int email_unread {
+        get { return this._email_unread; }
     }
 
     public override Geary.Folder.SpecialUse used_as {
         get { return this._used_as; }
     }
 
-    public override Geary.ProgressMonitor opening_monitor {
-        get { return this._opening_monitor; }
+    public Geary.Logging.Source? logging_parent {
+        owned get { return this.account; }
     }
 
     protected Gee.Queue<ValaUnit.ExpectedCall> expected {
@@ -36,56 +46,24 @@ public class Mock.Folder : Geary.Folder,
 
 
     private Geary.Account _account;
-    private Geary.FolderProperties _properties;
-    private Geary.FolderPath _path;
+    private Geary.Folder.Path _path;
+    private int _email_total = 0;
+    private int _email_unread = 0;
     private Geary.Folder.SpecialUse _used_as;
     private Geary.ProgressMonitor _opening_monitor;
 
 
     public Folder(Geary.Account? account,
-                  Geary.FolderProperties? properties,
-                  Geary.FolderPath? path,
+                  Geary.Folder.Path? path,
                   Geary.Folder.SpecialUse used_as,
                   Geary.ProgressMonitor? monitor) {
         this._account = account;
-        this._properties = properties ?? new FolderPoperties();
         this._path = path;
         this._used_as = used_as;
         this._opening_monitor = monitor;
     }
 
-    public override Geary.Folder.OpenState get_open_state() {
-        return Geary.Folder.OpenState.CLOSED;
-    }
-
-    public override async bool open_async(Geary.Folder.OpenFlags open_flags,
-                                          GLib.Cancellable? cancellable = null)
-        throws GLib.Error {
-        return yield boolean_call_async(
-            "open_async",
-            { int_arg(open_flags), cancellable },
-            false
-        );
-    }
-
-    public override async bool close_async(GLib.Cancellable? cancellable = null)
-        throws GLib.Error {
-        return yield boolean_call_async(
-            "close_async", { cancellable }, false
-        );
-    }
-
-    public override async void wait_for_close_async(GLib.Cancellable? cancellable = null)
-    throws GLib.Error {
-        throw new Geary.EngineError.UNSUPPORTED("Mock method");
-    }
-
-    public override async void synchronise_remote(GLib.Cancellable? cancellable)
-        throws GLib.Error {
-        void_call("synchronise_remote", { cancellable });
-    }
-
-    public override async Gee.Collection<Geary.EmailIdentifier> contains_identifiers(
+    public async Gee.Collection<Geary.EmailIdentifier> contains_identifiers(
         Gee.Collection<Geary.EmailIdentifier> ids,
         GLib.Cancellable? cancellable = null)
     throws GLib.Error {
@@ -96,45 +74,53 @@ public class Mock.Folder : Geary.Folder,
         );
     }
 
-    public override async Gee.List<Geary.Email>?
-        list_email_by_id_async(Geary.EmailIdentifier? initial_id,
+    public async Geary.Email get_email_by_id(
+        Geary.EmailIdentifier email_id,
+        Geary.Email.Field required_fields = ALL,
+        Geary.Folder.GetFlags flags = NONE,
+        GLib.Cancellable? cancellable = null
+    ) throws GLib.Error {
+        return object_or_throw_call<Geary.Email>(
+            "get_email_by_id",
+            {email_id, box_arg(required_fields), box_arg(flags), cancellable},
+            new Geary.EngineError.UNSUPPORTED("Mock method")
+        );
+    }
+
+    public async Gee.Set<Geary.Email> get_multiple_email_by_id(
+        Gee.Collection<Geary.EmailIdentifier> ids,
+        Geary.Email.Field required_fields = ALL,
+        Geary.Folder.GetFlags flags = NONE,
+        GLib.Cancellable? cancellable = null
+    ) throws GLib.Error {
+        return object_or_throw_call<Gee.Set<Geary.Email>>(
+            "get_multiple_email_by_id",
+            {ids, box_arg(required_fields), box_arg(flags), cancellable},
+            new Geary.EngineError.UNSUPPORTED("Mock method")
+        );
+    }
+
+    public async Gee.List<Geary.Email>
+        list_email_range_by_id(Geary.EmailIdentifier? initial_id,
                                int count,
                                Geary.Email.Field required_fields,
                                Geary.Folder.ListFlags flags,
                                GLib.Cancellable? cancellable = null)
         throws GLib.Error {
-        return yield object_call_async<Gee.List<Geary.Email>?>(
-            "list_email_by_id_async",
+        return object_or_throw_call<Gee.List<Geary.Email>>(
+            "list_email_range_by_id",
             {initial_id, int_arg(count), box_arg(required_fields), box_arg(flags), cancellable},
-            null
+            new Geary.EngineError.UNSUPPORTED("Mock method")
         );
     }
 
-    public override async Gee.List<Geary.Email>?
-        list_email_by_sparse_id_async(Gee.Collection<Geary.EmailIdentifier> ids,
-                                      Geary.Email.Field required_fields,
-                                      Geary.Folder.ListFlags flags,
-                                      GLib.Cancellable? cancellable = null)
-        throws GLib.Error {
-        return yield object_call_async<Gee.List<Geary.Email>?>(
-            "list_email_by_sparse_id_async",
-            {ids, box_arg(required_fields), box_arg(flags), cancellable},
-            null
-        );
-    }
-
-    public override async Geary.Email
-        fetch_email_async(Geary.EmailIdentifier email_id,
-                          Geary.Email.Field required_fields,
-                          Geary.Folder.ListFlags flags,
-                          GLib.Cancellable? cancellable = null)
-    throws GLib.Error {
-        throw new Geary.EngineError.UNSUPPORTED("Mock method");
-    }
-
-    public override void set_used_as_custom(bool enabled)
+    public void set_used_as_custom(bool enabled)
         throws Geary.EngineError.UNSUPPORTED {
         throw new Geary.EngineError.UNSUPPORTED("Mock method");
+    }
+
+    public virtual Geary.Logging.State to_logging_state() {
+        return new Geary.Logging.State(this, this.path.to_string());
     }
 
 }

@@ -5,79 +5,46 @@
  * (version 2.1 or later). See the COPYING file in this distribution.
  */
 
-public class Geary.ImapEngine.GenericAccountTest : TestCase {
-
-
-    internal class TestAccount : GenericAccount {
-
-        public TestAccount(AccountInformation config,
-                           ImapDB.Account local,
-                           Endpoint incoming_remote,
-                           Endpoint outgoing_remote) {
-            base(config, local, incoming_remote, outgoing_remote);
-        }
-
-        protected override MinimalFolder new_folder(ImapDB.Folder local_folder) {
-            return new MinimalFolder(
-                this,
-                local_folder,
-                NONE
-            );
-        }
-
-    }
-
-
-    private GLib.File? tmp_dir = null;
-    private Geary.AccountInformation? config = null;
-    private ImapDB.Account? local_account = null;
+internal class Geary.ImapEngine.GenericAccountTest : AccountBasedTest {
 
 
     public GenericAccountTest() {
         base("Geary.ImapEngine.GenericAccountTest");
         add_test("to_email_identifier", to_email_identifier);
+        add_test("get_email_by_id", get_email_by_id);
+        add_test("get_email_by_id_partial", get_email_by_id_partial);
+        add_test("get_multiple_email_by_id", get_multiple_email_by_id);
+        add_test(
+            "get_multiple_email_by_id_partial", get_multiple_email_by_id_partial
+        );
     }
 
     public override void set_up() throws GLib.Error {
-        this.tmp_dir = GLib.File.new_for_path(
-            GLib.DirUtils.make_tmp(
-                "geary-imap-engine-generic-account-test-XXXXXX"
+        base.set_up();
+
+        this.local_account.db.exec(
+            "INSERT INTO FolderTable (id, name) VALUES (1, 'test');"
+        );
+        this.local_account.db.exec(
+            "INSERT INTO MessageTable (id, fields, to_field, from_field) VALUES " +
+            "(1, %d, '%s', null),".printf(
+                Email.Field.RECEIVERS,
+                "test1@example.com"
+            ) +
+            "(2, %d, '%s', '%s');".printf(
+                (Email.Field.RECEIVERS | Email.Field.ORIGINATORS),
+                "test2@example.com",
+                "sender@example.com"
             )
         );
-
-        this.config = new Geary.AccountInformation(
-            "test",
-            ServiceProvider.OTHER,
-            new Mock.CredentialsMediator(),
-            new Geary.RFC822.MailboxAddress(null, "test@example.com")
-        );
-
-        this.local_account = new ImapDB.Account(
-            config,
-            this.tmp_dir,
-            GLib.File.new_for_path(Config.SOURCE_ROOT_DIR).get_child("sql")
-        );
-        this.local_account.open_async.begin(null, this.async_completion);
-        this.local_account.open_async.end(async_result());
-    }
-
-    public override void tear_down() throws GLib.Error {
-        this.local_account.close_async.begin(null, this.async_completion);
-        this.local_account.close_async.end(async_result());
-        this.local_account = null;
-        this.config = null;
-
-        delete_file(this.tmp_dir);
-        this.tmp_dir = null;
+        this.local_account.db.exec("""
+            INSERT INTO MessageLocationTable (id, message_id, folder_id, ordering)
+                VALUES (1, 1, 1, 1), (2, 2, 1, 2);
+        """);
     }
 
     public void to_email_identifier() throws GLib.Error {
-        TestAccount test_article = new TestAccount(
-            this.config,
-            this.local_account,
-            new Endpoint(new GLib.NetworkAddress("localhost", 143), NONE, 0),
-            new Endpoint(new GLib.NetworkAddress("localhost", 25), NONE, 0)
-        );
+        var test_article = new_test_account();
 
         assert_non_null(
             test_article.to_email_identifier(
@@ -93,6 +60,157 @@ public class Geary.ImapEngine.GenericAccountTest : TestCase {
                 )
             )
         );
+    }
+
+    public void get_email_by_id() throws GLib.Error {
+        var account = new_test_account();
+        var invalid_id = new ImapDB.EmailIdentifier(0, new Imap.UID(0));
+        var valid_id = new ImapDB.EmailIdentifier(1, new Imap.UID(1));
+
+        account.get_email_by_id.begin(
+            invalid_id, ALL, NONE, null, this.async_completion
+        );
+        try {
+            account.get_email_by_id.end(async_result());
+            assert_not_reached();
+        } catch (EngineError.NOT_FOUND err) {
+            // all good
+        }
+
+        account.get_email_by_id.begin(
+            valid_id, RECEIVERS, NONE, null, this.async_completion
+        );
+        var email = account.get_email_by_id.end(async_result());
+        assert_true(email.id.equal_to(valid_id));
+        assert_non_null(email.to);
+        assert_equal<int?>(email.to.size, 1);
+        assert_equal(email.to[0].address, "test1@example.com");
+
+        account.get_email_by_id.begin(
+            valid_id, ALL, NONE, null, this.async_completion
+        );
+        try {
+            account.get_email_by_id.end(async_result());
+            assert_not_reached();
+        } catch (EngineError.INCOMPLETE_MESSAGE err) {
+            // all good
+        }
+    }
+
+    public void get_email_by_id_partial() throws GLib.Error {
+        var account = new_test_account();
+        var valid_id1 = new ImapDB.EmailIdentifier(1, new Imap.UID(1));
+        var valid_id2 = new ImapDB.EmailIdentifier(1, new Imap.UID(2));
+
+        // Get an email that actually has all requested flags
+
+        account.get_email_by_id.begin(
+            valid_id2,
+            ORIGINATORS|RECEIVERS,
+            INCLUDING_PARTIAL,
+            null,
+            this.async_completion
+        );
+        var complete = account.get_email_by_id.end(async_result());
+        assert_true(complete.id.equal_to(valid_id2));
+
+        // Get an  email missing requested flags
+
+        account.get_email_by_id.begin(
+            valid_id1,
+            ORIGINATORS|RECEIVERS,
+            INCLUDING_PARTIAL,
+            null,
+            this.async_completion
+        );
+        var incomplete = account.get_email_by_id.end(async_result());
+        assert_true(incomplete.id.equal_to(valid_id1));
+
+    }
+
+    public void get_multiple_email_by_id() throws GLib.Error {
+        var account = new_test_account();
+        var invalid_id = new ImapDB.EmailIdentifier(0, new Imap.UID(0));
+        var valid_id = new ImapDB.EmailIdentifier(1, new Imap.UID(1));
+
+        account.get_multiple_email_by_id.begin(
+            Collection.single(invalid_id), ALL, NONE, null, this.async_completion
+        );
+        try {
+            account.get_multiple_email_by_id.end(async_result());
+            assert_not_reached();
+        } catch (EngineError.NOT_FOUND err) {
+            // all good
+        }
+
+        account.get_multiple_email_by_id.begin(
+            Collection.single(valid_id), RECEIVERS, NONE, null, this.async_completion
+        );
+        var email = assert_collection(
+            account.get_multiple_email_by_id.end(async_result())
+        ).size(1)[0];
+        assert_true(email.id.equal_to(valid_id));
+        assert_non_null(email.to);
+        assert_equal<int?>(email.to.size, 1);
+        assert_equal(email.to[0].address, "test1@example.com");
+
+        account.get_multiple_email_by_id.begin(
+            Collection.single(valid_id), ALL, NONE, null, this.async_completion
+        );
+        try {
+            account.get_multiple_email_by_id.end(async_result());
+            assert_not_reached();
+        } catch (EngineError.INCOMPLETE_MESSAGE err) {
+            // all good
+        }
+    }
+
+    public void get_multiple_email_by_id_partial() throws GLib.Error {
+        var account = new_test_account();
+        var valid_id1 = new ImapDB.EmailIdentifier(1, new Imap.UID(1));
+        var valid_id2 = new ImapDB.EmailIdentifier(2, new Imap.UID(2));
+
+        // get an email that does fulfil all fields
+
+        account.get_multiple_email_by_id.begin(
+            Collection.single(valid_id2),
+            ORIGINATORS|RECEIVERS,
+            INCLUDING_PARTIAL,
+            null,
+            this.async_completion
+        );
+        var complete = assert_collection(
+            account.get_multiple_email_by_id.end(async_result())
+        ).size(1)[0];
+        assert_true(complete.id.equal_to(valid_id2));
+
+        // get an email that does not fulfil all fields
+
+        account.get_multiple_email_by_id.begin(
+            Collection.single(valid_id1),
+            ORIGINATORS|RECEIVERS,
+            INCLUDING_PARTIAL,
+            null,
+            this.async_completion
+        );
+        var incomplete = assert_collection(
+            account.get_multiple_email_by_id.end(async_result())
+        ).size(1)[0];
+        assert_true(incomplete.id.equal_to(valid_id1));
+
+
+        // get a mix of both
+
+        account.get_multiple_email_by_id.begin(
+            new Gee.ArrayList<EmailIdentifier>.wrap({valid_id1,valid_id2}),
+            ORIGINATORS|RECEIVERS,
+            INCLUDING_PARTIAL,
+            null,
+            this.async_completion
+        );
+        assert_collection(
+            account.get_multiple_email_by_id.end(async_result())
+        ).size(2);
     }
 
 }

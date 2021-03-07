@@ -71,7 +71,6 @@ public class Geary.Smtp.ClientService : Geary.ClientService {
      */
     public override async void start(GLib.Cancellable? cancellable = null)
         throws GLib.Error {
-        yield this.outbox.open_async(Folder.OpenFlags.NONE, cancellable);
         yield this.fill_outbox_queue(cancellable);
         notify_started();
     }
@@ -90,7 +89,6 @@ public class Geary.Smtp.ClientService : Geary.ClientService {
             GLib.Idle.add(this.stop.callback);
             yield;
         }
-        yield this.outbox.close_async(cancellable);
     }
 
     /**
@@ -242,17 +240,15 @@ public class Geary.Smtp.ClientService : Geary.ClientService {
     private async void fill_outbox_queue(GLib.Cancellable? cancellable) {
         debug("Filling queue");
         try {
-            Gee.List<Email>? queued = yield this.outbox.list_email_by_id_async(
+            Gee.List<Email> queued = yield this.outbox.list_email_range_by_id(
                 null,
                 int.MAX, // fetch all
-                Email.Field.NONE, // ids only
-                Folder.ListFlags.OLDEST_TO_NEWEST,
+                NONE, // ids only
+                OLDEST_TO_NEWEST,
                 cancellable
             );
-            if (queued != null) {
-                foreach (Email email in queued) {
-                    this.outbox_queue.send(email.id);
-                }
+            foreach (Email email in queued) {
+                this.outbox_queue.send(email.id);
             }
         } catch (Error err) {
             warning("Error filling queue: %s", err.message);
@@ -268,8 +264,8 @@ public class Geary.Smtp.ClientService : Geary.ClientService {
             throw new SmtpError.AUTHENTICATION_FAILED("Credentials not loaded");
         }
 
-        Email email = yield this.outbox.fetch_email_async(
-            id, Email.Field.ALL, Folder.ListFlags.NONE, cancellable
+        Email email = yield this.outbox.get_email_by_id(
+            id, ALL, NONE, cancellable
         );
 
         if (!email.email_flags.contains(EmailFlags.OUTBOX_SENT)) {
@@ -397,44 +393,17 @@ public class Geary.Smtp.ClientService : Geary.ClientService {
         }
 
         RFC822.Message raw = message.get_message();
-        bool open = false;
-        try {
-            yield create.open_async(NO_DELAY, cancellable);
-            open = true;
-            yield create.create_email_async(raw, null, null, cancellable);
-            yield wait_for_message(create, message, cancellable);
-        } finally {
-            if (open) {
-                try {
-                    yield create.close_async(null);
-                } catch (Error e) {
-                    debug("Error closing folder %s: %s", create.to_string(), e.message);
-                }
-            }
-        }
+        yield create.create_email_async(raw, null, null, cancellable);
+        yield wait_for_message(create, message, cancellable);
     }
 
     private async void sync_sent_mail(Geary.Email message,
                                       GLib.Cancellable? cancellable)
         throws GLib.Error {
-        Geary.Folder sent = this.owner.get_special_folder(SENT);
-        if (sent != null) {
-            bool open = false;
-            try {
-                yield sent.open_async(NO_DELAY, cancellable);
-                open = true;
-                yield sent.synchronise_remote(cancellable);
-                yield wait_for_message(sent, message, cancellable);
-            } finally {
-                if (open) {
-                    try {
-                        yield sent.close_async(null);
-                    } catch (Error e) {
-                        debug("Error closing folder %s: %s",
-                              sent.to_string(), e.message);
-                    }
-                }
-            }
+        var remote_sent = this.owner.get_special_folder(SENT) as RemoteFolder;
+        if (remote_sent != null) {
+            yield remote_sent.synchronise(cancellable);
+            yield wait_for_message(remote_sent, message, cancellable);
         }
     }
 
@@ -449,10 +418,10 @@ public class Geary.Smtp.ClientService : Geary.ClientService {
         if (id != null) {
             const int MAX_RETRIES = 3;
             for (int i = 0; i < MAX_RETRIES; i++) {
-                Gee.List<Email>? list = yield location.list_email_by_id_async(
+                Gee.List<Email> list = yield location.list_email_range_by_id(
                     null, 1, REFERENCES, NONE, cancellable
                 );
-                if (list != null && !list.is_empty) {
+                if (!list.is_empty) {
                     Email listed = Collection.first(list);
                     if (listed.message_id != null &&
                         listed.message_id.equal_to(id)) {

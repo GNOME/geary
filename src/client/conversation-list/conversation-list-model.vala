@@ -65,7 +65,9 @@ public class ConversationList.Model : Object, ListModel {
             return false;
         }
 
-        this.monitor.min_window_count += amount;
+        this.monitor.update_minimum_window_size(
+            this.monitor.minimum_window_size + amount
+        );
         return true;
     }
 

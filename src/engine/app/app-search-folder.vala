@@ -12,10 +12,31 @@
  * This uses the search methods on {@link Account} to implement the
  * search, then collects search results and presents them via the
  * folder interface.
+ *
+ * If using this class in your application, ensure {@link
+ * REQUIRED_FIELDS} is added to {@link Engine.minimum_email_fields} so
+ * that email can be processed before being completely downloaded.
  */
-public class Geary.App.SearchFolder :
-    AbstractLocalFolder, FolderSupport.Remove {
+public class Geary.App.SearchFolder : BaseObject,
+    Logging.Source,
+    Folder,
+    FolderSupport.Remove {
 
+
+    /**
+     * The minimum fields required by the search folder.
+     *
+     * These fields will be retrieved regardless of the
+     * `required_fields` parameter passed to the constructor, and
+     * should be generally available for email when first downloaded
+     * from the remote.
+     *
+     * @see Engine.minimum_email_fields
+     */
+    public const Geary.Email.Field REQUIRED_FIELDS = (
+        // Required for ordering conversations
+        PROPERTIES
+    );
 
     /** Number of messages to include in the initial search. */
     public const int MAX_RESULT_EMAILS = 1000;
@@ -29,20 +50,6 @@ public class Geary.App.SearchFolder :
         TRASH,
         // Orphan emails (without a folder) are also excluded; see ctor.
     };
-
-
-    private class FolderPropertiesImpl : FolderProperties {
-
-
-        public FolderPropertiesImpl(int total, int unread) {
-            base(total, unread, Trillian.FALSE, Trillian.FALSE, Trillian.TRUE, true, true, false);
-        }
-
-        public void set_total(int total) {
-            this.email_total = total;
-        }
-
-    }
 
 
     // Represents an entry in the folder. Does not implement
@@ -76,38 +83,47 @@ public class Geary.App.SearchFolder :
 
 
     /** {@inheritDoc} */
-    public override Account account {
+    public Account account {
         get { return _account; }
     }
     private weak Account _account;
 
     /** {@inheritDoc} */
-    public override FolderProperties properties {
-        get { return _properties; }
-    }
-    private FolderPropertiesImpl _properties;
-
-    /** {@inheritDoc} */
-    public override FolderPath path {
+    public Folder.Path path {
         get { return _path; }
     }
-    private FolderPath? _path = null;
+    private Folder.Path? _path = null;
+
+    /** {@inheritDoc} */
+    public int email_total {
+        get { return this.entries.size; }
+    }
+
+    /** {@inheritDoc} */
+    public int email_unread {
+        get { return 0; }
+    }
 
     /**
      * {@inheritDoc}
      *
      * Always returns {@link Folder.SpecialUse.SEARCH}.
      */
-    public override Folder.SpecialUse used_as {
+    public Folder.SpecialUse used_as {
         get { return SEARCH; }
     }
 
     /** The query being evaluated by this folder, if any. */
     public SearchQuery? query { get; protected set; default = null; }
 
+    /** {@inheritDoc} */
+    public Logging.Source? logging_parent {
+        owned get { return this.account; }
+    }
+
     // Folders that should be excluded from search
-    private Gee.HashSet<FolderPath?> exclude_folders =
-        new Gee.HashSet<FolderPath?>();
+    private Gee.HashSet<Folder.Path?> exclude_folders =
+        new Gee.HashSet<Folder.Path?>();
 
     // The email present in the folder, sorted
     private Gee.SortedSet<EmailEntry> entries;
@@ -120,16 +136,15 @@ public class Geary.App.SearchFolder :
     private GLib.Cancellable executing = new GLib.Cancellable();
 
 
-    public SearchFolder(Account account, FolderRoot root) {
+    public SearchFolder(Account account, Folder.Root root) {
         this._account = account;
-        this._properties = new FolderPropertiesImpl(0, 0);
         this._path = root.get_child(MAGIC_BASENAME, Trillian.TRUE);
 
         account.folders_available_unavailable.connect(on_folders_available_unavailable);
         account.folders_use_changed.connect(on_folders_use_changed);
-        account.email_locally_complete.connect(on_email_locally_complete);
-        account.email_removed.connect(on_account_email_removed);
-        account.email_locally_removed.connect(on_account_email_removed);
+        account.email_appended_to_folder.connect(on_email_added);
+        account.email_inserted_into_folder.connect(on_email_added);
+        account.email_removed_from_folder.connect(on_email_removed);
 
         this.entries = new_entry_set();
         this.ids = new_id_map();
@@ -142,9 +157,9 @@ public class Geary.App.SearchFolder :
     ~SearchFolder() {
         account.folders_available_unavailable.disconnect(on_folders_available_unavailable);
         account.folders_use_changed.disconnect(on_folders_use_changed);
-        account.email_locally_complete.disconnect(on_email_locally_complete);
-        account.email_removed.disconnect(on_account_email_removed);
-        account.email_locally_removed.disconnect(on_account_email_removed);
+        account.email_appended_to_folder.disconnect(on_email_added);
+        account.email_inserted_into_folder.disconnect(on_email_added);
+        account.email_removed_from_folder.disconnect(on_email_removed);
     }
 
     /**
@@ -180,8 +195,8 @@ public class Geary.App.SearchFolder :
         this.entries = new_entry_set();
         this.ids = new_id_map();
 
-        notify_email_removed(old_ids.keys);
-        notify_email_count_changed(0, REMOVED);
+        notify_property("email-total");
+        email_removed(old_ids.keys);
     }
 
     /**
@@ -204,7 +219,7 @@ public class Geary.App.SearchFolder :
     }
 
     /** {@inheritDoc} */
-    public override async Gee.Collection<Geary.EmailIdentifier> contains_identifiers(
+    public async Gee.Collection<Geary.EmailIdentifier> contains_identifiers(
         Gee.Collection<Geary.EmailIdentifier> ids,
         GLib.Cancellable? cancellable = null)
     throws GLib.Error {
@@ -221,12 +236,37 @@ public class Geary.App.SearchFolder :
         ).to_hash_set();
     }
 
-    public override async Gee.List<Email>? list_email_by_id_async(
+    /** {@inheritDoc} */
+    public async Email get_email_by_id(EmailIdentifier fetch,
+                                       Email.Field required_fields = ALL,
+                                       GetFlags flags = NONE,
+                                       GLib.Cancellable? cancellable = null)
+        throws GLib.Error {
+        require_id(fetch);
+        return yield this.account.get_email_by_id(
+            fetch, required_fields, flags, cancellable
+        );
+    }
+
+    /** {@inheritDoc} */
+    public async Gee.Set<Email> get_multiple_email_by_id(
+        Gee.Collection<Geary.EmailIdentifier> ids,
+        Email.Field required_fields = ALL,
+        GetFlags flags = NONE,
+        GLib.Cancellable? cancellable = null
+    ) throws GLib.Error {
+        return yield this.account.get_multiple_email_by_id(
+            check_ids(ids), required_fields, flags, cancellable
+        );
+    }
+
+    /** {@inheritDoc} */
+    public async Gee.List<Email> list_email_range_by_id(
         EmailIdentifier? initial_id,
         int count,
         Email.Field required_fields,
         Folder.ListFlags flags,
-        Cancellable? cancellable = null
+        GLib.Cancellable? cancellable = null
     ) throws GLib.Error {
         debug("Waiting to list email");
         int result_mutex_token = yield this.result_mutex.claim_async(cancellable);
@@ -298,13 +338,14 @@ public class Geary.App.SearchFolder :
             }
         }
 
-        Gee.List<Email>? results = null;
+        Gee.Set<Email> results = null;
         GLib.Error? list_error = null;
         if (!engine_ids.is_empty) {
             try {
-                results = yield this.account.list_local_email_async(
+                results = yield this.account.get_multiple_email_by_id(
                     engine_ids,
                     required_fields,
+                    NONE,
                     cancellable
                 );
             } catch (GLib.Error error) {
@@ -316,75 +357,53 @@ public class Geary.App.SearchFolder :
             throw list_error;
         }
 
-        return results;
-    }
-
-    public override async Gee.List<Email>? list_email_by_sparse_id_async(
-        Gee.Collection<EmailIdentifier> list,
-        Email.Field required_fields,
-        Folder.ListFlags flags,
-        Cancellable? cancellable = null
-    ) throws GLib.Error {
-        return yield this.account.list_local_email_async(
-            check_ids(list), required_fields, cancellable
-        );
-    }
-
-    public override async Email fetch_email_async(EmailIdentifier fetch,
-                                                  Email.Field required_fields,
-                                                  Folder.ListFlags flags,
-                                                  GLib.Cancellable? cancellable = null)
-        throws GLib.Error {
-        require_id(fetch);
-        return yield this.account.local_fetch_email_async(
-            fetch, required_fields, cancellable
-        );
+        var list = new Gee.ArrayList<Email>();
+        list.add_all(EmailIdentifier.sort_emails(results));
+        list.sort((a, b) => {
+                int cmp = a.id.natural_sort_comparator(b.id);
+                if (cmp == 0) {
+                    cmp = a.id.stable_sort_comparator(b.id);
+                }
+                return cmp;
+            });
+        return list;
     }
 
     public virtual async void remove_email_async(
         Gee.Collection<EmailIdentifier> remove,
         GLib.Cancellable? cancellable = null
     ) throws GLib.Error {
-        Gee.MultiMap<EmailIdentifier,FolderPath>? ids_to_folders =
+        Gee.MultiMap<EmailIdentifier,Folder.Path>? ids_to_folders =
             yield account.get_containing_folders_async(
                 check_ids(remove), cancellable
             );
         if (ids_to_folders != null) {
-            Gee.MultiMap<FolderPath,EmailIdentifier> folders_to_ids =
-                Collection.reverse_multi_map<EmailIdentifier,FolderPath>(
+            Gee.MultiMap<Folder.Path,EmailIdentifier> folders_to_ids =
+                Collection.reverse_multi_map<EmailIdentifier,Folder.Path>(
                     ids_to_folders
                 );
 
-            foreach (FolderPath path in folders_to_ids.get_keys()) {
+            foreach (Folder.Path path in folders_to_ids.get_keys()) {
                 Folder folder = account.get_folder(path);
                 FolderSupport.Remove? removable = folder as FolderSupport.Remove;
                 if (removable != null) {
                     Gee.Collection<EmailIdentifier> ids = folders_to_ids.get(path);
-
                     debug("Search folder removing %d emails from %s", ids.size, folder.to_string());
-
-                    bool open = false;
-                    try {
-                        yield folder.open_async(NONE, cancellable);
-                        open = true;
-                        yield removable.remove_email_async(ids, cancellable);
-                    } finally {
-                        if (open) {
-                            try {
-                                yield folder.close_async();
-                            } catch (Error e) {
-                                debug("Error closing folder %s: %s", folder.to_string(), e.message);
-                            }
-                        }
-                    }
+                    yield removable.remove_email_async(ids, cancellable);
                 }
             }
         }
     }
 
-    public override void set_used_as_custom(bool enabled)
+    /** {@inheritDoc} */
+    public void set_used_as_custom(bool enabled)
         throws EngineError.UNSUPPORTED {
         throw new EngineError.UNSUPPORTED("Folder special use cannot be changed");
+    }
+
+    /** {@inheritDoc} */
+    public virtual Logging.State to_logging_state() {
+        return new Logging.State(this, this.path.to_string());
     }
 
     private void require_id(EmailIdentifier id)
@@ -550,9 +569,10 @@ public class Geary.App.SearchFolder :
                 // Fetch email to get the received date for
                 // correct ordering in the search folder
                 Gee.Collection<Email> email_results =
-                    yield this.account.list_local_email_async(
+                    yield this.account.get_multiple_email_by_id(
                         id_results,
-                        PROPERTIES,
+                        REQUIRED_FIELDS,
+                        NONE,
                         cancellable
                     );
 
@@ -600,29 +620,25 @@ public class Geary.App.SearchFolder :
             this.entries = entries;
             this.ids = ids;
 
-            this._properties.set_total(entries.size);
+            if (!added.is_empty && !removed.is_empty) {
+                notify_property("email-total");
+            }
 
             // Note that we probably shouldn't be firing these signals from inside
             // our mutex lock.  Keep an eye on it, and if there's ever a case where
             // it might cause problems, it shouldn't be too hard to move the
             // firings outside.
 
-            Folder.CountChangeReason reason = CountChangeReason.NONE;
-            if (removed.size > 0) {
-                notify_email_removed(removed);
-                reason |= Folder.CountChangeReason.REMOVED;
+            if (!removed.is_empty) {
+                email_removed(removed);
             }
-            if (added.size > 0) {
+            if (!added.is_empty) {
                 // TODO: we'd like to be able to use APPENDED here
                 // when applicable, but because of the potential to
                 // append a thousand results at once and the
                 // ConversationMonitor's inability to handle that
                 // gracefully (#7464), we always use INSERTED for now.
-                notify_email_inserted(added);
-                reason |= Folder.CountChangeReason.INSERTED;
-            }
-            if (reason != CountChangeReason.NONE) {
-                notify_email_count_changed(this.entries.size, reason);
+                email_inserted(added);
             }
             debug("Processing done, entries/ids: %d/%d", entries.size, ids.size);
         } else {
@@ -672,17 +688,17 @@ public class Geary.App.SearchFolder :
         }
     }
 
-    private void on_email_locally_complete(Folder folder,
-                                           Gee.Collection<EmailIdentifier> ids) {
+    private void on_email_added(Gee.Collection<EmailIdentifier> ids,
+                                Geary.Folder source) {
         if (this.query != null) {
-            this.append.begin(folder, ids);
+            this.append.begin(source, ids);
         }
     }
 
-    private void on_account_email_removed(Folder folder,
-                                          Gee.Collection<EmailIdentifier> ids) {
+    private void on_email_removed(Gee.Collection<EmailIdentifier> ids,
+                                  Geary.Folder source) {
         if (this.query != null) {
-            this.remove.begin(folder, ids);
+            this.remove.begin(source, ids);
         }
     }
 

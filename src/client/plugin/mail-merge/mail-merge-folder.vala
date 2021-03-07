@@ -8,7 +8,9 @@
 /**
  * Plugin to Fill in and send email templates using a spreadsheet.
  */
-public class MailMerge.Folder : Geary.AbstractLocalFolder {
+public class MailMerge.Folder : Geary.BaseObject,
+    Geary.Logging.Source,
+    Geary.Folder {
 
 
     private class EmailIdentifier : Geary.EmailIdentifier {
@@ -73,23 +75,6 @@ public class MailMerge.Folder : Geary.AbstractLocalFolder {
     }
 
 
-    private class FolderProperties : Geary.FolderProperties {
-
-        public FolderProperties() {
-            base(
-                0, 0,
-                Geary.Trillian.FALSE, Geary.Trillian.FALSE, Geary.Trillian.TRUE,
-                true, false, false
-            );
-        }
-
-        public void set_total(int total) {
-            this.email_total = total;
-        }
-
-    }
-
-
     /** {@inheritDoc} */
     public override Geary.Account account {
         get { return this._account; }
@@ -97,16 +82,20 @@ public class MailMerge.Folder : Geary.AbstractLocalFolder {
     private Geary.Account _account;
 
     /** {@inheritDoc} */
-    public override Geary.FolderProperties properties {
-        get { return _properties; }
-    }
-    private FolderProperties _properties = new FolderProperties();
-
-    /** {@inheritDoc} */
-    public override Geary.FolderPath path {
+    public override Geary.Folder.Path path {
         get { return _path; }
     }
-    private Geary.FolderPath _path;
+    private Geary.Folder.Path _path;
+
+    /** {@inheritDoc} */
+    public int email_total {
+        get { return this.ids.size; }
+    }
+
+    /** {@inheritDoc} */
+    public int email_unread {
+        get { return 0; }
+    }
 
     /** {@inheritDoc} */
     public override Geary.Folder.SpecialUse used_as {
@@ -121,14 +110,15 @@ public class MailMerge.Folder : Geary.AbstractLocalFolder {
     public string data_display_name { get; private set; }
 
     /** The number of email that have been sent. */
-    public uint email_sent { get; private set; default = 0; }
-
-    /** The number of email in total. */
-    public uint email_total { get; private set; default = 0; }
+    public int email_sent { get; private set; default = 0; }
 
     /** Specifies if the merged mail is currently being sent. */
     public bool is_sending { get; private set; default = false; }
 
+    /** {@inheritDoc} */
+    public Geary.Logging.Source? logging_parent {
+        owned get { return this.account; }
+    }
 
     private Gee.List<Geary.EmailIdentifier> ids =
         new Gee.ArrayList<Geary.EmailIdentifier>();
@@ -147,7 +137,7 @@ public class MailMerge.Folder : Geary.AbstractLocalFolder {
 
 
     public async Folder(Geary.Account account,
-                        Geary.FolderRoot root,
+                        Geary.Folder.Root root,
                         Geary.Email template,
                         GLib.File data_location,
                         Csv.Reader data)
@@ -172,6 +162,12 @@ public class MailMerge.Folder : Geary.AbstractLocalFolder {
     }
 
 
+    /** Cancels loading if in progress and stops sending. */
+    public void close() {
+        this.loading.cancel();
+        set_sending(false);
+    }
+
     /** Starts or stops the folder sending mail. */
     public void set_sending(bool is_sending) {
         if (is_sending && !this.is_sending) {
@@ -184,18 +180,7 @@ public class MailMerge.Folder : Geary.AbstractLocalFolder {
     }
 
     /** {@inheritDoc} */
-    public override async bool close_async(GLib.Cancellable? cancellable = null)
-        throws GLib.Error {
-        var is_closing = yield base.close_async(cancellable);
-        if (is_closing) {
-            this.loading.cancel();
-            set_sending(false);
-        }
-        return is_closing;
-    }
-
-    /** {@inheritDoc} */
-    public override async Gee.Collection<Geary.EmailIdentifier> contains_identifiers(
+    public async Gee.Collection<Geary.EmailIdentifier> contains_identifiers(
         Gee.Collection<Geary.EmailIdentifier> ids,
         GLib.Cancellable? cancellable = null)
     throws GLib.Error {
@@ -206,13 +191,13 @@ public class MailMerge.Folder : Geary.AbstractLocalFolder {
         ).to_hash_set();
     }
 
-    public override async Geary.Email
-        fetch_email_async(Geary.EmailIdentifier id,
-                          Geary.Email.Field required_fields,
-                          Geary.Folder.ListFlags flags,
-                          GLib.Cancellable? cancellable = null)
-        throws GLib.Error {
-        check_open();
+    /** {@inheritDoc} */
+    public async Geary.Email get_email_by_id(
+        Geary.EmailIdentifier id,
+        Geary.Email.Field required_fields = ALL,
+        Geary.Folder.GetFlags flags = NONE,
+        GLib.Cancellable? cancellable = null
+    ) throws GLib.Error {
         var email = this.email.get(id);
         if (email == null) {
             throw new Geary.EngineError.NOT_FOUND(
@@ -222,15 +207,32 @@ public class MailMerge.Folder : Geary.AbstractLocalFolder {
         return email;
     }
 
-    public override async Gee.List<Geary.Email>?
-        list_email_by_id_async(Geary.EmailIdentifier? initial_id,
-                               int count,
-                               Geary.Email.Field required_fields,
-                               Geary.Folder.ListFlags flags,
-                               GLib.Cancellable? cancellable = null)
-        throws GLib.Error {
-        check_open();
+    public async Gee.Set<Geary.Email> get_multiple_email_by_id(
+        Gee.Collection<Geary.EmailIdentifier> ids,
+        Geary.Email.Field required_fields = ALL,
+        Geary.Folder.GetFlags flags = NONE,
+        GLib.Cancellable? cancellable = null
+    ) throws GLib.Error {
+        var results = Geary.Email.new_identifier_based_set();
+        foreach (var id in ids) {
+            var email = this.email.get(id);
+            if (email == null) {
+                throw new Geary.EngineError.NOT_FOUND(
+                    "No email with ID %s in merge", id.to_string()
+                );
+            }
+            results.add(email);
+        }
+        return results;
+    }
 
+    public async Gee.List<Geary.Email> list_email_range_by_id(
+        Geary.EmailIdentifier? initial_id,
+        int count,
+        Geary.Email.Field required_fields,
+        Geary.Folder.ListFlags flags,
+        GLib.Cancellable? cancellable = null
+    ) throws GLib.Error {
         var initial = initial_id as EmailIdentifier;
         if (initial_id != null && initial == null) {
             throw new Geary.EngineError.BAD_PARAMETERS(
@@ -269,30 +271,11 @@ public class MailMerge.Folder : Geary.AbstractLocalFolder {
             }
         }
 
-        return (list.size > 0) ? list : null;
+        return list;
     }
 
-    public override async Gee.List<Geary.Email>?
-        list_email_by_sparse_id_async(Gee.Collection<Geary.EmailIdentifier> ids,
-                                      Geary.Email.Field required_fields,
-                                      Geary.Folder.ListFlags flags,
-                                      GLib.Cancellable? cancellable = null)
-        throws GLib.Error {
-        check_open();
-        Gee.List<Geary.Email> list = new Gee.ArrayList<Geary.Email>();
-        foreach (var id in ids) {
-            var email = this.email.get(id);
-            if (email == null) {
-                throw new Geary.EngineError.NOT_FOUND(
-                    "No email with ID %s in merge", id.to_string()
-                );
-            }
-            list.add(email);
-        }
-        return (list.size > 0) ? list : null;
-    }
-
-    public override void set_used_as_custom(bool enabled)
+    /** {@inheritDoc} */
+    public void set_used_as_custom(bool enabled)
         throws Geary.EngineError.UNSUPPORTED {
         this._used_as = (
             enabled
@@ -301,6 +284,10 @@ public class MailMerge.Folder : Geary.AbstractLocalFolder {
         );
     }
 
+    /** {@inheritDoc} */
+    public virtual Geary.Logging.State to_logging_state() {
+        return new Geary.Logging.State(this, this.path.to_string());
+    }
 
     // NB: This is called from a thread outside of the main loop
     private async void load_data(GLib.Cancellable? cancellable) {
@@ -341,10 +328,9 @@ public class MailMerge.Folder : Geary.AbstractLocalFolder {
                 this.ids.add(id);
                 this.composed.set(id, composed);
                 this.email.set(id, email);
-                this._properties.set_total((int) next_id);
-                this.email_total = (uint) next_id;
 
-                notify_email_inserted(Geary.Collection.single(id));
+                notify_property("email-total");
+                email_inserted(Geary.Collection.single(id));
                 record = yield this.data.read_record();
             }
         } catch (GLib.Error err) {
@@ -356,9 +342,10 @@ public class MailMerge.Folder : Geary.AbstractLocalFolder {
         throws GLib.Error {
         var template = this.template;
         if (!template.fields.fulfills(Geary.Email.REQUIRED_FOR_MESSAGE)) {
-            template = yield this.account.local_fetch_email_async(
+            template = yield this.account.get_email_by_id(
                 template.id,
                 Geary.Email.REQUIRED_FOR_MESSAGE,
+                NONE,
                 cancellable
             );
         }
@@ -383,8 +370,9 @@ public class MailMerge.Folder : Geary.AbstractLocalFolder {
                     this.ids.remove_at(last);
                     this.email.unset(id);
                     this.composed.unset(id);
-                    this._properties.set_total(last);
-                    notify_email_removed(Geary.Collection.single(id));
+
+                    notify_property("email-total");
+                    email_removed(Geary.Collection.single(id));
 
                     // Rate limit to ~30/minute for now
                     GLib.Timeout.add_seconds(2, this.send_loop.callback);

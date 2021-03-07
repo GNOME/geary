@@ -74,6 +74,7 @@ int main(string[] args) {
 
     engine.add_suite(new Geary.ImapEngine.AccountProcessorTest().steal_suite());
     engine.add_suite(new Geary.ImapEngine.GenericAccountTest().steal_suite());
+    engine.add_suite(new Geary.ImapEngine.MinimalFolderTest().steal_suite());
 
     // Depends on ImapDb.Database working correctly
     engine.add_suite(new Geary.ContactStoreImplTest().steal_suite());

@@ -20,7 +20,7 @@ public class Geary.App.EmailStore : BaseObject {
      */
     public async Gee.MultiMap<Geary.EmailIdentifier, Type>? get_supported_operations_async(
         Gee.Collection<Geary.EmailIdentifier> emails, Cancellable? cancellable = null) throws Error {
-        Gee.MultiMap<Geary.EmailIdentifier, Geary.FolderPath>? folders
+        Gee.MultiMap<Geary.EmailIdentifier, Folder.Path>? folders
             = yield account.get_containing_folders_async(emails, cancellable);
         if (folders == null)
             return null;
@@ -38,7 +38,7 @@ public class Geary.App.EmailStore : BaseObject {
         foreach (Geary.EmailIdentifier email in folders.get_keys()) {
             Gee.HashSet<Type> support = new Gee.HashSet<Type>();
 
-            foreach (Geary.FolderPath path in folders.get(email)) {
+            foreach (Folder.Path path in folders.get(email)) {
                 Geary.Folder folder;
                 try {
                     folder = account.get_folder(path);
@@ -62,29 +62,35 @@ public class Geary.App.EmailStore : BaseObject {
     }
 
     /**
-     * Lists any set of EmailIdentifiers as if they were all in one folder.
-     */
-    public async Gee.Collection<Geary.Email>? list_email_by_sparse_id_async(
-        Gee.Collection<Geary.EmailIdentifier> emails, Geary.Email.Field required_fields,
-        Geary.Folder.ListFlags flags, Cancellable? cancellable = null) throws Error {
-        ListOperation op = new Geary.App.ListOperation(required_fields, flags);
-        yield do_folder_operation_async(op, emails, cancellable);
-        return (op.results.size > 0 ? op.results : null);
-    }
-
-    /**
      * Fetches any EmailIdentifier regardless of what folder it's in.
      */
-    public async Geary.Email fetch_email_async(Geary.EmailIdentifier email_id,
-        Geary.Email.Field required_fields, Geary.Folder.ListFlags flags,
-        Cancellable? cancellable = null) throws Error {
-        FetchOperation op = new Geary.App.FetchOperation(required_fields, flags);
-        yield do_folder_operation_async(op,
-            Geary.iterate<Geary.EmailIdentifier>(email_id).to_array_list(), cancellable);
+    public async Email get_email_by_id(EmailIdentifier email_id,
+                                       Email.Field required_fields = ALL,
+                                       Folder.GetFlags flags = NONE,
+                                       GLib.Cancellable? cancellable = null)
+        throws GLib.Error {
+            FetchOperation op = new Geary.App.FetchOperation(required_fields, flags);
+        yield do_folder_operation_async(
+            op, Collection.single(email_id), cancellable
+        );
 
         if (op.result == null)
             throw new EngineError.NOT_FOUND("Couldn't fetch email ID %s", email_id.to_string());
         return op.result;
+    }
+
+    /**
+     * Lists any set of EmailIdentifiers as if they were all in one folder.
+     */
+    public async Gee.Collection<Geary.Email> get_multiple_email_by_id(
+        Gee.Collection<EmailIdentifier> emails,
+        Email.Field required_fields = ALL,
+        Folder.GetFlags flags = NONE,
+        GLib.Cancellable? cancellable = null
+    ) throws GLib.Error {
+        var op = new Geary.App.ListOperation(required_fields, flags);
+        yield do_folder_operation_async(op, emails, cancellable);
+        return op.results;
     }
 
     /**
@@ -103,42 +109,27 @@ public class Geary.App.EmailStore : BaseObject {
      * Geary.FolderSupport.Copy folder.
      */
     public async void copy_email_async(Gee.Collection<Geary.EmailIdentifier> emails,
-        Geary.FolderPath destination, Cancellable? cancellable = null) throws Error {
+        Folder.Path destination, Cancellable? cancellable = null) throws Error {
         yield do_folder_operation_async(new Geary.App.CopyOperation(destination),
             emails, cancellable);
     }
 
-    private FolderPath?
+    private Folder.Path?
         next_folder_for_operation(AsyncFolderOperation operation,
-                                  Gee.MultiMap<FolderPath,EmailIdentifier> folders_to_ids)
+                                  Gee.MultiMap<Folder.Path,EmailIdentifier> folders_to_ids)
         throws GLib.Error {
-        bool best_is_open = false;
+        Folder.Path? best = null;
         int best_count = 0;
-        Geary.FolderPath? best = null;
-        foreach (Geary.FolderPath path in folders_to_ids.get_keys()) {
+        foreach (Folder.Path path in folders_to_ids.get_keys()) {
             Folder folder = this.account.get_folder(path);
-            if (!folder.get_type().is_a(operation.folder_type))
-                continue;
-
-            int count = folders_to_ids.get(path).size;
-            if (count == 0)
-                continue;
-
-            if (folder.get_open_state() == Geary.Folder.OpenState.REMOTE) {
-                if (!best_is_open) {
-                    best_is_open = true;
-                    best_count = 0;
+            if (folder.get_type().is_a(operation.folder_type)) {
+                int count = folders_to_ids.get(path).size;
+                if (count > best_count) {
+                    best_count = count;
+                    best = path;
                 }
-            } else if (best_is_open) {
-                continue;
-            }
-
-            if (count > best_count) {
-                best_count = count;
-                best = path;
             }
         }
-
         return best;
     }
 
@@ -150,49 +141,26 @@ public class Geary.App.EmailStore : BaseObject {
         debug("EmailStore %s running %s on %d emails", account.to_string(),
             operation.get_type().name(), emails.size);
 
-        Gee.MultiMap<Geary.EmailIdentifier, Geary.FolderPath>? ids_to_folders
+        Gee.MultiMap<Geary.EmailIdentifier, Folder.Path>? ids_to_folders
             = yield account.get_containing_folders_async(emails, cancellable);
         if (ids_to_folders == null)
             return;
 
-        Gee.MultiMap<Geary.FolderPath, Geary.EmailIdentifier> folders_to_ids
-            = Geary.Collection.reverse_multi_map<Geary.EmailIdentifier, Geary.FolderPath>(ids_to_folders);
-        Geary.FolderPath? path;
+        Gee.MultiMap<Folder.Path, Geary.EmailIdentifier> folders_to_ids
+            = Geary.Collection.reverse_multi_map<Geary.EmailIdentifier, Folder.Path>(ids_to_folders);
+        Folder.Path? path;
         while ((path = next_folder_for_operation(operation, folders_to_ids)) != null) {
             Geary.Folder folder = this.account.get_folder(path);
             Gee.Collection<Geary.EmailIdentifier> ids = folders_to_ids.get(path);
             assert(ids.size > 0);
 
-            bool open = false;
-            Gee.Collection<Geary.EmailIdentifier>? used_ids = null;
-            GLib.Error? op_error = null;
-            try {
-                yield folder.open_async(Folder.OpenFlags.NONE, cancellable);
-                open = true;
-                used_ids = yield operation.execute_async(folder, ids, cancellable);
-            } catch (GLib.Error err) {
-                op_error = err;
-            }
-
-            if (open) {
-                try {
-                    // Don't use the cancellable here, if it's been opened
-                    // we need to try to close it.
-                    yield folder.close_async(null);
-                } catch (Error e) {
-                    warning("Error closing folder %s: %s",
-                            folder.to_string(), e.message);
-                }
-            }
-
-            if (op_error != null) {
-                throw op_error;
-            }
+            Gee.Collection<Geary.EmailIdentifier>? used_ids =
+                yield operation.execute_async(folder, ids, cancellable);
 
             // We don't want to operate on any mails twice.
             if (used_ids != null) {
                 foreach (Geary.EmailIdentifier id in used_ids.to_array()) {
-                    foreach (Geary.FolderPath p in ids_to_folders.get(id))
+                    foreach (Folder.Path p in ids_to_folders.get(id))
                         folders_to_ids.remove(p, id);
                 }
             }

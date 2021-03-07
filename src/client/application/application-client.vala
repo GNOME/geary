@@ -350,6 +350,15 @@ public class Application.Client : Adw.Application {
         base.startup();
 
         this.engine = new Geary.Engine(get_resource_directory());
+        this.engine.minimum_email_fields = (
+            Geary.App.ConversationMonitor.REQUIRED_FIELDS |
+            Geary.App.SearchFolder.REQUIRED_FIELDS |
+            // Only include conversation list req's here, not the
+            // conversation viewer's, since that will ensure it's own
+            // prereqs.
+            ConversationList.View.REQUIRED_FIELDS
+        );
+
         this.config = new Configuration(SCHEMA_ID);
         this.autostart = new StartupManager(this);
 
@@ -570,7 +579,7 @@ public class Application.Client : Adw.Application {
                 email.get_email_identifier_for_variant(id);
             if (context != null && email_id != null) {
                 // Determine what folders the email is in
-                Gee.MultiMap<Geary.EmailIdentifier,Geary.FolderPath>? folders = null;
+                Gee.MultiMap<Geary.EmailIdentifier,Geary.Folder.Path>? folders = null;
                 try {
                     folders = yield context.account.get_containing_folders_async(
                         Geary.Collection.single(email_id),

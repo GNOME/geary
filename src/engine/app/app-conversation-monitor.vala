@@ -1,6 +1,6 @@
 /*
  * Copyright © 2016 Software Freedom Conservancy Inc.
- * Copyright © 2018, 2020 Michael Gratton <mike@vee.net>
+ * Copyright © 2018-2021 Michael Gratton <mike@vee.net>
  *
  * This software is licensed under the GNU Lesser General Public License
  * (version 2.1 or later). See the COPYING file in this distribution.
@@ -22,34 +22,37 @@
  * When monitoring starts via a call to {@link
  * start_monitoring}, the folder will perform an initial
  * //scan// of messages in the base folder and load conversation load
- * based on that. Increasing {@link min_window_count} will cause
+ * based on that. Increasing {@link minimum_window_size} will cause
  * additional scan operations to be executed as needed to fill the new
  * window size.
- *
- * If the folder is backed by a remote mailbox, scans will be
- * local-only if the remote is not open so as to not block. However
- * this means any messages (and their conversations) that are not
- * sufficiently complete to satisfy both the monitor's and the owner's
- * email field requirements will not be found. If or when the folder
- * does open a remote connection, the folder will be re-scanned to
- * ensure any missing messages are picked up.
  *
  * The monitor will also keep track of messages being appended or
  * removed account-wide, so that known conversations can be updated as
  * needed.
+ *
+ * If using this class in your application, ensure {@link
+ * REQUIRED_FIELDS} is added to {@link Engine.minimum_email_fields} so
+ * that email can be processed before being completely downloaded.
  */
 public class Geary.App.ConversationMonitor : BaseObject, Logging.Source {
 
     /**
-     * The fields Conversations require to thread emails together.
+     * The minimum fields required by the conversation monitor.
      *
-     * These fields will be retrieved regardless of the Field
-     * parameter passed to the constructor.
+     * These fields will be retrieved regardless of the
+     * `required_fields` parameter passed to the constructor, and
+     * should be generally available for email when first downloaded
+     * from the remote.
+     *
+     * @see Engine.minimum_email_fields
      */
     public const Geary.Email.Field REQUIRED_FIELDS = (
-        Geary.Email.Field.REFERENCES |
-        Geary.Email.Field.FLAGS |
-        Geary.Email.Field.DATE
+        // Required for linking email into conversations
+        REFERENCES |
+        // Required for checking for deleted flags
+        FLAGS |
+        // Required for checking ordering conversations
+        DATE | PROPERTIES
     );
 
     /** The GLib logging domain used by this class. */
@@ -91,32 +94,17 @@ public class Geary.App.ConversationMonitor : BaseObject, Logging.Source {
     /** Determines if this monitor is monitoring the base folder. */
     public bool is_monitoring { get; private set; default = false; }
 
-    /** Determines if more conversations should be loaded. */
-    public bool should_load_more {
-        get {
-            return (this.conversations.size < this.min_window_count);
-        }
-    }
+    /** Minimum number of conversations the monitor should maintain. */
+    public int minimum_window_size { get; private set; }
 
-    /** Determines if more conversations can be loaded. */
+    /**
+     * Determines if more conversations can be loaded.
+     */
     public bool can_load_more {
         get {
-            return (
-                this.base_folder.properties.email_total >
-                this.folder_window_size
-            ) && !this.fill_complete;
+            return (this.can_load_more_local | this.can_load_more_remote);
         }
     }
-
-    /** Minimum number of emails large conversations should contain. */
-    public int min_window_count {
-        get { return _min_window_count; }
-        set {
-            _min_window_count = value;
-            check_window_count();
-        }
-    }
-    private int _min_window_count = 0;
 
     /** Indicates progress conversations are being loaded. */
     public ProgressMonitor progress_monitor {
@@ -133,13 +121,55 @@ public class Geary.App.ConversationMonitor : BaseObject, Logging.Source {
         owned get { return this.base_folder; }
     }
 
+    /**
+     * Determines if more conversations should be loaded.
+     *
+     * If true, the monitor will attempt to load more email from the
+     * base folder's vector.
+     */
+    internal bool should_load_more {
+        get {
+            return (this.conversations.size < this.minimum_window_size);
+        }
+    }
+
+    /**
+     * Determines if more email can be loaded from the folder.
+     *
+     * If true, then more email is present in the base folder's vector
+     * which can be loaded locally.
+     */
+    internal bool can_load_more_local {
+        get {
+            return (this.base_folder.email_total > this.folder_window_size);
+        }
+    }
+
+    /**
+     * Determines if more email can be loaded from the remote.
+     *
+     * If true, the base folder is remote-backed, there is an open
+     * connection to the remote, and more email is known to be present
+     * on the remote which could be downloaded.
+     */
+    internal bool can_load_more_remote {
+        get {
+            return (
+                this.remote != null &&
+                this.remote.is_connected &&
+                this.base_folder.email_total <
+                this.remote.remote_properties.email_total
+            );
+        }
+    }
+
     /** The set of all conversations loaded by the monitor. */
     internal ConversationSet conversations { get; private set; }
 
     /** The number of messages currently loaded from the base folder. */
     internal uint folder_window_size {
         get {
-            return (this.window.is_empty) ? 0 : this.window.size;
+            return this.window.size;
         }
     }
 
@@ -150,11 +180,19 @@ public class Geary.App.ConversationMonitor : BaseObject, Logging.Source {
         }
     }
 
-    /** Determines if the fill operation can load more messages. */
-    internal bool fill_complete { get; set; default = false; }
+    // The base folder as a remote, if it is remote-backed
+    private RemoteFolder? remote = null;
 
     // Determines if the base folder was actually opened or not
-    private bool base_was_opened = false;
+    private bool remote_started_monitoring = false;
+
+    // Set of in-folder email that doesn't meet required_fields (yet)
+    private Gee.Set<EmailIdentifier> incomplete =
+        new Gee.HashSet<EmailIdentifier>();
+
+    // Set of out-of-folder email that doesn't meet required_fields (yet)
+    private Gee.Set<EmailIdentifier> incomplete_external =
+        new Gee.HashSet<EmailIdentifier>();
 
     private Geary.Email.Field required_fields;
     private ConversationOperationQueue queue;
@@ -279,14 +317,16 @@ public class Geary.App.ConversationMonitor : BaseObject, Logging.Source {
      *
      * @param base_folder a Folder to monitor for conversations
      * @param required_fields See {@link Geary.Folder}
-     * @param min_window_count Minimum number of conversations that will be loaded
+     * @param minimum_window_size Minimum number of conversations that
+     * will be loaded
      */
     public ConversationMonitor(Folder base_folder,
                                Email.Field required_fields,
-                               int min_window_count) {
+                               int minimum_window_size) {
         this.base_folder = base_folder;
+        this.remote = base_folder as RemoteFolder;
         this.required_fields = required_fields | REQUIRED_FIELDS;
-        this._min_window_count = min_window_count;
+        this.minimum_window_size = minimum_window_size;
         this.conversations = new ConversationSet(base_folder);
         this.operation_cancellable = new Cancellable();
         this.queue = new ConversationOperationQueue(this.progress_monitor);
@@ -303,68 +343,44 @@ public class Geary.App.ConversationMonitor : BaseObject, Logging.Source {
      * folder, but not subsequently when scanning for new messages. To
      * cancel any such operations, simply close the monitor via {@link
      * stop_monitoring}.
-     *
-     * @param open_flags See {@link Geary.Folder}
-     * @param cancellable Passed to the folder open operation
      */
-    public async bool start_monitoring(Folder.OpenFlags open_flags,
-                                       GLib.Cancellable? cancellable)
+    public async bool start_monitoring(GLib.Cancellable? cancellable)
         throws GLib.Error {
         if (this.is_monitoring)
             return false;
 
         // Set early yield to guard against reentrancy
         this.is_monitoring = true;
-        this.base_was_opened = false;
+        this.remote_started_monitoring = false;
 
-        this.base_folder.email_appended.connect(on_folder_email_appended);
-        this.base_folder.email_inserted.connect(on_folder_email_inserted);
-        this.base_folder.email_locally_complete.connect(on_folder_email_complete);
-        this.base_folder.email_removed.connect(on_folder_email_removed);
-        this.base_folder.email_locally_removed.connect(on_folder_email_removed);
-        this.base_folder.opened.connect(on_folder_opened);
-        this.base_folder.account.email_appended.connect(on_account_email_appended);
-        this.base_folder.account.email_inserted.connect(on_account_email_inserted);
-        this.base_folder.account.email_locally_complete.connect(on_account_email_complete);
-        this.base_folder.account.email_removed.connect(on_account_email_removed);
-        this.base_folder.account.email_flags_changed.connect(on_account_email_flags_changed);
+        var account = this.base_folder.account;
+        account.email_appended_to_folder.connect(on_email_appended);
+        account.email_inserted_into_folder.connect(on_email_inserted);
+        account.email_removed_from_folder.connect(on_email_removed);
+        account.email_flags_changed_in_folder.connect(on_email_flags_changed);
+        account.email_complete.connect(on_email_complete);
 
         this.queue.operation_error.connect(on_operation_error);
-        this.queue.add(new FillWindowOperation(this));
 
         // Take the union of the two cancellables so that of the
         // monitor is closed while it is opening, the folder open is
         // also cancelled
         GLib.Cancellable opening = new GLib.Cancellable();
+        this.operation_cancellable.cancelled.connect(() => opening.cancel());
         if (cancellable != null) {
             cancellable.cancelled.connect(() => opening.cancel());
         }
-        this.operation_cancellable.cancelled.connect(() => opening.cancel());
 
-        try {
-            yield this.base_folder.open_async(open_flags, opening);
-            this.base_was_opened = true;
-        } catch (GLib.Error err) {
-            // This check is needed since ::stop_monitoring may have
-            // been called while this call is waiting for the folder
-            // to finish opening. If so, we're already disconnected
-            // and don't need to do it again.
-            if (this.is_monitoring) {
-                try {
-                    yield stop_monitoring_internal(null);
-                } catch (GLib.Error stop_error) {
-                    warning(
-                        "Error cleaning up after folder open error: %s", err.message
-                    );
-                }
+        if (this.remote != null) {
+            this.remote.notify["is-connected"].connect(on_remote_connected);
+            if (!this.remote.is_monitoring) {
+                this.remote.start_monitoring();
+                this.remote_started_monitoring = true;
             }
-
-            this.is_monitoring = false;
-            throw err;
         }
 
-        // Now the folder is open, start the queue running. The here
-        // is needed for the same reason as the one immediately above.
+        this.check_window_count.begin();
+
         if (this.is_monitoring) {
             this.queue.run_process_async.begin();
         }
@@ -375,12 +391,12 @@ public class Geary.App.ConversationMonitor : BaseObject, Logging.Source {
     /**
      * Stops monitoring for new messages and closes the base folder.
      *
-     * Returns a result code that is semantically identical to the
-     * result of {@link Geary.Folder.close_async}.
-     *
      * The //cancellable// parameter will be used when waiting for
      * internal monitor operations to complete, but will not prevent
      * attempts to close the base folder.
+     *
+     * Returns true if the monitor was actively monitoring, else
+     * false.
      */
     public async bool stop_monitoring(GLib.Cancellable? cancellable)
         throws GLib.Error {
@@ -388,9 +404,41 @@ public class Geary.App.ConversationMonitor : BaseObject, Logging.Source {
         if (this.is_monitoring) {
             // Set now to prevent reentrancy during yield or signal
             this.is_monitoring = false;
-            is_closing = yield stop_monitoring_internal(cancellable);
+
+            var account = this.base_folder.account;
+            account.email_appended_to_folder.disconnect(on_email_appended);
+            account.email_inserted_into_folder.disconnect(on_email_inserted);
+            account.email_removed_from_folder.disconnect(on_email_removed);
+            account.email_flags_changed_in_folder.disconnect(on_email_flags_changed);
+            account.email_complete.disconnect(on_email_complete);
+
+            yield this.queue.stop_processing_async(cancellable);
+
+            // Cancel outstanding ops so they don't block the queue closing
+            this.operation_cancellable.cancel();
+
+            if (this.remote != null) {
+                this.remote.notify["is-connected"].disconnect(on_remote_connected);
+                if (this.remote_started_monitoring) {
+                    this.remote.stop_monitoring();
+                    this.remote_started_monitoring = false;
+                }
+            }
+
+            is_closing = true;
         }
         return is_closing;
+    }
+
+    /**
+     * Set the minimum conversation window size.
+     *
+     * Calling this will cause the monitor to load more conversations
+     * if the current window size is less than the new minimum.
+     */
+    public void update_minimum_window_size(int size) {
+        this.minimum_window_size = size;
+        this.check_window_count.begin();
     }
 
     /** Ensures the given email are loaded in the monitor. */
@@ -426,34 +474,52 @@ public class Geary.App.ConversationMonitor : BaseObject, Logging.Source {
     public Logging.State to_logging_state() {
         return new Logging.State(
             this,
-            "size=%d, min_window_count=%u, can_load_more=%s, should_load_more=%s",
+            "size=%d, minimum_window_size=%u, can_load_more_local=%s, can_load_more_remote=%s, should_load_more=%s",
             this.size,
-            this.min_window_count,
-            this.can_load_more.to_string(),
+            this.minimum_window_size,
+            this.can_load_more_local.to_string(),
+            this.can_load_more_remote.to_string(),
             this.should_load_more.to_string()
         );
     }
 
     /** Ensures enough conversations are present, otherwise loads more. */
-    internal void check_window_count() {
-        if (this.is_monitoring &&
-            this.can_load_more &&
-            this.should_load_more) {
-            this.queue.add(new FillWindowOperation(this));
+    internal async void check_window_count() {
+        if (this.is_monitoring && this.should_load_more) {
+            if (this.can_load_more_local) {
+                this.queue.add(new FillWindowOperation(this));
+            } else {
+                // Load more email from the remote if it is connected,
+                // and there is more email on the remote to be loaded
+                if (this.can_load_more_remote) {
+                    int missing = this.minimum_window_size - this.conversations.size;
+                    debug("Expanding vector by %d email", missing);
+                    try {
+                        yield remote.expand_vector(
+                            null, missing, operation_cancellable
+                        );
+                    } catch (GLib.IOError.CANCELLED err) {
+                        // fine
+                    } catch (GLib.Error err) {
+                        debug("Error expanding vector for conversation: %s",
+                              err.message);
+                    }
+                }
+            }
         }
     }
 
     /**
      * Returns the list of folders that disqualify emails from conversations.
      */
-    internal Gee.Collection<Geary.FolderPath> get_search_folder_blacklist() {
+    internal Gee.Collection<Folder.Path> get_search_folder_blacklist() {
         Folder.SpecialUse[] blacklisted_folder_types = {
             JUNK,
             TRASH,
             DRAFTS,
         };
 
-        var blacklist = new Gee.ArrayList<Geary.FolderPath?>();
+        var blacklist = new Gee.ArrayList<Folder.Path?>();
         foreach (var type in blacklisted_folder_types) {
             Geary.Folder? blacklist_folder = this.base_folder.account.get_special_folder(type);
             if (blacklist_folder != null) {
@@ -477,29 +543,50 @@ public class Geary.App.ConversationMonitor : BaseObject, Logging.Source {
     }
 
     /** Loads messages from the base folder into the window. */
-    internal async int load_by_id_async(EmailIdentifier? initial_id,
+    internal async int load_by_id_async(EmailIdentifier? initial,
                                         int count,
                                         Folder.ListFlags flags = Folder.ListFlags.NONE)
-        throws Error {
+        throws GLib.Error {
         notify_scan_started();
 
         int load_count = 0;
         GLib.Error? scan_error = null;
         try {
-            Gee.Collection<Geary.Email>? messages =
-                yield this.base_folder.list_email_by_id_async(
-                    initial_id, count, required_fields, flags,
-                    this.operation_cancellable
-                );
-
-            if (messages != null && !messages.is_empty) {
-                load_count = messages.size;
-
-                foreach (Email email in messages) {
-                    this.window.add(email.id);
+            // Need to potentially run the query multiple times since
+            // if any partial emails are loaded, there will be less
+            // than expected.
+            var complete = Email.new_identifier_based_set();
+            var next = initial;
+            while (complete.size < count) {
+                Gee.List<Geary.Email> loaded =
+                    yield this.base_folder.list_email_range_by_id(
+                        next,
+                        count - complete.size,
+                        this.required_fields,
+                        flags | INCLUDING_PARTIAL,
+                        this.operation_cancellable
+                    );
+                if (!loaded.is_empty) {
+                    next = loaded[loaded.size - 1].id;
                 }
 
-                yield process_email_async(messages, ProcessJobContext());
+                foreach (var email in loaded) {
+                    if (this.required_fields in email.fields) {
+                        complete.add(email);
+                        this.window.add(email.id);
+                    } else {
+                        this.incomplete.add(email.id);
+                    }
+                }
+
+                if (loaded.size < count) {
+                    break;
+                }
+            }
+
+            if (!complete.is_empty) {
+                load_count = complete.size;
+                yield process_email_async(complete, ProcessJobContext());
             }
         } catch (GLib.Error err) {
             scan_error = err;
@@ -515,24 +602,34 @@ public class Geary.App.ConversationMonitor : BaseObject, Logging.Source {
     }
 
     /** Loads messages from the base folder into the window. */
-    internal async void load_by_sparse_id(Gee.Collection<EmailIdentifier> ids,
-                                          Folder.ListFlags flags = Folder.ListFlags.NONE)
-        throws Error {
+    internal async void load_by_sparse_id(
+            Gee.Collection<EmailIdentifier> ids
+        ) throws GLib.Error {
         notify_scan_started();
 
         GLib.Error? scan_error = null;
         try {
-            Gee.Collection<Geary.Email>? messages =
-                yield this.base_folder.list_email_by_sparse_id_async(
-                    ids, required_fields, flags, this.operation_cancellable
+            Gee.Collection<Geary.Email> emails =
+                yield this.base_folder.get_multiple_email_by_id(
+                    ids,
+                    required_fields,
+                    INCLUDING_PARTIAL,
+                    this.operation_cancellable
                 );
 
-            if (messages != null && !messages.is_empty) {
-                foreach (Email email in messages) {
+            var i = emails.iterator();
+            while (i.next()) {
+                var email = i.get();
+                if (this.required_fields in email.fields) {
                     this.window.add(email.id);
+                } else {
+                    this.incomplete.add(email.id);
+                    i.remove();
                 }
+            }
 
-                yield process_email_async(messages, ProcessJobContext());
+            if (!emails.is_empty) {
+                yield process_email_async(emails, ProcessJobContext());
             }
         } catch (GLib.Error err) {
             scan_error = err;
@@ -546,67 +643,59 @@ public class Geary.App.ConversationMonitor : BaseObject, Logging.Source {
     }
 
     /**
-     * Loads messages from outside the monitor's base folder.
+     * Loads email from outside the monitor's base folder.
      *
-     * Since this requires opening and closing the other folder, it is
-     * handled separately.
+     * These messages will only be added if their references included
+     * email already in the conversation set.
      */
-    internal async void external_load_by_sparse_id(Folder folder,
-                                                   Gee.Collection<EmailIdentifier> ids,
-                                                   Folder.ListFlags flags)
-        throws Error {
-        bool opened = false;
+    internal async void external_load_by_sparse_id(Gee.Collection<EmailIdentifier> ids)
+        throws GLib.Error {
+        // First just get the bare minimum we need to determine if we even
+        // care about the messages.
 
-        Gee.List<Geary.Email>? emails = null;
-        try {
-            yield folder.open_async(
-                Geary.Folder.OpenFlags.NONE, this.operation_cancellable
+        Gee.Set<Geary.Email> emails =
+            yield this.base_folder.account.get_multiple_email_by_id(
+                ids, REFERENCES, INCLUDING_PARTIAL, this.operation_cancellable
             );
-            opened = true;
 
-            // First just get the bare minimum we need to determine if we even
-            // care about the messages.
-            emails = yield folder.list_email_by_sparse_id_async(
-                ids, Geary.Email.Field.REFERENCES, flags, this.operation_cancellable
-            );
-            if (emails != null) {
-                Gee.HashSet<Geary.EmailIdentifier> relevant_ids =
-                    new Gee.HashSet<Geary.EmailIdentifier>();
-                foreach (Geary.Email email in emails) {
-                    Gee.Set<RFC822.MessageID>? ancestors = email.get_ancestors();
-                    if (ancestors != null &&
-                        Geary.traverse<RFC822.MessageID>(ancestors).any(id => conversations.has_message_id(id)))
-                        relevant_ids.add(email.id);
+        var relevant_ids = new Gee.HashSet<Geary.EmailIdentifier>();
+        foreach (var email in emails) {
+            if (Email.Field.REFERENCES in email.fields) {
+                Gee.Set<RFC822.MessageID>? ancestors = email.get_ancestors();
+                if (ancestors != null &&
+                    Geary.traverse<RFC822.MessageID>(ancestors).any(
+                        id => conversations.has_message_id(id))) {
+                    relevant_ids.add(email.id);
                 }
-
-                // List the relevant messages again with the full set of fields, to
-                // make sure when we load them from the database we have all the
-                // data we need.
-                if (!relevant_ids.is_empty) {
-                    emails = yield folder.list_email_by_sparse_id_async(
-                        relevant_ids, required_fields, flags, this.operation_cancellable
-                    );
-                } else {
-                    emails = null;
-                }
+            } else {
+                this.incomplete_external.add(email.id);
             }
-
-            yield folder.close_async(null);
-            opened = false;
-        } catch (Error err) {
-            if (opened) {
-                // Always try to close the opened folder
-                try {
-                    yield folder.close_async(null);
-                } catch (Error close_err) {
-                    warning("Error closing folder %s: %s",
-                            folder.to_string(), close_err.message);
-                }
-            }
-            throw err;
         }
 
-        if (emails != null && !emails.is_empty) {
+        // List the relevant messages again with the full set of
+        // fields, to make sure when we load them from the
+        // database we have all the data we need.
+        if (!relevant_ids.is_empty) {
+            emails = yield this.base_folder.account.get_multiple_email_by_id(
+                relevant_ids,
+                this.required_fields,
+                INCLUDING_PARTIAL,
+                this.operation_cancellable
+            );
+
+            var i = emails.iterator();
+            while (i.next()) {
+                var email = i.get();
+                if (!(this.required_fields in email.fields)) {
+                    this.incomplete_external.add(email.id);
+                    i.remove();
+                }
+            }
+        } else {
+            emails.clear();
+        }
+
+        if (!emails.is_empty) {
             debug("Fetched %d relevant emails locally", emails.size);
             yield process_email_async(emails, ProcessJobContext());
         }
@@ -664,54 +753,6 @@ public class Geary.App.ConversationMonitor : BaseObject, Logging.Source {
         email_flags_changed(conversation, email);
     }
 
-    private async bool stop_monitoring_internal(GLib.Cancellable? cancellable)
-        throws Error {
-        this.base_folder.email_appended.disconnect(on_folder_email_appended);
-        this.base_folder.email_inserted.disconnect(on_folder_email_inserted);
-        this.base_folder.email_locally_complete.disconnect(on_folder_email_complete);
-        this.base_folder.email_removed.disconnect(on_folder_email_removed);
-        this.base_folder.email_locally_removed.disconnect(on_folder_email_removed);
-        this.base_folder.opened.disconnect(on_folder_opened);
-        this.base_folder.account.email_appended.disconnect(on_account_email_appended);
-        this.base_folder.account.email_inserted.disconnect(on_account_email_inserted);
-        this.base_folder.account.email_locally_complete.disconnect(on_account_email_complete);
-        this.base_folder.account.email_removed.disconnect(on_account_email_removed);
-        this.base_folder.account.email_flags_changed.disconnect(on_account_email_flags_changed);
-
-        // Cancel outstanding ops so they don't block the queue closing
-        this.operation_cancellable.cancel();
-
-        // Keep track of errors stopping the queue but continue, since
-        // the cleanup below needs to occur.
-        Error? close_err = null;
-        try {
-            yield this.queue.stop_processing_async(cancellable);
-        } catch (Error err) {
-            close_err = err;
-        }
-
-        bool closing = false;
-        if (this.base_was_opened) {
-            try {
-                closing = yield this.base_folder.close_async(null);
-            } catch (GLib.Error err) {
-                if (close_err == null) {
-                    close_err = err;
-                } else {
-                    warning(
-                        "Unable to close monitored folder %s: %s",
-                        this.base_folder.to_string(), err.message
-                    );
-                }
-            }
-        }
-
-        if (close_err != null)
-            throw close_err;
-
-        return closing;
-    }
-
     private async void process_email_async(Gee.Collection<Geary.Email>? emails,
                                            ProcessJobContext job)
         throws Error {
@@ -754,7 +795,7 @@ public class Geary.App.ConversationMonitor : BaseObject, Logging.Source {
         Gee.Collection<Conversation>? removed_due_to_merge = null;
         try {
             // Get known paths for all emails
-            Gee.MultiMap<Geary.EmailIdentifier, Geary.FolderPath>? email_paths =
+            Gee.MultiMap<Geary.EmailIdentifier, Folder.Path>? email_paths =
                 yield this.base_folder.account.get_containing_folders_async(
                     job.emails.keys,
                     this.operation_cancellable
@@ -797,7 +838,7 @@ public class Geary.App.ConversationMonitor : BaseObject, Logging.Source {
 
         debug("expand_conversations: %d email ids", needed_message_ids.size);
 
-        Gee.Collection<Geary.FolderPath> folder_blacklist = get_search_folder_blacklist();
+        Gee.Collection<Folder.Path> folder_blacklist = get_search_folder_blacklist();
         Geary.EmailFlags flag_blacklist = get_search_flag_blacklist();
 
         // execute all the local search operations at once
@@ -829,72 +870,47 @@ public class Geary.App.ConversationMonitor : BaseObject, Logging.Source {
               needed_message_ids.size, needed_messages.size);
     }
 
-    private void on_folder_opened(Geary.Folder.OpenState state, int count) {
-        if (state == Geary.Folder.OpenState.REMOTE)
-            this.queue.add(new ReseedOperation(this));
+    private void on_remote_connected() {
+        this.check_window_count.begin();
     }
 
-    private void on_folder_email_appended(Gee.Collection<EmailIdentifier> appended) {
-        this.queue.add(new AppendOperation(this, appended));
+    private void on_email_appended(Gee.Collection<EmailIdentifier> appended,
+                                   Folder folder) {
+        if (folder == this.base_folder) {
+            this.queue.add(new AppendOperation(this, appended));
+        } else {
+            this.queue.add(new ExternalAppendOperation(this, folder, appended));
+        }
     }
 
-    private void on_folder_email_complete(Gee.Collection<EmailIdentifier> completed) {
-        // InsertOperation will add the emails only if they are after
-        // the earliest, which is what we want here.
-        this.queue.add(new InsertOperation(this, completed));
+    private void on_email_inserted(Gee.Collection<EmailIdentifier> inserted,
+                                   Folder folder) {
+        if (folder == this.base_folder) {
+            this.queue.add(new InsertOperation(this, inserted));
+        } else {
+            this.queue.add(new ExternalAppendOperation(this, folder, inserted));
+        }
     }
 
-    private void on_folder_email_inserted(Gee.Collection<EmailIdentifier> inserted) {
-        this.queue.add(new InsertOperation(this, inserted));
-    }
-
-    private void on_folder_email_removed(Gee.Collection<EmailIdentifier> removed) {
+    private void on_email_removed(Gee.Collection<EmailIdentifier> removed,
+                                  Folder folder) {
+        this.incomplete.remove_all(removed);
+        this.incomplete_external.remove_all(removed);
         this.queue.add(new RemoveOperation(this, this.base_folder, removed));
     }
 
-    private void on_account_email_appended(Folder folder,
-                                           Gee.Collection<EmailIdentifier> added) {
-        if (folder != this.base_folder) {
-            this.queue.add(new ExternalAppendOperation(this, folder, added));
-        }
-    }
-
-    private void on_account_email_complete(Folder folder,
-                                           Gee.Collection<EmailIdentifier> inserted) {
-        // ExternalAppendOperation will check to determine if the
-        // email is relevant for some existing conversation before
-        // adding it, which is what we want here.
-        if (folder != this.base_folder) {
-            this.queue.add(new ExternalAppendOperation(this, folder, inserted));
-        }
-    }
-
-    private void on_account_email_inserted(Folder folder,
-                                           Gee.Collection<EmailIdentifier> inserted) {
-        // ExternalAppendOperation will check to determine if the
-        // email is relevant for some existing conversation before
-        // adding it, which is what we want here.
-        if (folder != this.base_folder) {
-            this.queue.add(new ExternalAppendOperation(this, folder, inserted));
-        }
-    }
-
-    private void on_account_email_removed(Folder folder,
-                                          Gee.Collection<EmailIdentifier> removed) {
-        if (folder != this.base_folder) {
-            this.queue.add(new RemoveOperation(this, folder, removed));
-        }
-    }
-
-    private void on_account_email_flags_changed(Geary.Folder folder,
-                                                Gee.Map<EmailIdentifier,EmailFlags> map) {
+    private void on_email_flags_changed(Gee.Map<EmailIdentifier,EmailFlags> map,
+                                        Geary.Folder folder) {
         Gee.HashSet<EmailIdentifier> inserted_ids = new Gee.HashSet<EmailIdentifier>();
         Gee.HashSet<EmailIdentifier> removed_ids = new Gee.HashSet<EmailIdentifier>();
         Gee.HashSet<Conversation> removed_conversations = new Gee.HashSet<Conversation>();
         foreach (EmailIdentifier id in map.keys) {
+            var flags = map.get(id);
+
             Conversation? conversation = this.conversations.get_by_email_identifier(id);
             if (conversation == null) {
-                if (folder == this.base_folder) {
+                if (!flags.is_deleted() &&
+                    folder == this.base_folder) {
                     // Check to see if the incoming message is sorted later than the last message in the
                     // window. If it is, don't resurrect it since it likely hasn't been loaded yet.
                     Geary.EmailIdentifier? lowest = this.window_lowest;
@@ -926,7 +942,8 @@ public class Geary.App.ConversationMonitor : BaseObject, Logging.Source {
 
             // Remove conversation if get_emails yields an empty collection -- this probably means
             // the conversation was deleted.
-            if (conversation.get_emails(Geary.App.Conversation.Ordering.NONE).size == 0) {
+            if (flags.is_deleted() &&
+                conversation.get_emails(Conversation.Ordering.NONE).size == 0) {
                 debug(
                     "Flagging email %s for deletion evaporates conversation %s",
                     id.to_string(), conversation.to_string()
@@ -951,6 +968,37 @@ public class Geary.App.ConversationMonitor : BaseObject, Logging.Source {
             new Gee.HashMultiMap<Conversation, Email>(),
             (folder == this.base_folder) ? removed_ids : null
         );
+    }
+
+    private void on_email_complete(Gee.Collection<EmailIdentifier> completed) {
+        var was_incomplete = new Gee.HashSet<EmailIdentifier>();
+        var was_incomplete_external = new Gee.HashSet<EmailIdentifier>();
+        foreach (var email in completed) {
+            if (this.incomplete.remove(email)) {
+                was_incomplete.add(email);
+            } else if (this.incomplete_external.remove(email)) {
+                was_incomplete_external.add(email);
+            }
+        }
+        if (!was_incomplete.is_empty) {
+            this.queue.add(
+                new AppendOperation(this, was_incomplete)
+            );
+        }
+        if (!was_incomplete_external.is_empty) {
+            this.queue.add(
+                new ExternalAppendOperation(
+                    this,
+                    // Using the base folder here is technically
+                    // incorrect, but if we got to this point the
+                    // external email has already been filtered by
+                    // folder, by ExternalAppendOperation, so we can
+                    // get away with it
+                    this.base_folder,
+                    was_incomplete_external
+                )
+            );
+        }
     }
 
     private void on_operation_error(ConversationOperation op, Error err) {

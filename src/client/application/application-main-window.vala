@@ -557,8 +557,8 @@ public class Application.MainWindow :
             // selected model.
 
             if (this.selected_folder != null) {
-                this.progress_monitor.remove(this.selected_folder.opening_monitor);
-                this.selected_folder.properties.notify.disconnect(update_headerbar);
+                this.selected_folder.notify["email-total"].disconnect(update_headerbar);
+                this.selected_folder.notify["email-unread"].disconnect(update_headerbar);
                 this.selected_folder = null;
             }
             if (this.conversations != null) {
@@ -606,17 +606,15 @@ public class Application.MainWindow :
             // loading conversations.
 
             if (to_select != null) {
-                this.progress_monitor.add(to_select.opening_monitor);
-                to_select.properties.notify.connect(update_headerbar);
+                to_select.notify["email-total"].connect(update_headerbar);
+                to_select.notify["email-unread"].connect(update_headerbar);
 
                 this.conversations = new Geary.App.ConversationMonitor(
                     to_select,
-                    // Include fields for the conversation viewer as well so
-                    // conversations can be displayed without having to go
-                    // back to the db
-                    ConversationList.View.REQUIRED_FIELDS |
-                    ConversationListBox.REQUIRED_FIELDS |
-                    ConversationEmail.REQUIRED_FOR_CONSTRUCT,
+                    // Only include conversation list req's here, not
+                    // the conversation viewer's, since that will
+                    // ensure its own prereqs.
+                    ConversationList.View.REQUIRED_FIELDS,
                     MIN_CONVERSATION_COUNT
                 );
                 this.progress_monitor.add(this.conversations.progress_monitor);
@@ -1414,7 +1412,7 @@ public class Application.MainWindow :
 
     private async void open_conversation_monitor(Geary.App.ConversationMonitor to_open,
                                                  GLib.Cancellable cancellable) {
-        to_open.scan_completed.connect(on_scan_completed);
+        to_open.scan_completed.connect_after(on_scan_completed);
         to_open.scan_error.connect(on_scan_error);
 
         to_open.scan_completed.connect(on_conversation_count_changed);
@@ -1422,7 +1420,6 @@ public class Application.MainWindow :
         to_open.conversations_removed.connect(on_conversation_count_changed);
 
         to_open.start_monitoring.begin(
-            NO_DELAY,
             cancellable,
             (obj, res) => {
                 try {
@@ -1519,6 +1516,15 @@ public class Application.MainWindow :
         }
     }
 
+    private void load_more() {
+        if (this.conversations != null) {
+            this.conversations.update_minimum_window_size(
+                this.conversations.minimum_window_size +
+                MIN_CONVERSATION_COUNT
+            );
+        }
+    }
+
     private void on_conversation_activated(Geary.App.Conversation activated, uint button) {
         if (button == Gdk.BUTTON_PRIMARY) {
             bool collapsed = this.inner_view.collapsed;
@@ -1584,11 +1590,11 @@ public class Application.MainWindow :
             switch (this.selected_folder.used_as) {
             case DRAFTS:
             case OUTBOX:
-                count = this.selected_folder.properties.email_total;
+                count = this.selected_folder.email_total;
                 break;
 
             default:
-                count = this.selected_folder.properties.email_unread;
+                count = this.selected_folder.email_unread;
                 break;
             }
 

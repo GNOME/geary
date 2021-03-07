@@ -29,7 +29,7 @@ private class Geary.App.FillWindowOperation : ConversationOperation {
 
     public override async void execute_async() throws Error {
         int num_to_load = (int) (
-            (this.monitor.min_window_count - this.monitor.conversations.size)
+            (this.monitor.minimum_window_size - this.monitor.conversations.size)
         );
         if (num_to_load < MIN_FILL_COUNT) {
             num_to_load = MIN_FILL_COUNT;
@@ -41,7 +41,7 @@ private class Geary.App.FillWindowOperation : ConversationOperation {
 
         try {
             loaded = yield this.monitor.load_by_id_async(
-                this.monitor.window_lowest, num_to_load, LOCAL_ONLY
+                this.monitor.window_lowest, num_to_load
             );
         } catch (EngineError.NOT_FOUND err) {
             debug("Stale FillWindowOperation: %s", err.message);
@@ -52,47 +52,14 @@ private class Geary.App.FillWindowOperation : ConversationOperation {
             "Filled %d of %d locally, window: %d, total: %d",
             loaded, num_to_load,
             this.monitor.conversations.size,
-            this.monitor.base_folder.properties.email_total
+            this.monitor.base_folder.email_total
         );
 
-        if (loaded < num_to_load &&
-            this.monitor.can_load_more &&
-            this.monitor.base_folder.get_open_state() == REMOTE) {
-            // Not enough were loaded locally, but the remote seems to
-            // be online and it looks like there and there might be
-            // some more on the remote, so go see if there are any.
-            //
-            // XXX Ideally this would be performed as an explicit user
-            // action
-
-            // Load the max amount if going to the trouble of talking
-            // to the remote.
-            num_to_load = MAX_FILL_COUNT;
-            try {
-                loaded = yield this.monitor.load_by_id_async(
-                    this.monitor.window_lowest, num_to_load, FORCE_UPDATE
-                );
-            } catch (EngineError.NOT_FOUND err) {
-                debug("Stale FillWindowOperation: %s", err.message);
-                return;
-            }
-
-            debug(
-                "Filled %d of %d from the remote, window: %d, total: %d",
-                loaded, num_to_load,
-                this.monitor.conversations.size,
-                this.monitor.base_folder.properties.email_total
-            );
-
-        }
-
         if (loaded == num_to_load) {
-            // Loaded the maximum number of messages, so go see if
-            // there are any more needed.
-            this.monitor.check_window_count();
-        } else {
-            this.monitor.fill_complete = true;
+            // Loaded either no email, or the maximum number of email,
+            // so go see if there are any more needed.
+            yield this.monitor.check_window_count();
         }
-
     }
+
 }

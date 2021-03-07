@@ -13,12 +13,14 @@ private class Geary.ImapEngine.MoveEmailCommit : Geary.ImapEngine.SendReplayOper
 
     private MinimalFolder engine;
     private Gee.List<ImapDB.EmailIdentifier> to_move = new Gee.ArrayList<ImapDB.EmailIdentifier>();
-    private Geary.FolderPath destination;
-    private Cancellable? cancellable;
+    private Folder.Path destination;
+    private GLib.Cancellable? cancellable;
     private Gee.List<Imap.MessageSet>? remaining_msg_sets = null;
 
-    public MoveEmailCommit(MinimalFolder engine, Gee.Collection<ImapDB.EmailIdentifier> to_move,
-        Geary.FolderPath destination, Cancellable? cancellable) {
+    public MoveEmailCommit(MinimalFolder engine,
+                           Gee.Collection<ImapDB.EmailIdentifier> to_move,
+                           Folder.Path destination,
+                           GLib.Cancellable? cancellable) {
         base.only_remote("MoveEmailCommit", OnError.RETRY);
 
         this.engine = engine;
@@ -90,17 +92,13 @@ private class Geary.ImapEngine.MoveEmailCommit : Geary.ImapEngine.SendReplayOper
     }
 
     public override async void backout_local_async() throws Error {
-        if (to_move.size == 0)
-            return;
-
-        yield engine.local_folder.mark_removed_async(to_move, false, cancellable);
-
-        int count = this.engine.properties.email_total;
-        if (count < 0) {
-            count = 0;
+        if (!this.to_move.is_empty) {
+            yield this.engine.local_folder.mark_removed_async(
+                this.to_move, false, this.cancellable
+            );
+            yield this.engine.update_email_counts(this.cancellable);
+            this.engine.email_inserted(this.to_move);
         }
-        engine.replay_notify_email_inserted(to_move);
-        engine.replay_notify_email_count_changed(count + to_move.size, Folder.CountChangeReason.INSERTED);
     }
 
     public override string describe_state() {

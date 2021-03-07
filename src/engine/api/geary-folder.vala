@@ -1,6 +1,6 @@
 /*
  * Copyright 2016 Software Freedom Conservancy Inc.
- * Copyright 2018 Michael Gratton <mike@vee.net>
+ * Copyright 2018-2021 Michael Gratton <mike@vee.net>
  *
  * This software is licensed under the GNU Lesser General Public License
  * (version 2.1 or later).  See the COPYING file in this distribution.
@@ -18,40 +18,22 @@
  * sending), or as a representation of those found in a mailbox on a
  * remote mail server, such as those provided by an IMAP server. Email
  * messages are represented by the {@link Email} class, and many
- * folder methods will return collections of these. For folders that
- * represent a remote mailbox, the mailbox's email are cached locally,
- * and the set of cached messages may be a subset of those available
- * in the mailbox, depending on an account's settings. Email messages
- * may be partially cached, in the case of a new message having just
+ * folder methods return instances of these.
+ *
+ * The set of email in a folder is called the folder's ''vector'', and
+ * contains generally the most recent message in the mailbox at the
+ * upper end, back through to some older message at the start or lower
+ * end of the vector. The ordering of the vector is the ''natural''
+ * ordering, based on the order in which messages were appended to the
+ * folder, not when messages were sent or some other criteria.
+ *
+ * Folders that represent a remote folder extend {@link
+ * RemoteFolder}. These cache the remote folder's email locally in the
+ * vector, and these messages may be a subset of those available in
+ * the mailbox, depending on an account's settings. Email messages may
+ * be partially cached, in the case of a new message having just
  * arrived or a message with many large attachments that was not
  * completely downloaded.
- *
- * Folder objects must be opened (with {@link open_async} before using
- * most of its methods and should be closed with {@link close_async}
- * when completed, even if a previous method call has failed with an
- * IOError. Folders offer various open states indicating when its
- * "local" (disk or database) connection and "remote" (network)
- * connections are ready.  Generally the local connection opens first
- * and the remote connection takes time to establish. When in this
- * state, Folder's methods still operate, but will only return locally
- * stored information.
- *
- * The set of locally stored messages is called the folder's
- * ''vector'', and contains generally the most recent message in the
- * mailbox at the upper end, back through to some older message at the
- * start or lower end of the vector. Thus the ordering of the vector
- * is the ''natural'' ordering, based on the order in which messages
- * were appended to the folder, not when messages were sent or some
- * other criteria. For remote-backed folders, the engine will maintain
- * the vector in accordance with the value of {@link
- * AccountInformation.prefetch_period_days}, however the start of the
- * vector will be extended back past that over time and in response to
- * certain operations that cause the vector to be ''expanded'' ---
- * that is for additional messages to be loaded from the remote
- * server, extending the vector. The upper end of the vector is
- * similarly extended as new messages are appended to the folder by
- * another on the server or in response to user operations such as
- * moving a message.
  *
  * This class only offers a small selection of guaranteed
  * functionality (in particular, the ability to list its {@link
@@ -59,7 +41,398 @@
  * presence of {@link FolderSupport} interfaces, include {@link
  * FolderSupport.Remove}, {@link FolderSupport.Copy}, and so forth.
  */
-public abstract class Geary.Folder : BaseObject, Logging.Source {
+public interface Geary.Folder : GLib.Object, Logging.Source {
+
+
+    /**
+     * A generic structure for representing and maintaining folder paths.
+     *
+     * A Path may have one parent and one child.  A Path without a parent is called a
+     * root folder can be be created with {@link Root}, which is a Path.
+     *
+     * @see Root
+     */
+    public class Path :
+        BaseObject, Gee.Hashable<Path>, Gee.Comparable<Path> {
+
+
+        /** Type of the GLib.Variant used to represent folder paths */
+        public const string VARIANT_TYPE = "(sas)";
+
+
+        // Workaround for Vala issue #659. See children below.
+        private class PathWeakRef {
+
+            GLib.WeakRef weak_ref;
+
+            public PathWeakRef(Path path) {
+                this.weak_ref = GLib.WeakRef(path);
+            }
+
+            public Path? get() {
+                return this.weak_ref.get() as Path;
+            }
+
+        }
+
+
+        /** The base name of this folder, excluding parents. */
+        public string name { get; private set; }
+
+        /** The number of children under the root in this path. */
+        public uint length {
+            get {
+                uint length = 0;
+                Path parent = this.parent;
+                while (parent != null) {
+                    length++;
+                    parent = parent.parent;
+                }
+                return length;
+            }
+        }
+
+        /**
+         * Whether this path is lexiographically case-sensitive.
+         *
+         * This has implications, as {@link Path} is Comparable and Hashable.
+         */
+        public bool case_sensitive { get; private set; }
+
+        /** Determines if this path is a root folder path. */
+        public bool is_root {
+            get { return this.parent == null; }
+        }
+
+        /** Determines if this path is a child of the root folder. */
+        public bool is_top_level {
+            get {
+                Path? parent = parent;
+                return parent != null && parent.is_root;
+            }
+        }
+
+        /** Returns the parent of this path. */
+        public Path? parent { get; private set; }
+
+        private string[] path;
+
+        // Would use a `weak Path` value type for this map instead of
+        // the custom class, but we can't currently reassign built-in
+        // weak refs back to a strong ref at the moment, nor use a
+        // GLib.WeakRef as a generics param. See Vala issue #659.
+        private Gee.Map<string,PathWeakRef?> children =
+        new Gee.HashMap<string,PathWeakRef?>();
+
+        private uint? stored_hash = null;
+
+
+        /** Constructor only for use by {@link Root}. */
+        internal Path() {
+            this.name = "";
+            this.parent = null;
+            this.case_sensitive = false;
+            this.path = new string[0];
+        }
+
+        private Path.child(Path parent,
+                                 string name,
+                                 bool case_sensitive) {
+            this.parent = parent;
+            this.name = name;
+            this.case_sensitive = case_sensitive;
+            this.path = parent.path.copy();
+            this.path += name;
+        }
+
+        /**
+         * Returns the {@link Root} of this path.
+         */
+        public Root get_root() {
+            Path? path = this;
+            while (path.parent != null) {
+                path = path.parent;
+            }
+            return (Root) path;
+        }
+
+        /**
+         * Returns an array of the names of non-root elements in the path.
+         */
+        public string[] as_array() {
+            return this.path;
+        }
+
+        /**
+         * Creates a path that is a child of this folder.
+         *
+         * Specifying {@link Trillian.TRUE} or {@link Trillian.FALSE} for
+         * `is_case_sensitive` forces case-sensitivity either way. If
+         * {@link Trillian.UNKNOWN}, then {@link
+         * Root.default_case_sensitivity} is used.
+         */
+        public virtual Path
+        get_child(string name,
+                  Trillian is_case_sensitive = Trillian.UNKNOWN) {
+            Path? child = null;
+            PathWeakRef? child_ref = this.children.get(name);
+            if (child_ref != null) {
+                child = child_ref.get();
+            }
+            if (child == null) {
+                child = new Path.child(
+                    this,
+                    name,
+                    is_case_sensitive.to_boolean(
+                        get_root().default_case_sensitivity
+                    )
+                );
+                this.children.set(name, new PathWeakRef(child));
+            }
+            return child;
+        }
+
+        /**
+         * Determines if this path is a strict ancestor of another.
+         */
+        public bool is_descendant(Path target) {
+            bool is_descendent = false;
+            Path? path = target.parent;
+            while (path != null) {
+                if (path.equal_to(this)) {
+                    is_descendent = true;
+                    break;
+                }
+                path = path.parent;
+            }
+            return is_descendent;
+        }
+
+        /**
+         * Does a Unicode-normalized, case insensitive match.  Useful for
+         * getting a rough idea if a folder matches a name, but shouldn't
+         * be used to determine strict equality.
+         */
+        public int compare_normalized_ci(Path other) {
+            return compare_internal(other, false, true);
+        }
+
+        /**
+         * {@inheritDoc}
+         *
+         * Comparisons for Path is defined as (a) empty paths
+         * are less-than non-empty paths and (b) each element is compared
+         * to the corresponding path element of the other Path
+         * following collation rules for casefolded (case-insensitive)
+         * compared, and (c) shorter paths are less-than longer paths,
+         * assuming the path elements are equal up to the shorter path's
+         * length.
+         *
+         * Note that {@link Path.case_sensitive} affects comparisons.
+         *
+         * Returns -1 if this path is lexiographically before the other, 1
+         * if its after, and 0 if they are equal.
+         */
+        public int compare_to(Path other) {
+            return compare_internal(other, true, false);
+        }
+
+        /**
+         * {@inheritDoc}
+         *
+         * Note that {@link Path.case_sensitive} affects comparisons.
+         */
+        public uint hash() {
+            if (this.stored_hash == null) {
+                this.stored_hash = 0;
+                Path? path = this;
+                while (path != null) {
+                    this.stored_hash ^= (case_sensitive)
+                    ? str_hash(path.name) : str_hash(path.name.down());
+                    path = path.parent;
+                }
+            }
+            return this.stored_hash;
+        }
+
+        /** {@inheritDoc} */
+        public bool equal_to(Path other) {
+            return this.compare_internal(other, true, false) == 0;
+        }
+
+        /**
+         * Returns a representation useful for serialisation.
+         *
+         * This can be used to transmit folder paths as D-Bus method and
+         * GLib Action parameters, and so on.
+         *
+         * @return a serialised form of this path, that will match the
+         * GVariantType specified by {@link VARIANT_TYPE}.
+         * @see Root.from_variant
+         */
+        public GLib.Variant to_variant() {
+            return new GLib.Variant.tuple(new GLib.Variant[] {
+                    get_root().label,
+                    as_array()
+                });
+        }
+
+        /**
+         * Returns a representation useful for debugging.
+         *
+         * Do not use this for obtaining an IMAP mailbox name to send to a
+         * server, use {@link
+         * Geary.Imap.MailboxSpecifier.MailboxSpecifier.from_folder_path}
+         * instead. This method is useful for debugging and logging only.
+         */
+        public string to_string() {
+            const char SEP = '>';
+            StringBuilder builder = new StringBuilder();
+            if (this.is_root) {
+                builder.append_c(SEP);
+            } else {
+                foreach (string name in this.path) {
+                    builder.append_c(SEP);
+                    builder.append(name);
+                }
+            }
+            return builder.str;
+        }
+
+        private int compare_internal(Path other,
+                                     bool allow_case_sensitive,
+                                     bool normalize) {
+            if (this == other) {
+                return 0;
+            }
+
+            int a_len = (int) this.length;
+            int b_len = (int) other.length;
+            if (a_len != b_len) {
+                return a_len - b_len;
+            }
+
+            return compare_names(this, other, allow_case_sensitive, normalize);
+        }
+
+        private static int compare_names(Path a, Path b,
+                                         bool allow_case_sensitive,
+                                         bool normalize) {
+            int cmp = 0;
+            if (a.parent == null && b.parent == null) {
+                cmp = strcmp(((Root) a).label, ((Root) b).label);
+            } else {
+                cmp = compare_names(
+                    a.parent, b.parent, allow_case_sensitive, normalize
+                );
+            }
+
+            if (cmp == 0) {
+                string a_name = a.name;
+                string b_name = b.name;
+
+                if (normalize) {
+                    a_name = a_name.normalize();
+                    b_name = b_name.normalize();
+                }
+
+                if (!allow_case_sensitive
+                    // if either case-sensitive, then comparison is CS
+                    || (!a.case_sensitive && !b.case_sensitive)) {
+                    a_name = a_name.casefold();
+                    b_name = b_name.casefold();
+                }
+
+                return strcmp(a_name, b_name);
+            }
+            return cmp;
+        }
+
+    }
+
+
+    /**
+     * The root of a folder hierarchy.
+     *
+     * A {@link Path} can only be created by starting with a
+     * Root and adding children via {@link Path.get_child}.
+     * Because all Paths hold references to their parents, this
+     * element can be retrieved with {@link Path.get_root}.
+     */
+    public class Root : Path {
+
+
+        /**
+         * A label for a folder root.
+         *
+         * Since there may be multiple folder roots (for example, local
+         * and remote folders, or for different remote namespaces), the
+         * label can be used to look up a specific root.
+         */
+        public string label { get; private set; }
+
+        /**
+         * The default case sensitivity of descendant folders.
+         *
+         * @see Path.get_child
+         */
+        public bool default_case_sensitivity { get; private set; }
+
+
+        /**
+         * Constructs a new folder root with given default sensitivity.
+         */
+        public Root(string label, bool default_case_sensitivity) {
+            base();
+            this.label = label;
+            this.default_case_sensitivity = default_case_sensitivity;
+        }
+
+        /**
+         * Copies a folder path using this as the root.
+         *
+         * This method can be used to simply copy a path, or change the
+         * root that a path is attached to.
+         */
+        public Path copy(Path original) {
+            Path copy = this;
+            foreach (string step in original.as_array()) {
+                copy = copy.get_child(step);
+            }
+            return copy;
+        }
+
+        /**
+         * Reconstructs a path under this root from a GLib variant.
+         *
+         * @see Path.to_variant
+         * @throws EngineError.BAD_PARAMETERS when the variant is not the
+         * have the correct type or if the given root label does not match
+         * this root's label.
+         */
+        public Path from_variant(GLib.Variant serialised)
+        throws EngineError.BAD_PARAMETERS {
+            if (serialised.get_type_string() != VARIANT_TYPE) {
+                throw new EngineError.BAD_PARAMETERS(
+                    "Invalid serialised id type: %s", serialised.get_type_string()
+                );
+            }
+
+            string label = (string) serialised.get_child_value(0);
+            if (this.label != label) {
+                throw new EngineError.BAD_PARAMETERS(
+                    "Invalid serialised folder root label: %s", label
+                );
+            }
+
+            Path path = this;
+            foreach (string step in serialised.get_child_value(1).get_strv()) {
+                path = path.get_child(step);
+            }
+            return path;
+        }
+
+    }
 
 
     /**
@@ -120,137 +493,41 @@ public abstract class Geary.Folder : BaseObject, Logging.Source {
 
     }
 
-
     /**
-     * Indicates if a folder has been opened, and if so in which way.
-     */
-    public enum OpenState {
-
-        /**
-         * Indicates the folder has not been opened.
-         *
-         * Either no call to {@link open_async} has yet been made, or
-         * an equal number of calls to {@link close_async} have also
-         * been made.
-         */
-        CLOSED,
-
-        /**
-         * Indicates the folder has been opened locally only.
-         *
-         * The folder has been opened by a call to {@link open_async},
-         * but if the folder is backed by a remote mailbox, a
-         * connection to the remote mailbox has not yet been
-         * established.
-         */
-        LOCAL,
-
-        /**
-         * Indicates the folder has been opened with a remote connection.
-         *
-         * The folder has been opened by a call to {@link open_async},
-         * and a connection to the remote mailbox has also been
-         * made. Local-only folders will never reach this state.
-         */
-        REMOTE;
-    }
-
-    public enum OpenFailed {
-        LOCAL_ERROR,
-        REMOTE_ERROR,
-    }
-
-    /**
-     * Provides the reason why the folder is closing or closed when the {@link closed} signal
-     * is fired.
+     * Flags modifying retrieval of specific email from the vector.
      *
-     * The closed signal will be fired multiple times after a Folder is opened.  It is fired
-     * after the remote and local sessions close for various reasons, and fires once and only
-     * once when the folder is completely closed.
-     *
-     * LOCAL_CLOSE or LOCAL_ERROR is only called once, depending on the situation determining the
-     * value.  The same is true for REMOTE_CLOSE and REMOTE_ERROR.  A REMOTE_ERROR can trigger
-     * a LOCAL_CLOSE and vice-versa.  The values may be called in any order.
-     *
-     * When the local and remote stores have closed (either normally or due to errors), FOLDER_CLOSED
-     * will be sent.
-     */
-    public enum CloseReason {
-        LOCAL_CLOSE,
-        LOCAL_ERROR,
-        REMOTE_CLOSE,
-        REMOTE_ERROR,
-        FOLDER_CLOSED;
-
-        public bool is_error() {
-            return (this == LOCAL_ERROR) || (this == REMOTE_ERROR);
-        }
-    }
-
-    [Flags]
-    public enum CountChangeReason {
-        NONE = 0,
-        APPENDED,
-        INSERTED,
-        REMOVED
-    }
-
-    /**
-     * Flags that modify the behavior of {@link open_async}.
+     * @see get_email_by_id
+     * @see get_multiple_email_by_id
      */
     [Flags]
-    public enum OpenFlags {
-        /** If only //NONE// is set, the folder will be opened normally. */
+    public enum GetFlags {
+
         NONE = 0,
 
-        /**
-         * Do not delay opening a connection to the server.
-         *
-         * This has no effect for folders that are not backed by a
-         * remote server.
-         *
-         * @see open_async
-         */
-        NO_DELAY;
-
-        /** Determines if any one of the given //flags// are set. */
-        public bool is_any_set(OpenFlags flags) {
-            return (this & flags) != 0;
-        }
-
-        /** Determines all of the given //flags// are set. */
-        public bool is_all_set(OpenFlags flags) {
-            return (this & flags) == flags;
-        }
+        /** Include email that only partially matches the requested fields. */
+        INCLUDING_PARTIAL;
 
     }
 
     /**
-     * Flags modifying how email is retrieved.
+     * Flags for modifying retrieval of ranges of email from the vector.
+     *
+     * @see list_email_range_by_id
      */
     [Flags]
     public enum ListFlags {
+
         NONE = 0,
-        /**
-         * Fetch from the local store only.
-         */
-        LOCAL_ONLY,
-        /**
-         * Fetch from remote store only (results merged into local store).
-         */
-        FORCE_UPDATE,
-        /**
-         * Include the provided EmailIdentifier (only respected by {@link list_email_by_id_async}.
-         */
+
+        /** Include the email with the given identifier in the range. */
         INCLUDING_ID,
-        /**
-         * Direction of list traversal (if not set, from newest to oldest).
-         */
-        OLDEST_TO_NEWEST,
-        /**
-         * Internal use only, prevents flag changes updating unread count.
-         */
-        NO_UNREAD_UPDATE;
+
+        /** Include email that only partially matches the requested fields. */
+        INCLUDING_PARTIAL,
+
+        /** Return email ordered oldest to newest, instead of the default. */
+        OLDEST_TO_NEWEST;
+
 
         public bool is_any_set(ListFlags flags) {
             return (this & flags) != 0;
@@ -260,35 +537,32 @@ public abstract class Geary.Folder : BaseObject, Logging.Source {
             return (this & flags) == flags;
         }
 
-        public bool is_local_only() {
-            return is_all_set(LOCAL_ONLY);
-        }
-
-        public bool is_force_update() {
-            return is_all_set(FORCE_UPDATE);
-        }
-
         public bool is_including_id() {
             return is_all_set(INCLUDING_ID);
+        }
+
+        public bool is_newest_to_oldest() {
+            return !is_oldest_to_newest();
         }
 
         public bool is_oldest_to_newest() {
             return is_all_set(OLDEST_TO_NEWEST);
         }
 
-        public bool is_newest_to_oldest() {
-            return !is_oldest_to_newest();
-        }
     }
+
 
     /** The account that owns this folder. */
     public abstract Geary.Account account { get; }
 
-    /** Current properties for this folder. */
-    public abstract Geary.FolderProperties properties { get; }
+    /** The path to this folder in the account's folder hierarchy. */
+    public abstract Path path { get; }
 
-    /** The folder path represented by this object. */
-    public abstract Geary.FolderPath path { get; }
+    /** The total number of email messages in this folder. */
+    public abstract int email_total { get; }
+
+    /** The number of unread email messages in this folder. */
+    public abstract int email_unread { get; }
 
     /**
      * Determines the special use of this folder.
@@ -301,8 +575,6 @@ public abstract class Geary.Folder : BaseObject, Logging.Source {
      */
     public abstract SpecialUse used_as { get; }
 
-    /** Monitor for notifying of progress when opening the folder. */
-    public abstract Geary.ProgressMonitor opening_monitor { get; }
 
     /** {@inheritDoc} */
     public Logging.Source? logging_parent {
@@ -310,330 +582,95 @@ public abstract class Geary.Folder : BaseObject, Logging.Source {
     }
 
     /**
-     * Fired when the folder moves through stages of being opened.
+     * Fired when email has been appended to the folder.
      *
-     * It will fire at least once if the folder successfully opens,
-     * with the {@link OpenState} indicating what has been opened and
-     * the count indicating the number of messages in the folder. it
-     * may fire additional times as remote sessions are established
-     * and re-established after being lost.
+     * The {@link EmailIdentifier} for all appended messages is
+     * supplied as a signal parameter. The messages have been added to
+     * the "top" of the vector of messages, for example, newly
+     * delivered email.
      *
-     * If //state// is {@link OpenState.LOCAL}, the local store for
-     * the folder has opened and the count reflects the number of
-     * messages in the local store.
-     *
-     * If //state// is {@link OpenState.REMOTE}, it indicates both the
-     * local store and a remote session has been established, and the
-     * count reflects the number of messages on the remote. This
-     * signal will not be fired with this value for a local-only folder.
-     *
-     * This signal will never fire with {@link OpenState.CLOSED} as a
-     * parameter.
-     *
-     * @see get_open_state
-     */
-    public signal void opened(OpenState state, int count);
-
-    /**
-     * Fired when {@link open_async} fails for one or more reasons.
-     *
-     * See open_async and {@link opened} for more information on how
-     * opening a Folder works, in particular how open_async may return
-     * immediately although the remote has not completely opened.
-     * This signal may be called in the context of, or after
-     * completion of, open_async.  It will ''not'' be called after
-     * {@link close_async} has completed, however.
-     *
-     * Note that this signal may be fired ''and'' open_async throw an
-     * Error.
-     *
-     * This signal may be fired more than once before the Folder is
-     * closed, especially in the case of a remote session
-     */
-    public signal void open_failed(OpenFailed failure, Error? err);
-
-    /**
-     * Fired when the Folder is closed, either by the caller or due to
-     * errors in the local or remote store(s).
-     *
-     * It will fire a number of times: to report how the local store
-     * closed (gracefully or due to error), how the remote closed
-     * (similarly) and finally with {@link CloseReason.FOLDER_CLOSED}.
-     * The first two may come in either order; the third is always the
-     * last.
-     */
-    public signal void closed(CloseReason reason);
-
-    /**
-     * Fired when email has been appended to the list of messages in the folder.
-     *
-     * The {@link EmailIdentifier} for all appended messages is supplied as a signal parameter.
-     *
-     * @see email_locally_appended
-     */
-    public signal void email_appended(Gee.Collection<Geary.EmailIdentifier> ids);
-
-    /**
-     * Fired when previously unknown messages have been appended to the list of email in the folder.
-     *
-     * This is similar to {@link email_appended}, but that signal lists ''all'' messages appended
-     * to the folder.  email_locally_appended only reports email that have not been downloaded
-     * prior to the database (and not removed permanently since).  Hence, an email that is removed
-     * from the folder and returned later will not be listed here (unless it was removed from the
-     * local store in the meantime).
-     *
-     * @see email_appended
-     */
-    public signal void email_locally_appended(Gee.Collection<Geary.EmailIdentifier> ids);
-
-    /**
-     * Fired when email has been inserted into the list of messages in the folder.
-     *
-     * The {@link EmailIdentifier} for all inserted messages is supplied as a signal parameter.
-     * Inserted messages are not added to the "top" of the vector of messages, but rather into
-     * the middle or beginning.  This can happen for a number of reasons.  Newly received messages
-     * are appended.
-     *
-     * @see email_locally_inserted
-     */
-    public signal void email_inserted(Gee.Collection<Geary.EmailIdentifier> ids);
-
-    /**
-     * Fired when previously unknown messages have been appended to the list of email in the folder.
-     *
-     * This is similar to {@link email_inserted}, but that signal lists ''all'' messages inserted
-     * to the folder.  email_locally_inserted only reports email that have not been downloaded
-     * prior to the database (and not removed permanently since).  Hence, an email that is removed
-     * from the folder and returned later will not be listed here (unless it was removed from the
-     * local store in the meantime).
+     * This will be default also emit {@link
+     * Account.email_appended_to_folder}.
      *
      * @see email_inserted
-     * @see email_locally_inserted
+     * @see Account.email_appended_to_folder
      */
-    public signal void email_locally_inserted(Gee.Collection<Geary.EmailIdentifier> ids);
+    public virtual signal void email_appended(
+        Gee.Collection<EmailIdentifier> ids
+    ) {
+        this.account.email_appended_to_folder(ids, this);
+    }
+
+    /**
+     * Fired when email has been inserted into the folder.
+     *
+     * The {@link EmailIdentifier} for all inserted messages is
+     * supplied as a signal parameter. Inserted messages are not added
+     * to the "top" of the vector of messages, but rather into the
+     * middle or beginning. This can happen for a number of reasons,
+     * including vector expansion, but note that newly received
+     * messages are appended and notified via {@link email_appended}.
+     *
+     * This will be default also emit {@link
+     * Account.email_inserted_into_folder}.
+     *
+     * @see email_appended
+     * @see Account.email_inserted_into_folder
+     */
+    public virtual signal void email_inserted(
+        Gee.Collection<EmailIdentifier> ids
+    ) {
+        this.account.email_inserted_into_folder(ids, this);
+    }
 
     /**
      * Fired when email has been removed (deleted or moved) from the folder.
      *
-     * This may occur due to the local user's action or reported from the server (i.e. another
-     * client has performed the action).  Email positions greater than the removed emails are
-     * affected.
+     * This may occur due to the local user's action or reported from
+     * the server (i.e. another client has performed the action).
+     * Email positions greater than the removed emails are affected.
      *
-     * ''Note:'' It's possible for the remote server to report a message has been removed that is not
-     * known locally (and therefore the caller could not have record of).  If this happens, this
-     * signal will ''not'' fire, although {@link email_count_changed} will.
-     */
-    public signal void email_removed(Gee.Collection<Geary.EmailIdentifier> ids);
-
-    /**
-     * Fired when emails are removed from the local folder.
-     */
-    public signal void email_locally_removed(Gee.Collection<Geary.EmailIdentifier> ids);
-
-    /**
-     * Fired when the total count of email in a folder has changed in any way.
+     * This will be default also emit {@link
+     * Account.email_removed_from_folder}.
      *
-     * Note that this signal will fire after {@link email_appended}, {@link email_locally_appended},
-     * and {@link email_removed} (although see the note at email_removed).
+     * @see Account.email_removed_from_folder
      */
-    public signal void email_count_changed(int new_count, CountChangeReason reason);
+    public virtual signal void email_removed(
+        Gee.Collection<EmailIdentifier> ids
+    ) {
+        this.account.email_removed_from_folder(ids, this);
+    }
 
     /**
      * Fired when the supplied email flags have changed, whether due to local action or reported by
      * the server.
+     *
+     * This will be default also emit {@link
+     * Account.email_flags_changed_in_folder}.
+     *
+     * @see Account.email_flags_changed_in_folder
      */
-    public signal void email_flags_changed(Gee.Map<Geary.EmailIdentifier, Geary.EmailFlags> map);
+    public virtual signal void email_flags_changed(
+        Gee.Map<EmailIdentifier,EmailFlags> map
+    ) {
+        this.account.email_flags_changed_in_folder(map, this);
+    }
 
     /**
-     * Fired when one or more emails have been locally saved with the full set
-     * of Fields.
+     * Fired when the folder's special use has changed.
+     *
+     * This will usually happen when the local object has been updated
+     * with data discovered from the remote account.
+     *
+     * @see Account.folders_use_changed
      */
-    public signal void email_locally_complete(Gee.Collection<Geary.EmailIdentifier> ids);
+    public virtual signal void use_changed(
+        SpecialUse old_use, SpecialUse new_use
+    );
+
 
     /**
-    * Fired when the folder's special use has changed.
-    *
-    * This will usually happen when the local object has been updated
-    * with data discovered from the remote account.
-    */
-    public signal void use_changed(SpecialUse old_use, SpecialUse new_use);
-
-
-    protected virtual void notify_opened(Geary.Folder.OpenState state, int count) {
-        opened(state, count);
-    }
-
-    protected virtual void notify_open_failed(Geary.Folder.OpenFailed failure, Error? err) {
-        open_failed(failure, err);
-    }
-
-    protected virtual void notify_closed(Geary.Folder.CloseReason reason) {
-        closed(reason);
-    }
-
-    protected virtual void notify_email_appended(Gee.Collection<Geary.EmailIdentifier> ids) {
-        email_appended(ids);
-    }
-
-    protected virtual void notify_email_locally_appended(Gee.Collection<Geary.EmailIdentifier> ids) {
-        email_locally_appended(ids);
-    }
-
-    protected virtual void notify_email_inserted(Gee.Collection<Geary.EmailIdentifier> ids) {
-        email_inserted(ids);
-    }
-
-    protected virtual void notify_email_locally_inserted(Gee.Collection<Geary.EmailIdentifier> ids) {
-        email_locally_inserted(ids);
-    }
-
-    protected virtual void notify_email_removed(Gee.Collection<Geary.EmailIdentifier> ids) {
-        email_removed(ids);
-    }
-
-    protected virtual void notify_email_count_changed(int new_count, Folder.CountChangeReason reason) {
-        email_count_changed(new_count, reason);
-    }
-
-    protected virtual void notify_email_flags_changed(Gee.Map<Geary.EmailIdentifier,
-        Geary.EmailFlags> flag_map) {
-        email_flags_changed(flag_map);
-    }
-
-    protected virtual void notify_email_locally_complete(Gee.Collection<Geary.EmailIdentifier> ids) {
-        email_locally_complete(ids);
-    }
-
-    protected virtual void notify_use_changed(SpecialUse old_use,
-                                              SpecialUse new_use) {
-        use_changed(old_use, new_use);
-    }
-
-    /** Determines if a folder has been opened, and if so in which way. */
-    public abstract OpenState get_open_state();
-
-    /**
-     * Marks the folder's operations as being required for use.
-     *
-     * A folder object must be opened before most operations may be
-     * performed on it. Depending on the folder implementation this
-     * might entail opening a network connection or setting the
-     * connection to a particular state, opening a file or database,
-     * and so on. In general, a Folder's local store should open
-     * immediately, hence if this call returns with error, {@link
-     * get_open_state} should return {@link OpenState.LOCAL}.
-     *
-     * For folders that are backed by a remote mailbox, it may take
-     * time for a remote connection to be established (if ever), and
-     * so it is possible for this method to complete even though a
-     * remote connection is not available. In this case the folder's
-     * state and the email messages the its contains are backed by a
-     * local cache, and may not reflect the full state of the remote
-     * mailbox. Hence both folder and email state may subsequently be
-     * changed (such as their position) after the remote connection
-     * has been established and the local and remote stores have been
-     * synchronised. Use signals such as {@link email_appended} to be
-     * notified of such changes.
-     *
-     * Connecting to the {@link opened} signal can be used to be
-     * notified when a remote connection has been established. Making
-     * a method call on a folder that requires accessing the remote
-     * mailbox before {@link OpenState.REMOTE} has been sent via this
-     * signal will result in that call blocking until the remote is
-     * open, the folder closes, or an error occurs. However it is also
-     * possible for some methods to return early without waiting,
-     * depending on prior information of the folder. See {@link
-     * list_email_by_id_async} for special notes on its
-     * operation.
-     *
-     * In some cases, establishing a remote connection may be
-     * performed lazily, that is only when first needed. If however
-     * {@link OpenFlags.NO_DELAY} is passed as an argument it will
-     * instead force an immediate opening of the remote
-     * connection. This still will not occur in the context of the
-     * this method all call, but it will ensure the a connection is
-     * initiated immediately. Since establishing remote connections is
-     * costly, use this only when it's known that remote calls or
-     * remote notifications to the Folder are imminent or monitoring
-     * the Folder is vital (such as with the Inbox).
-     *
-     * If the Folder has been opened by a call to this method
-     * previously, an internal open count is incremented and the
-     * method returns. There are no other side-effects. This means
-     * it's possible for the open_flags parameter to be ignored. See
-     * the returned result for more information.
-     *
-     * A Folder may safely be reopened after it has been closed. This
-     * allows for Folder objects to be emitted by the Account object
-     * cheaply, but the client should only have a few open at a time,
-     * as each may represent an expensive resource (such as a network
-     * connection).
-     *
-     * If there is an error while opening, "open-failed" will be
-     * fired.  (See that signal for more information on how many times
-     * it may fire, and when.)  To prevent the Folder from going into
-     * a halfway state, it will immediately schedule a close_async()
-     * to cleanup, and those associated signals will be fired as well.
-     *
-     * Returns false if already opened.
-     */
-    public abstract async bool open_async(OpenFlags open_flags,
-                                          Cancellable? cancellable = null)
-        throws Error;
-
-    /**
-     * Marks one use of the folder's operations as being completed.
-     *
-     * The folder must be closed when operations on it are concluded.
-     * Depending on the implementation this might entail closing a
-     * network connection or reverting it to another state, or closing
-     * file handles or database connections.
-     *
-     * If the folder is open, an internal open count is decremented.
-     * If it remains above zero, the method returns with no other
-     * side-effects.  If it decrements to zero, the folder will start
-     * to close tearing down network connections, closing files, and
-     * so-forth. The {@link closed} signal can be used to be notified
-     * of progress closing the folder.  Use {@link
-     * wait_for_close_async} to block until the folder is completely
-     * closed.
-     *
-     * Returns true if the open count decrements to zero and the
-     * folder is closing, or if it is already closed.
-     *
-     * @see open_async
-     */
-    public abstract async bool close_async(Cancellable? cancellable = null) throws Error;
-
-    /**
-     * Wait for the {@link Folder} to fully close.
-     *
-     * This will ''always'' block until the folder is closed, even if
-     * it's not open.
-     */
-    public abstract async void wait_for_close_async(Cancellable? cancellable = null) throws Error;
-
-    /**
-     * Synchronises the local folder with the remote mailbox.
-     *
-     * If backed by a remote folder, this ensures that the end of the
-     * vector is up to date with the end of the remote mailbox, and
-     * that all messages in the vector satisfy the minimum
-     * requirements for being used by the engine.
-     *
-     * The folder must be opened prior to attempting this operation.
-     */
-    public abstract async void synchronise_remote(GLib.Cancellable? cancellable)
-        throws GLib.Error;
-
-    /**
-     * Determines the email identifiers that are contained in the folder.
-     *
-     * The returned collection will be a subset of the given input
-     * collection that contains an input identifier only if that
-     * identifier belongs to an email contained by the folder.
-     *
-     * The Folder must be opened prior to attempting this operation.
+     * Determines which of the given identifiers are contained by the folder.
      */
     public abstract async Gee.Collection<EmailIdentifier> contains_identifiers(
         Gee.Collection<EmailIdentifier> ids,
@@ -641,93 +678,113 @@ public abstract class Geary.Folder : BaseObject, Logging.Source {
     throws GLib.Error;
 
     /**
+     * Returns an email from the folder's vector.
+     *
+     * The returned email object will have its property values set for
+     * at least all requested fields, others may or may not be. If is
+     * good practice for callers request only the fields be loaded
+     * that they actually require, since the time taken to load the
+     * message will be reduced as there will be less data to load from
+     * local storage.
+     *
+     * Note that for remote-backed folders, an email may not have yet
+     * been fully downloaded and hence might exist incomplete in local
+     * storage. If the requested fields are not available, {@link
+     * EngineError.INCOMPLETE_MESSAGE} is thrown, unless the {@link
+     * GetFlags.INCLUDING_PARTIAL} in specified. Connect to the {@link
+     * Account.email_complete} signal to be notified of when email is
+     * fully downloaded in this case.
+     *
+     * If the given email identifier is not present in the vector, an
+     * {@link EngineError.NOT_FOUND} error is thrown.
+     *
+     * @see Account.get_email_by_id
+     */
+    public abstract async Geary.Email get_email_by_id(
+        EmailIdentifier email_id,
+        Email.Field required_fields = ALL,
+        GetFlags flags = NONE,
+        GLib.Cancellable? cancellable = null
+    ) throws GLib.Error;
+
+    /**
+     * Returns a set of emails from the folder's vector.
+     *
+     * Similar in contract to {@link get_email_by_id}, but for a
+     * collection of {@link Geary.EmailIdentifier}s rather than a
+     * single email.
+     *
+     * Any {@link Gee.Collection} of email identifiers is accepted,
+     * but the returned set will only contain one email for each
+     * requested; duplicates are ignored.
+     *
+     * Note that for remote-backed folders, email may not have yet
+     * been fully downloaded and hence might exist incomplete in local
+     * storage. If the requested fields are not available for all
+     * given identifiers, {@link EngineError.INCOMPLETE_MESSAGE} is
+     * thrown, unless the {@link GetFlags.INCLUDING_PARTIAL} in
+     * specified. Connect to the {@link Account.email_complete} signal
+     * to be notified of when email is fully downloaded in this case.
+     *
+     * If any of the given email identifiers are not present in the
+     * vector, an {@link EngineError.NOT_FOUND} error is thrown.
+     *
+     * @see Account.get_multiple_email_by_id
+     */
+    public abstract async Gee.Set<Email> get_multiple_email_by_id(
+        Gee.Collection<EmailIdentifier> ids,
+        Email.Field required_fields = ALL,
+        GetFlags flags = NONE,
+        GLib.Cancellable? cancellable = null
+    ) throws GLib.Error;
+
+    /**
      * List a number of contiguous emails in the folder's vector.
      *
      * Emails in the folder are listed starting at a particular
      * location within the vector and moving either direction along
-     * it. For remote-backed folders, the remote server is contacted
-     * if any messages stored locally do not meet the requirements
-     * given by `required_fields`, or if `count` extends back past the
-     * low end of the vector.
+     * it.
      *
-     * If the {@link EmailIdentifier} is null, it indicates the end of
-     * the vector, not the end of the remote.  Which end depends on
-     * the {@link ListFlags.OLDEST_TO_NEWEST} flag.  If not set, the
-     * default is to traverse from newest to oldest, with null being
-     * the newest email in the vector. If set, the direction is
-     * reversed and null indicates the oldest email in the vector, not
-     * the oldest in the mailbox.
+     * If the given identifier is null, it indicates the end of the
+     * vector (not the end of the remote for remote-backed folders).
+     * Which end depends on the {@link ListFlags.OLDEST_TO_NEWEST}
+     * flag. If not set, the default is to traverse from newest to
+     * oldest, with null being the newest email in the vector. If set,
+     * the direction is reversed and null indicates the oldest email
+     * in the vector, not the oldest in the mailbox.
      *
      * If not null, the EmailIdentifier ''must'' have originated from
-     * this Folder.
+     * this folder.
      *
      * To fetch all available messages in one call, use a count of
-     * `int.MAX`. If the {@link ListFlags.OLDEST_TO_NEWEST} flag is
-     * set then the listing will contain all messages in the vector,
-     * and no expansion will be performed. It may still access the
-     * remote however in case of any of the messages not meeting the
-     * given `required_fields`. If {@link ListFlags.OLDEST_TO_NEWEST}
-     * is not set, the call will cause the vector to be fully expanded
-     * and the listing will return all messages in the remote
-     * mailbox. Note that specifying `int.MAX` in either case may be a
-     * expensive operation (in terms of both computation and memory)
-     * if the number of messages in the folder or mailbox is large,
-     * hence should be avoided if possible.
+     * `int.MAX`. Note that this can be an extremely expensive
+     * operation.
+     *
+     * Note that for remote-backed folders, email may not have yet
+     * been fully downloaded and hence might exist incomplete in local
+     * storage. If the requested fields are not available for all
+     * email in the range, {@link EngineError.INCOMPLETE_MESSAGE} is
+     * thrown. Use {@link ListFlags.INCLUDING_PARTIAL} to allow email
+     * that does not meet the given criteria to be included in the
+     * results, and connect to the {@link Account.email_complete}
+     * signal to be notified of when those email are fully downloaded.
      *
      * Use {@link ListFlags.INCLUDING_ID} to include the {@link Email}
      * for the particular identifier in the results.  Otherwise, the
-     * specified email will not be included.  A null EmailIdentifier
-     * implies that the top most email is included in the result (i.e.
+     * specified email will not be included. A null identifier implies
+     * that the top most email is included in the result (i.e.
      * ListFlags.INCLUDING_ID is not required);
      *
-     * If the remote connection fails, this call will return
-     * locally-available Email without error.
-     *
-     * There's no guarantee of the returned messages' order.
-     *
-     * The Folder must be opened prior to attempting this operation.
+     * Email is returned listed by the vector's natural ordering, in
+     * the direction given by the given list flags.
      */
-    public abstract async Gee.List<Geary.Email>? list_email_by_id_async(Geary.EmailIdentifier? initial_id,
-        int count, Geary.Email.Field required_fields, ListFlags flags, Cancellable? cancellable = null)
-        throws Error;
-
-    /**
-     * List a set of non-contiguous emails in the folder's vector.
-     *
-     * Similar in contract to {@link list_email_by_id_async}, but uses a list of
-     * {@link Geary.EmailIdentifier}s rather than a range.
-     *
-     * Any Gee.Collection is accepted for EmailIdentifiers, but the returned list will only contain
-     * one email for each requested; duplicates are ignored.  ListFlags.INCLUDING_ID is ignored
-     * for this call.
-     *
-     * If the remote connection fails, this call will return locally-available Email without error.
-     *
-     * The Folder must be opened prior to attempting this operation.
-     */
-    public abstract async Gee.List<Geary.Email>? list_email_by_sparse_id_async(
-        Gee.Collection<Geary.EmailIdentifier> ids, Geary.Email.Field required_fields, ListFlags flags,
-        Cancellable? cancellable = null) throws Error;
-
-    /**
-     * Returns a single email that fulfills the required_fields flag at the ordered position in
-     * the folder.  If the email_id is invalid for the folder's contents, an EngineError.NOT_FOUND
-     * error is thrown.  If the requested fields are not available, EngineError.INCOMPLETE_MESSAGE
-     * is thrown.
-     *
-     * Because fetch_email_async() is a form of listing (listing exactly one email), it takes
-     * ListFlags as a parameter.  See list_email_async() for more information.  Note that one
-     * flag (ListFlags.EXCLUDING_ID) makes no sense in this context.
-     *
-     * This method also works like the list variants in that it will not wait for the server to
-     * connect if called in the OPENING state.  A ListFlag option may be offered in the future to
-     * force waiting for the server to connect.  Unlike the list variants, if in the OPENING state
-     * and the message is not found locally, EngineError.NOT_FOUND is thrown.
-     *
-     * The Folder must be opened prior to attempting this operation.
-     */
-    public abstract async Geary.Email fetch_email_async(Geary.EmailIdentifier email_id,
-        Geary.Email.Field required_fields, ListFlags flags, Cancellable? cancellable = null) throws Error;
+    public abstract async Gee.List<Email> list_email_range_by_id(
+        EmailIdentifier? initial_id,
+        int count,
+        Email.Field required_fields,
+        ListFlags flags,
+        GLib.Cancellable? cancellable = null
+    ) throws GLib.Error;
 
     /**
      * Sets whether this folder has a custom special use.
@@ -751,10 +808,5 @@ public abstract class Geary.Folder : BaseObject, Logging.Source {
      */
     public abstract void set_used_as_custom(bool enabled)
         throws EngineError.UNSUPPORTED;
-
-    /** {@inheritDoc} */
-    public virtual Logging.State to_logging_state() {
-        return new Logging.State(this, this.path.to_string());
-    }
 
 }

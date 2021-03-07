@@ -12,7 +12,7 @@ class Geary.ImapDB.AccountTest : TestCase {
     private GLib.File? tmp_dir = null;
     private Geary.AccountInformation? config = null;
     private Account? account = null;
-    private FolderRoot? root = null;
+    private Geary.Folder.Root? root = null;
 
 
     public AccountTest() {
@@ -43,6 +43,7 @@ class Geary.ImapDB.AccountTest : TestCase {
 
         this.account = new Account(
             config,
+            NONE,
             this.tmp_dir,
             GLib.File.new_for_path(Config.SOURCE_ROOT_DIR).get_child("sql")
         );
@@ -52,7 +53,7 @@ class Geary.ImapDB.AccountTest : TestCase {
         );
         this.account.open_async.end(async_result());
 
-        this.root = new FolderRoot("#test", false);
+        this.root = new Geary.Folder.Root("#test", false);
     }
 
     public override void tear_down() throws GLib.Error {
@@ -162,10 +163,10 @@ class Geary.ImapDB.AccountTest : TestCase {
 
         Folder test1 = traverse(result).first();
         assert_equal<int?>(result.size, 1, "Base folder not listed");
-        assert_equal(test1.get_path().name, "test1", "Base folder name");
+        assert_equal(test1.path.name, "test1", "Base folder name");
 
         this.account.list_folders_async.begin(
-            test1.get_path(),
+            test1.path,
             null,
             this.async_completion
         );
@@ -173,10 +174,10 @@ class Geary.ImapDB.AccountTest : TestCase {
 
         Folder test2 = traverse(result).first();
         assert_equal<int?>(result.size, 1, "Child folder not listed");
-        assert_equal(test2.get_path().name, "test2", "Child folder name");
+        assert_equal(test2.path.name, "test2", "Child folder name");
 
         this.account.list_folders_async.begin(
-            test2.get_path(),
+            test2.path,
             null,
             this.async_completion
         );
@@ -184,7 +185,7 @@ class Geary.ImapDB.AccountTest : TestCase {
 
         Folder test3 = traverse(result).first();
         assert_equal<int?>(result.size, 1, "Grandchild folder not listed");
-        assert_equal(test3.get_path().name, "test3", "Grandchild folder name");
+        assert_equal(test3.path.name, "test3", "Grandchild folder name");
     }
 
     public void delete_folder() throws GLib.Error {
@@ -268,7 +269,7 @@ class Geary.ImapDB.AccountTest : TestCase {
 
         Folder? result = this.account.fetch_folder_async.end(async_result());
         assert_non_null(result);
-        assert_equal(result.get_path().name, "test1");
+        assert_equal(result.path.name, "test1");
     }
 
     public void fetch_child_folder() throws GLib.Error {
@@ -287,7 +288,7 @@ class Geary.ImapDB.AccountTest : TestCase {
 
         Folder? result = this.account.fetch_folder_async.end(async_result());
         assert_non_null(result);
-        assert_equal(result.get_path().name, "test2");
+        assert_equal(result.path.name, "test2");
     }
 
     public void fetch_nonexistent_folder() throws GLib.Error {
@@ -323,44 +324,49 @@ class Geary.ImapDB.AccountTest : TestCase {
             "VALUES (2, %d, '%s');".printf(fixture_fields, fixture_to)
         );
 
-        this.account.list_email.begin(
+        this.account.fetch_muliple_email.begin(
             iterate_array<Geary.ImapDB.EmailIdentifier>({
                     new EmailIdentifier(1, null),
                     new EmailIdentifier(2, null)
                 }).to_linked_list(),
             Email.Field.RECEIVERS,
+            NONE,
             null,
             this.async_completion
         );
-        Gee.List<Email> result = this.account.list_email.end(
+        Gee.Set<Email> result = this.account.fetch_muliple_email.end(
             async_result()
         );
 
         assert_equal<int?>(result.size, 2, "Not enough email listed");
-        assert_true(new EmailIdentifier(1, null).equal_to(result[0].id));
-        assert_true(new EmailIdentifier(2, null).equal_to(result[1].id));
 
-        this.account.list_email.begin(
+        var list = traverse(result).to_array_list();
+        assert_true(new EmailIdentifier(1, null).equal_to(list[0].id));
+        assert_true(new EmailIdentifier(2, null).equal_to(list[1].id));
+
+        this.account.fetch_muliple_email.begin(
             Collection.single(new EmailIdentifier(3, null)),
             Email.Field.RECEIVERS,
+            NONE,
             null,
             this.async_completion
         );
         try {
-            this.account.list_email.end(async_result());
+            this.account.fetch_muliple_email.end(async_result());
             assert_not_reached();
         } catch (EngineError.NOT_FOUND error) {
             // All good
         }
 
-        this.account.list_email.begin(
+        this.account.fetch_muliple_email.begin(
             Collection.single(new EmailIdentifier(1, null)),
             Email.Field.BODY,
+            NONE,
             null,
             this.async_completion
         );
         try {
-            this.account.list_email.end(async_result());
+            this.account.fetch_muliple_email.end(async_result());
             assert_not_reached();
         } catch (EngineError.INCOMPLETE_MESSAGE error) {
             // All good

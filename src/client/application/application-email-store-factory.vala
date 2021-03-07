@@ -69,13 +69,13 @@ internal class Application.EmailStoreFactory : Geary.BaseObject {
 
             foreach (var context in found_accounts.keys) {
                 Gee.Collection<Geary.Email> batch =
-                    yield context.emails.list_email_by_sparse_id_async(
+                    yield context.emails.get_multiple_email_by_id(
                         found_accounts.get(context),
                         REQUIRED_FIELDS,
                         NONE,
                         context.cancellable
                     );
-                if (batch != null) {
+                if (!batch.is_empty) {
                     foreach (var email in batch) {
                         emails.add(
                             new EmailImpl(
@@ -195,9 +195,10 @@ internal class Application.EmailStoreFactory : Geary.BaseObject {
             throws GLib.Error {
             if (!(Geary.Email.REQUIRED_FOR_MESSAGE in this.backing.fields)) {
                 Geary.Account account = this.account.backing.account;
-                this.backing = yield account.local_fetch_email_async(
+                this.backing = yield account.get_email_by_id(
                     this.backing.id,
                     Geary.Email.REQUIRED_FOR_MESSAGE | this.backing.fields,
+                    NONE,
                     cancellable
                 );
             }

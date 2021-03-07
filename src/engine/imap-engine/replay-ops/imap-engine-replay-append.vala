@@ -11,10 +11,6 @@ private class Geary.ImapEngine.ReplayAppend : Geary.ImapEngine.ReplayOperation {
     private Gee.List<Imap.SequenceNumber> positions;
     private Cancellable? cancellable;
 
-    public signal void email_appended(Gee.Collection<Geary.EmailIdentifier> ids);
-    public signal void email_locally_appended(Gee.Collection<Geary.EmailIdentifier> ids);
-    public signal void email_count_changed(int count, Folder.CountChangeReason reason);
-
 
     public ReplayAppend(MinimalFolder owner,
                         int remote_count,
@@ -84,7 +80,9 @@ private class Geary.ImapEngine.ReplayAppend : Geary.ImapEngine.ReplayOperation {
         Gee.List<Imap.MessageSet> msg_sets = Imap.MessageSet.sparse(this.positions);
         foreach (Imap.MessageSet msg_set in msg_sets) {
             Gee.List<Geary.Email>? list = yield remote.list_email_async(
-                msg_set, ImapDB.Folder.REQUIRED_FIELDS, this.cancellable
+                msg_set,
+                ((GenericAccount) this.owner.account).local.required_email_fields,
+                this.cancellable
             );
             if (list != null && list.size > 0) {
                 debug("%s do_replay_appended_message: %d new messages in %s", to_string(),
@@ -94,7 +92,7 @@ private class Geary.ImapEngine.ReplayAppend : Geary.ImapEngine.ReplayOperation {
                 // could mean created or simply a known email associated with this folder)
                 Gee.Map<Geary.Email, bool> created_or_merged =
                     yield this.owner.local_folder.create_or_merge_email_async(
-                        list, true, this.owner.harvester, this.cancellable
+                        list, this.owner.harvester, this.cancellable
                     );
                 foreach (Geary.Email email in created_or_merged.keys) {
                     // true means created
@@ -116,19 +114,22 @@ private class Geary.ImapEngine.ReplayAppend : Geary.ImapEngine.ReplayOperation {
             }
         }
 
+        yield this.owner.update_email_counts(this.cancellable);
+
         // store the reported count, *not* the current count (which is updated outside the of
         // the queue) to ensure that updates happen serially and reflect committed local changes
         yield this.owner.local_folder.update_remote_selected_message_count(
             this.remote_count, this.cancellable
         );
 
-        if (appended.size > 0)
-            email_appended(appended);
+        if (appended.size > 0) {
+            this.owner.email_appended(appended);
+        }
 
-        if (created.size > 0)
-            email_locally_appended(created);
-
-        email_count_changed(this.remote_count, Folder.CountChangeReason.APPENDED);
+        if (created.size > 0) {
+            this.owner.account.email_added(created, this.owner);
+            this.owner.email_appended(created);
+        }
 
         debug("%s do_replay_appended_message: completed, this.remote_count=%d",
               to_string(), this.remote_count);
