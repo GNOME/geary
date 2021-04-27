@@ -31,6 +31,7 @@ config_dep = declare_dependency(
 geary_vala_args = [
   '--abi-stability',
   '--enable-checking',
+  '--hide-internal',
 ]
 
 # Symbols for valac's preprocessor must be defined as compiler args,
