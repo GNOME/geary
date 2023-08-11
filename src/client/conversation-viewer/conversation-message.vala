@@ -1447,12 +1447,17 @@ public class ConversationMessage : Gtk.Box, Geary.BaseInterface {
         if (GLib.Uri.parse_scheme(text_href) == null) {
             text_href = "http://" + text_href;
         }
+        /// Translators: Fallback text for an unparsable URL/web address
+        /// shown below "The link appears to go to:" in the deceptive link
+        /// popover.
         string? text_label = GLib.Uri.unescape_string(text_href) ?? _("(unknown)");
 
         string anchor_href = href;
         if (GLib.Uri.parse_scheme(anchor_href) == null) {
             anchor_href = "http://" + anchor_href;
         }
+        /// Translators: Fallback text for an unparsable URL/web address
+        /// shown below "But actually goes to:" in the deceptive link popover.
         string anchor_label = GLib.Uri.unescape_string(anchor_href) ?? _("(unknown)");
 
         Gtk.Builder builder = new Gtk.Builder.from_resource(
