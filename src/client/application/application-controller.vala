@@ -637,31 +637,60 @@ internal class Application.Controller :
         throws GLib.Error {
         AccountContext? context = this.accounts.get(source.account.information);
         if (context != null && !(destination is Geary.Outbox.Folder)) {
-            yield context.commands.execute(
-                new MoveEmailCommand(
-                    source,
-                    destination,
-                    conversations,
-                    to_in_folder_email_ids(conversations),
-                    /// Translators: Label for in-app
-                    /// notification. String substitution is the name
-                    /// of the destination folder.
-                    ngettext(
-                        "Conversation moved to %s",
-                        "Conversations moved to %s",
-                        conversations.size
-                    ).printf(Util.I18n.to_folder_display_name(destination)),
-                    /// Translators: Label for in-app
-                    /// notification. String substitution is the name
-                    /// of the source folder.
-                    ngettext(
-                        "Conversation restored to %s",
-                        "Conversations restored to %s",
-                        conversations.size
-                    ).printf(Util.I18n.to_folder_display_name(source))
-                ),
-                context.cancellable
-            );
+            if (source.account.information.id != destination.account.information.id) {
+                yield context.commands.execute(
+                    new CreateEmailCommand(
+                        source,
+                        destination,
+                        conversations,
+                        to_in_folder_email_ids(conversations),
+                        true,
+                        /// Translators: Label for in-app
+                        /// notification. String substitution is the name
+                        /// of the destination folder.
+                        ngettext(
+                            "Conversation moved to %s",
+                            "Conversations moved to %s",
+                            conversations.size
+                        ).printf(destination.account.information.display_name),
+                        /// Translators: Label for in-app
+                        /// notification. String substitution is the name
+                        /// of the source folder.
+                        ngettext(
+                            "Conversation restored to %s",
+                            "Conversations restored to %s",
+                            conversations.size
+                        ).printf(source.account.information.display_name)
+                    ),
+                    context.cancellable
+                );
+            } else {
+                yield context.commands.execute(
+                    new MoveEmailCommand(
+                        source,
+                        destination,
+                        conversations,
+                        to_in_folder_email_ids(conversations),
+                        /// Translators: Label for in-app
+                        /// notification. String substitution is the name
+                        /// of the destination folder.
+                        ngettext(
+                            "Conversation moved to %s",
+                            "Conversations moved to %s",
+                            conversations.size
+                        ).printf(Util.I18n.to_folder_display_name(destination)),
+                        /// Translators: Label for in-app
+                        /// notification. String substitution is the name
+                        /// of the source folder.
+                        ngettext(
+                            "Conversation restored to %s",
+                            "Conversations restored to %s",
+                            conversations.size
+                        ).printf(Util.I18n.to_folder_display_name(source))
+                    ),
+                    context.cancellable
+                );
+            }
         }
     }
 
@@ -831,31 +860,60 @@ internal class Application.Controller :
         throws GLib.Error {
         AccountContext? context = this.accounts.get(source.account.information);
         if (context != null && !(destination is Geary.Outbox.Folder)) {
-            yield context.commands.execute(
-                new CopyEmailCommand(
-                    source,
-                    destination,
-                    conversations,
-                    to_in_folder_email_ids(conversations),
-                    /// Translators: Label for in-app
-                    /// notification. String substitution is the name
-                    /// of the destination folder.
-                    ngettext(
-                        "Conversation labelled as %s",
-                        "Conversations labelled as %s",
-                        conversations.size
-                    ).printf(Util.I18n.to_folder_display_name(destination)),
-                    /// Translators: Label for in-app
-                    /// notification. String substitution is the name
-                    /// of the destination folder.
-                    ngettext(
-                        "Conversation un-labelled as %s",
-                        "Conversations un-labelled as %s",
-                        conversations.size
-                    ).printf(Util.I18n.to_folder_display_name(destination))
-                ),
-                context.cancellable
-            );
+            if (source.account.information.id != destination.account.information.id) {
+                yield context.commands.execute(
+                    new CreateEmailCommand(
+                        source,
+                        destination,
+                        conversations,
+                        to_in_folder_email_ids(conversations),
+                        false,
+                        /// Translators: Copied for in-app
+                        /// notification. String substitution is the name
+                        /// of the destination folder.
+                        ngettext(
+                            "Conversation copied to %s",
+                            "Conversations copied to %s",
+                            conversations.size
+                        ).printf(destination.account.information.display_name),
+                        /// Translators: Copied for in-app
+                        /// notification. String substitution is the name
+                        /// of the destination folder.
+                        ngettext(
+                            "Conversation restored to %s",
+                            "Conversations restored to %s",
+                            conversations.size
+                        ).printf(source.account.information.display_name)
+                    ),
+                    context.cancellable
+                );
+            } else {
+                yield context.commands.execute(
+                    new CopyEmailCommand(
+                        source,
+                        destination,
+                        conversations,
+                        to_in_folder_email_ids(conversations),
+                        /// Translators: Label for in-app
+                        /// notification. String substitution is the name
+                        /// of the destination folder.
+                        ngettext(
+                            "Conversation labelled as %s",
+                            "Conversations labelled as %s",
+                            conversations.size
+                        ).printf(Util.I18n.to_folder_display_name(destination)),
+                        /// Translators: Label for in-app
+                        /// notification. String substitution is the name
+                        /// of the destination folder.
+                        ngettext(
+                            "Conversation un-labelled as %s",
+                            "Conversations un-labelled as %s",
+                            conversations.size
+                        ).printf(Util.I18n.to_folder_display_name(destination))
+                    ),
+                    context.cancellable
+                );
+            }
         }
     }
 
@@ -2262,6 +2320,267 @@ private class Application.ArchiveEmailCommand : RevokableCommand {
         }
     }
 
+}
+
+private class Application.CreateEmailCommand : EmailCommand {
+
+
+    private Geary.Folder destination;
+    private Geary.Folder source;
+    private bool remove_from_source;
+
+    // Email IDs created on the destination folder
+    private Gee.List<Geary.EmailIdentifier> created_emails;
+    // Emails removed from the source folder (retained for undo)
+    private Gee.List<Geary.Email> removed_emails;
+
+    public override bool can_undo {
+        get {
+            return this.created_emails.size != 0 || this.removed_emails.size != 0;
+        }
+    }
+
+    public CreateEmailCommand(Geary.Folder source,
+                              Geary.Folder destination,
+                              Gee.Collection<Geary.App.Conversation> conversations,
+                              Gee.Collection<Geary.EmailIdentifier> messages,
+                              bool remove_from_source,
+                              string? executed_label = null,
+                              string? undone_label = null) {
+        base(source, conversations, messages);
+
+        this.source = source;
+        this.destination = destination;
+        this.remove_from_source = remove_from_source;
+
+        this.created_emails = new Gee.ArrayList<Geary.EmailIdentifier>();
+        this.removed_emails = new Gee.ArrayList<Geary.Email>();
+
+        this.executed_label = executed_label;
+        this.undone_label = undone_label;
+    }
+
+    public override async void execute(GLib.Cancellable? cancellable) throws GLib.Error {
+        var dest = this.destination as Geary.FolderSupport.Create;
+        if (dest == null) {
+            throw new Geary.EngineError.UNSUPPORTED(
+                "Destination folder does not support creating email"
+            );
+        }
+
+        Gee.List<Geary.Email>? to_create = null;
+        try {
+            to_create = yield this.source.list_email_by_sparse_id_async(
+                this.email,
+                Geary.Email.Field.ALL,
+                Geary.Folder.ListFlags.NONE,
+                cancellable
+            );
+        } catch (GLib.Error err) {
+            warning(
+                "Error while loading emails from %s: %s",
+                this.source.account.information.display_name,
+                err.message
+            );
+            return;
+        }
+
+        if (to_create == null || to_create.size == 0) {
+            debug("No email to copy");
+            return;
+        }
+
+        if (!yield open_folder(dest, cancellable)) {
+            return;
+        }
+
+        try {
+            foreach (Geary.Email mail in to_create) {
+                debug(
+                    "Creating email %s from %s in %s",
+                    mail.id.to_string(),
+                    this.source.account.information.display_name,
+                    this.destination.account.information.display_name
+                );
+                try {
+                    Geary.EmailIdentifier? new_id = yield dest.create_email_async(
+                        mail.get_message(),
+                        mail.email_flags,
+                        mail.properties.date_received,
+                        cancellable
+                    );
+                    if (new_id != null) {
+                        this.created_emails.add(new_id);
+                    }
+                    if (this.remove_from_source) {
+                        this.removed_emails.add(mail);
+                    }
+                } catch (GLib.Error err) {
+                    warning(
+                        "Error while creating %s: %s",
+                        mail.id.to_string(),
+                        err.message
+                    );
+                }
+            }
+        } finally {
+            yield close_folder(dest, cancellable);
+        }
+
+        if (this.removed_emails.size > 0) {
+            yield do_remove_from_source(cancellable);
+        }
+    }
+
+    public override async void undo(GLib.Cancellable? cancellable) throws GLib.Error {
+        if (this.removed_emails.size > 0) {
+            yield undo_deletion(cancellable);
+        }
+        if (this.created_emails.size > 0) {
+            yield undo_creation(cancellable);
+        }
+    }
+
+    public override async void redo(GLib.Cancellable? cancellable) throws GLib.Error {
+        debug(
+            "Redoing email creation in %s",
+            this.destination.account.information.display_name
+        );
+        yield this.execute(cancellable);
+    }
+
+    private async bool open_folder(Geary.Folder folder, GLib.Cancellable? cancellable) {
+        try {
+            yield folder.open_async(Geary.Folder.OpenFlags.NO_DELAY, cancellable);
+            return true;
+        } catch (GLib.Error err) {
+            warning(
+                "Error while opening %s: %s",
+                folder.account.information.display_name,
+                err.message
+            );
+        }
+        return false;
+    }
+
+    private async bool close_folder(Geary.Folder folder, GLib.Cancellable? cancellable) {
+        try {
+            yield folder.close_async(null);
+            return true;
+        } catch (GLib.Error err) {
+            warning(
+                "Error while closing %s: %s",
+                folder.account.information.display_name,
+                err.message
+            );
+        }
+        return false;
+    }
+
+    private async void undo_creation(GLib.Cancellable? cancellable) {
+        var dest = this.destination as Geary.FolderSupport.Remove;
+        if (dest == null || !yield open_folder(dest, cancellable)) {
+            return;
+        }
+
+        try {
+            var remaining = new Gee.ArrayList<Geary.EmailIdentifier>();
+            foreach (Geary.EmailIdentifier id in this.created_emails) {
+                debug(
+                    "Undoing %s creation in %s",
+                    id.to_string(),
+                    this.destination.account.information.display_name
+                );
+                try {
+                    yield dest.remove_email_async(
+                        Geary.Collection.single(id),
+                        cancellable
+                    );
+                } catch (GLib.Error err) {
+                    warning(
+                        "Error while removing email from %s: %s",
+                        this.destination.account.information.display_name,
+                        err.message
+                    );
+                    remaining.add(id);
+                }
+            }
+            this.created_emails = remaining;
+        } finally {
+            yield close_folder(dest, cancellable);
+        }
+    }
+
+    private async void undo_deletion(GLib.Cancellable? cancellable) {
+        var src = this.source as Geary.FolderSupport.Create;
+        if (src == null || !yield open_folder(src, cancellable)) {
+            return;
+        }
+
+        try {
+            var remaining = new Gee.ArrayList<Geary.Email>();
+            foreach (Geary.Email mail in this.removed_emails) {
+                debug(
+                    "Restoring %s to %s",
+                    mail.id.to_string(),
+                    this.source.account.information.display_name
+                );
+                try {
+                    yield src.create_email_async(
+                        mail.get_message(),
+                        mail.email_flags,
+                        mail.properties.date_received,
+                        cancellable
+                    );
+                } catch (GLib.Error err) {
+                    warning(
+                        "Error while restoring email to %s: %s",
+                        this.source.account.information.display_name,
+                        err.message
+                    );
+                    remaining.add(mail);
+                }
+            }
+            this.removed_emails = remaining;
+        } finally {
+            yield close_folder(src, cancellable);
+        }
+    }
+
+    private async void do_remove_from_source(GLib.Cancellable? cancellable) {
+        var src = this.source as Geary.FolderSupport.Remove;
+        if (src == null || !yield open_folder(src, cancellable)) {
+            return;
+        }
+
+        try {
+            var still_present = new Gee.ArrayList<Geary.Email>();
+            foreach (Geary.Email mail in this.removed_emails) {
+                debug(
+                    "Removing email %s from %s",
+                    mail.id.to_string(),
+                    this.source.account.information.display_name
+                );
+                try {
+                    yield src.remove_email_async(
+                        Geary.Collection.single(mail.id),
+                        cancellable
+                    );
+                } catch (GLib.Error err) {
+                    warning(
+                        "Error while removing email %s: %s",
+                        mail.id.to_string(),
+                        err.message
+                    );
+                    still_present.add(mail);
+                }
+            }
+            // Only keep emails that were actually removed from source for undo
+            this.removed_emails.remove_all(still_present);
+        } finally {
+            yield close_folder(src, cancellable);
+        }
+    }
 }
 
 
