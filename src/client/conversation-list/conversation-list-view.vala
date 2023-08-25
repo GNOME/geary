@@ -402,15 +402,27 @@ public class ConversationList.View : Gtk.ScrolledWindow, Geary.BaseInterface {
     }
 
     private void restore_row() {
-        if (this.to_restore_row != null) {
-            // Workaround GTK issue, activating/selecting row while model is
-            // updated scrolls to top
-            GLib.Timeout.add(100, () => {
-                this.to_restore_row.activate();
-                this.to_restore_row = null;
-                return false;
-            });
+        if (!this.config.autoselect || this.to_restore_row == null) {
+            this.to_restore_row = null;
+            return;
         }
+
+        // Workaround GTK issue, activating/selecting row while model is
+        // updated scrolls to top
+        GLib.Timeout.add(100, () => {
+            if (this.to_restore_row != null &&
+                this.to_restore_row.get_parent() == this.list) {
+                var main = get_toplevel() as Application.MainWindow;
+                if (main != null && main.is_conversation_viewer_shown) {
+                    this.to_restore_row.activate();
+                } else {
+                    this.list.select_row(this.to_restore_row);
+                    this.to_restore_row.grab_focus();
+                }
+            }
+            this.to_restore_row = null;
+            return GLib.Source.REMOVE;
+        });
     }
 
     // -----------------
@@ -579,6 +591,8 @@ public class ConversationList.View : Gtk.ScrolledWindow, Geary.BaseInterface {
         } else if (this.config.autoselect &&
                    this.list.get_selected_rows().length() == 0) {
             restore_row();
+        } else {
+            this.to_restore_row = null;
         }
     }
 
