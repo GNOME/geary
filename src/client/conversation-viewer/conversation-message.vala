@@ -839,10 +839,29 @@ public class ConversationMessage : Gtk.Grid, Geary.BaseInterface {
                 );
 
                 if (this.primary_contact != null) {
+                    // Strip parenthesized (...) and bracketed [...] segments
+                    // from display names so avatar initials aren't taken from
+                    // them. Workaround for
+                    // https://gitlab.gnome.org/GNOME/libadwaita/-/issues/647
                     this.primary_contact.bind_property("display-name",
                                                        this.avatar,
                                                        "text",
-                                                       BindingFlags.SYNC_CREATE);
+                                                       BindingFlags.SYNC_CREATE,
+                                                       (_, src, ref dst) => {
+                        string? name = src.get_string();
+                        if (name == null) {
+                            return false;
+                        }
+                        try {
+                            GLib.Regex regex = /\([^)]*\)|\[[^\]]*\]/;
+                            string filtered = regex.replace(name, -1, 0, " ").strip();
+                            dst = (filtered != "") ? filtered : name;
+                            return true;
+                        } catch {
+                            dst = name;
+                            return true;
+                        }
+                    });
                     this.primary_contact.bind_property("avatar",
                                                        this.avatar,
                                                        "loadable-icon",
