@@ -72,31 +72,16 @@ namespace Util.Email {
         Geary.RFC822.MailboxAddress? primary = null;
         if (email.from != null && email.from.size > 0) {
             // We have a From address, so attempt to de-mangle it
-            Geary.RFC822.MailboxAddresses? from = email.from;
-
-            string from_name = "";
-            if (from != null && from.size > 0) {
-                primary = from[0];
-                from_name = primary.name ?? "";
-            }
-
-            Geary.RFC822.MailboxAddresses? reply_to = email.reply_to;
-            Geary.RFC822.MailboxAddress? primary_reply_to = null;
-            string reply_to_name = "";
-            if (reply_to != null && reply_to.size > 0) {
-                primary_reply_to = reply_to[0];
-                reply_to_name = primary_reply_to.name ?? "";
-            }
+            primary = email.from[0];
+            string from_name = primary.name ?? "";
 
             // Spaces are important
             const string VIA = " via ";
 
-            if (reply_to_name != "" && from_name.has_prefix(reply_to_name)) {
-                // Mailman sometimes sends the true originator as the
-                // Reply-To for the email
-                primary = primary_reply_to;
-            } else if (VIA in from_name) {
-                // Mailman, GitLib, Discourse and others send the
+            // Do not substitute Reply-To for From even when the names
+            // share a prefix; see https://gitlab.gnome.org/GNOME/geary/-/issues/1024
+            if (VIA in from_name) {
+                // Mailman, GitLab, Discourse and others send the
                 // originator's name prefixing something starting with
                 // "via".
                 primary = new Geary.RFC822.MailboxAddress(
