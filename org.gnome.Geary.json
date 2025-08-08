@@ -314,20 +314,17 @@
             ]
         },
         {
-            "name": "libhandy",
+            "name": "libspelling",
             "buildsystem": "meson",
             "config-opts": [
-                "-Dexamples=false",
-                "-Dtests=false",
-                "-Dglade_catalog=disabled",
                 "-Dintrospection=enabled",
                 "-Dvapi=true",
-                "-Dgtk_doc=false"
+                "-Ddocs=false"
             ],
             "sources": [
                 {
                     "type": "git",
-                    "url": "https://gitlab.gnome.org/GNOME/libhandy.git",
+                    "url": "https://gitlab.gnome.org/GNOME/libspelling.git",
                     "branch": "main"
                 }
             ]
