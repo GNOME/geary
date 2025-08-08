@@ -69,7 +69,7 @@ build.container.fedora@x86_64:
       gsettings-desktop-schemas
       gsound-devel
       gspell-devel
-      gtk3-devel
+      gtk4-devel
       iso-codes-devel
       itstool
       json-glib-devel
@@ -78,6 +78,7 @@ build.container.fedora@x86_64:
       libicu-devel
       libpeas-devel
       libsecret-devel
+      libspelling-devel
       libstemmer-devel
       libxml2-devel
       libytnef-devel
@@ -94,7 +95,7 @@ build.container.fedora@x86_64:
     # When branching a stable release, change 'main' to the
     # release branch name to ensure that a new image will
     # be created, tailored for the stable branch.
-    BRANCH_NAME: 'main'
+    BRANCH_NAME: 'nielsdg/gtk4'
     CONTAINER_TAG: '2026-12-22.0'
     FEDORA_VERSION: latest
     # Derive FDO variables from this automatically.
