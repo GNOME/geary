@@ -46,6 +46,11 @@ public class ConversationList.View : Gtk.ScrolledWindow, Geary.BaseInterface {
     private Gtk.GestureLongPress long_press_gesture;
     private Gtk.EventControllerKey key_event_controller;
     private Gdk.ModifierType last_modifier_type;
+    // Set after a touch tap activation to suppress the one spurious deselection
+    // that follows when GtkGestureLongPress (CAPTURE phase) cancels the touch
+    // sequence, causing GtkListBox to fire selected_rows_changed(0) and disable
+    // the action buttons.
+    private bool inhibit_deselect_once = false;
 
     [GtkChild] private unowned Gtk.ListBox list;
 
@@ -601,7 +606,7 @@ public class ConversationList.View : Gtk.ScrolledWindow, Geary.BaseInterface {
 
         var button = this.press_gesture.get_current_button();
         if (button == 1) {
-            Gdk.EventSequence sequence = this.press_gesture.get_current_sequence();
+            Gdk.EventSequence? sequence = this.press_gesture.get_current_sequence();
             Gdk.Event event = this.press_gesture.get_last_event(sequence);
             event.get_state(out this.last_modifier_type);
             if (!this.selection_mode_enabled) {
@@ -612,6 +617,16 @@ public class ConversationList.View : Gtk.ScrolledWindow, Geary.BaseInterface {
                     this.selection_mode_enabled = true;
                 } else {
                     conversation_activated(((Row) row).conversation, 1);
+                    // For touch input, GtkGestureLongPress (CAPTURE phase) fires
+                    // 'cancelled' on a quick tap, calling _gtk_widget_cancel_sequence()
+                    // which causes GtkListBox to deselect and fire selected_rows_changed(0).
+                    // Synthesized button events from touch have no GdkEventSequence, so
+                    // detect touch via the source device instead of sequence != null.
+                    var source_device = event.get_source_device();
+                    if (source_device != null &&
+                            source_device.get_source() == Gdk.InputSource.TOUCHSCREEN) {
+                        this.inhibit_deselect_once = true;
+                    }
                 }
             }
         } else if (button == 2) {
@@ -687,6 +702,18 @@ public class ConversationList.View : Gtk.ScrolledWindow, Geary.BaseInterface {
 
     private void on_selected_rows_changed() {
         var selected = get_selected_conversations();
+
+        // After a touch tap activation, GtkGestureLongPress (CAPTURE phase) fires
+        // 'cancelled' on a quick tap, calling _gtk_widget_cancel_sequence() which
+        // causes GtkListBox to deselect the activated row. Re-select the previously-
+        // selected conversations to keep GTK list state consistent with this.selected,
+        // then ignore this event so the action buttons remain enabled.
+        if (selected.size == 0 && this.inhibit_deselect_once) {
+            this.inhibit_deselect_once = false;
+            select_conversations(this.selected);
+            return;
+        }
+        this.inhibit_deselect_once = false;
 
         if (!selection_changed(selected)) {
             return;
