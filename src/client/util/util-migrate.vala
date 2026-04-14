@@ -15,7 +15,7 @@ namespace Util.Migrate {
     /**
      * Migrates geary.ini to the XDG configuration directory with the account's email address
      *
-     * This function iterates through all the account directories in $XDG_DATA_DIR and copies over
+     * This function iterates through all the account directories in $XDG_DATA_HOME and copies over
      * geary.ini to ~/.config/geary/<account>/geary.ini. Note that it leaves the
      * original file untouched.
      * It also appends a "primary_email" key to the new configuration file to reliaby keep

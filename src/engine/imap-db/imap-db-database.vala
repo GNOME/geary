@@ -619,7 +619,7 @@ private class Geary.ImapDB.Database : Geary.Db.VersionedDatabase {
         throws GLib.Error {
 
         // SQLite might need more disk space than we have in /tmp
-        // So use XDG_CACHE_DIR instead
+        // So use XDG_CACHE_HOME instead
         string tmp_path = "%s/geary/database".printf(
                 GLib.Environment.get_user_cache_dir()
         );
@@ -632,7 +632,7 @@ private class Geary.ImapDB.Database : Geary.Db.VersionedDatabase {
             }
         } catch (GLib.Error err) {
             // Ignore error, will use /tmp as temp store
-            debug("couldn't set db temp dir to $XDG_CACHE_DIR: %s", err.message);
+            debug("couldn't set db temp dir to $XDG_CACHE_HOME: %s", err.message);
         }
 
         cx.set_busy_timeout_msec(
