@@ -97,9 +97,13 @@ internal class Accounts.EditorServersPane : EditorPane, AccountPane, CommandPane
         if (this.account.mediator is GoaMediator) {
             this.account_provider_row.subtitle = _("GNOME Online Accounts");
 
-            var button = new Gtk.Button.from_icon_name("external-link-symbolic");
-            button.valign = Gtk.Align.CENTER;
-            button.clicked.connect((button) => {
+            var icon = new Gtk.Image.from_icon_name("window-new-symbolic");
+            icon.valign = Gtk.Align.CENTER;
+            this.account_provider_row.add_suffix(icon);
+            
+            this.account_provider_row.activatable = true;
+            this.account_provider_row.set_tooltip_text(_("Open in GNOME Online Accounts"));
+            this.account_provider_row.activated.connect(() => {
                 if (accounts.is_goa_account(this.account)) {
                     accounts.show_goa_account.begin(
                         account, this.op_cancellable,
@@ -117,7 +121,6 @@ internal class Accounts.EditorServersPane : EditorPane, AccountPane, CommandPane
                         });
                 }
             });
-            this.account_provider_row.add_suffix(button);
         }
     }
 

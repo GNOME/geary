@@ -69,6 +69,7 @@
           <object class="GtkMenuButton" id="mark_message_button">
             <property name="focus_on_click">False</property>
             <property name="receives_default">False</property>
+            <property name="tooltip_text" translatable="yes">Mark conversation</property>
             <property name="icon_name">pan-down-symbolic</property>
             <style>
               <class name="thin-button"/>
