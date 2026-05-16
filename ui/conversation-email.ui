@@ -58,6 +58,7 @@
       <object class="GtkMenuButton" id="email_menubutton">
         <property name="sensitive">False</property>
         <property name="receives_default">True</property>
+        <property name="tooltip_text" translatable="yes">Message Menu</property>
         <property name="valign">start</property>
         <property name="icon-name">view-more-symbolic</property>
         <style>

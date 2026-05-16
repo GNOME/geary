@@ -40,6 +40,7 @@ public class SearchBar : Adw.Bin {
 
         /// Translators: Search entry tooltip
         this.entry.tooltip_text = _("Search all mail in account for keywords");
+        this.entry.update_property(Gtk.AccessibleProperty.LABEL, _("Search"));
         this.entry.search_changed.connect(() => {
             search_text_changed(this.entry.text);
         });
