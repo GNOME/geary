@@ -9,6 +9,7 @@
         <property name="has-tooltip">True</property>
         <child>
           <object class="GtkCheckButton" id="selected_button">
+            <property name="accessible-role">presentation</property>
             <property name="visible">False</property>
             <property name="receives-default">True</property>
             <property name="vexpand">True</property>

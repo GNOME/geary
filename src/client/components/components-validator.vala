@@ -330,23 +330,35 @@ private class Components.EntryHelper : EditableHelper {
             // Reset
             this.entry.secondary_icon_name = "";
             this.entry.secondary_icon_tooltip_text = "";
+            this.entry.update_state(
+                Gtk.AccessibleState.INVALID, Gtk.AccessibleInvalidState.FALSE
+            );
             break;
 
         case Validator.Validity.IN_PROGRESS:
             this.entry.secondary_icon_paintable = new Adw.SpinnerPaintable(this.entry);
             this.entry.secondary_icon_tooltip_text = _("Validating");
+            this.entry.update_state(
+                Gtk.AccessibleState.INVALID, Gtk.AccessibleInvalidState.FALSE
+            );
             break;
 
         case Validator.Validity.EMPTY:
             this.entry.add_css_class("warning");
             this.entry.secondary_icon_name = "dialog-warning-symbolic";
             this.entry.secondary_icon_tooltip_text = this.empty_tooltip_text ?? "";
+            this.entry.update_state(
+                Gtk.AccessibleState.INVALID, Gtk.AccessibleInvalidState.TRUE
+            );
             break;
 
         case Validator.Validity.INVALID:
             this.entry.add_css_class("error");
             this.entry.secondary_icon_name = "dialog-error-symbolic";
             this.entry.secondary_icon_tooltip_text = this.invalid_tooltip_text ?? "";
+            this.entry.update_state(
+                Gtk.AccessibleState.INVALID, Gtk.AccessibleInvalidState.TRUE
+            );
             break;
         }
     }
@@ -373,6 +385,9 @@ private class Components.EntryRowHelper : EditableHelper {
         switch (state) {
         case Validator.Validity.INDETERMINATE:
         case Validator.Validity.VALID:
+            this.row.update_state(
+                Gtk.AccessibleState.INVALID, Gtk.AccessibleInvalidState.FALSE
+            );
             break;
 
         case Validator.Validity.IN_PROGRESS:
@@ -380,6 +395,9 @@ private class Components.EntryRowHelper : EditableHelper {
             spinner.tooltip_text = _("Validating");
             this.row.add_suffix(spinner);
             this.spinner = spinner;
+            this.row.update_state(
+                Gtk.AccessibleState.INVALID, Gtk.AccessibleInvalidState.FALSE
+            );
             break;
 
         case Validator.Validity.EMPTY:
@@ -388,6 +406,9 @@ private class Components.EntryRowHelper : EditableHelper {
             img.tooltip_text = this.empty_tooltip_text ?? "";
             this.row.add_suffix(img);
             this.error_image = img;
+            this.row.update_state(
+                Gtk.AccessibleState.INVALID, Gtk.AccessibleInvalidState.TRUE
+            );
             break;
 
         case Validator.Validity.INVALID:
@@ -396,6 +417,9 @@ private class Components.EntryRowHelper : EditableHelper {
             img.tooltip_text = this.invalid_tooltip_text ?? "";
             this.row.add_suffix(img);
             this.error_image = img;
+            this.row.update_state(
+                Gtk.AccessibleState.INVALID, Gtk.AccessibleInvalidState.TRUE
+            );
             break;
         }
     }

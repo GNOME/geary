@@ -56,6 +56,7 @@
                   <object class="GtkButton" id="unstarred_button">
                     <property name="halign">end</property>
                     <property name="valign">center</property>
+                    <property name="tooltip_text" translatable="yes">Mark as Starred</property>
                     <property name="icon-name">non-starred-symbolic</property>
                     <property name="action-name">con.star</property>
                     <style>
@@ -71,6 +72,7 @@
                   <object class="GtkButton" id="starred_button">
                     <property name="halign">end</property>
                     <property name="valign">center</property>
+                    <property name="tooltip_text" translatable="yes">Mark as Unstarred</property>
                     <property name="action-name">con.unstar</property>
                     <property name="icon-name">starred-symbolic</property>
                     <style>
