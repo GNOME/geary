@@ -34,6 +34,7 @@ int main(string[] args) {
     engine.add_suite(new Geary.EngineTest().steal_suite());
     engine.add_suite(new Geary.FolderPathTest().steal_suite());
     engine.add_suite(new Geary.IdleManagerTest().steal_suite());
+    engine.add_suite(new Geary.Logging.SourceTest().steal_suite());
     engine.add_suite(new Geary.TimeoutManagerTest().steal_suite());
     engine.add_suite(new Geary.TlsNegotiationMethodTest().steal_suite());
     engine.add_suite(new Geary.App.ConversationTest().steal_suite());

@@ -67,6 +67,7 @@ test_engine_sources = [
   'engine/util-ascii-test.vala',
   'engine/util-config-file-test.vala',
   'engine/util-html-test.vala',
+  'engine/util-logging-test.vala',
   'engine/util-idle-manager-test.vala',
   'engine/util-inet-test.vala',
   'engine/util-string-test.vala',

@@ -37,7 +37,7 @@ public abstract class Geary.ImapEngine.AccountOperation : BaseObject, Logging.So
 
 
     /** {@inheritDoc} */
-    public Logging.Source? logging_parent { get { return account; } }
+    public Logging.Source? logging_parent { owned get { return account; } }
 
     /** The account this operation applies to. */
     protected weak Geary.Account account { get; private set; }

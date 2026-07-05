@@ -12,7 +12,7 @@ public class Geary.Db.Statement : Context {
 
     /** {@inheritDoc} */
     public override Logging.Source? logging_parent {
-        get { return this.connection; }
+        owned get { return this.connection; }
     }
 
     internal DatabaseConnection connection { get; private set; }

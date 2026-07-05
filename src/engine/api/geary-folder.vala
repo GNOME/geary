@@ -306,7 +306,7 @@ public abstract class Geary.Folder : BaseObject, Logging.Source {
 
     /** {@inheritDoc} */
     public Logging.Source? logging_parent {
-        get { return this.account; }
+        owned get { return this.account; }
     }
 
     /**

@@ -58,8 +58,10 @@ public class Geary.Db.Database : Context {
     }
 
     /** {@inheritDoc} */
-    public override Logging.Source? logging_parent { get { return _logging_parent; } }
-    private weak Logging.Source? _logging_parent = null;
+    public override Logging.Source? logging_parent {
+        owned get { return (Logging.Source?) this._logging_parent.get(); }
+    }
+    private GLib.WeakRef _logging_parent = GLib.WeakRef(null);
 
     private DatabaseConnection? primary = null;
     private int outstanding_async_jobs = 0;
@@ -361,7 +363,7 @@ public class Geary.Db.Database : Context {
 
     /** Sets the logging parent context object for this database. */
     public void set_logging_parent(Logging.Source parent) {
-        this._logging_parent = parent;
+        this._logging_parent.set(parent);
     }
 
     /** {@inheritDoc} */

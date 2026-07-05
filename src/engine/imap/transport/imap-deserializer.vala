@@ -86,8 +86,10 @@ public class Geary.Imap.Deserializer : BaseObject, Logging.Source {
     }
 
     /** {@inheritDoc} */
-    public Logging.Source? logging_parent { get { return _logging_parent; } }
-    private weak Logging.Source? _logging_parent = null;
+    public Logging.Source? logging_parent {
+        owned get { return (Logging.Source?) this._logging_parent.get(); }
+    }
+    private GLib.WeakRef _logging_parent = GLib.WeakRef(null);
 
     /** The quirks being used by this deserializer. */
     internal Quirks quirks { get; set; }
@@ -299,7 +301,7 @@ public class Geary.Imap.Deserializer : BaseObject, Logging.Source {
 
     /** Sets the connection's logging parent. */
     internal void set_logging_parent(Logging.Source parent) {
-        this._logging_parent = parent;
+        this._logging_parent.set(parent);
     }
 
     private void next_deserialize_step() {

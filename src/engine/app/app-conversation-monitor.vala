@@ -130,7 +130,7 @@ public class Geary.App.ConversationMonitor : BaseObject, Logging.Source {
 
     /** {@inheritDoc} */
     public Logging.Source? logging_parent {
-        get { return this.base_folder; }
+        owned get { return this.base_folder; }
     }
 
     /** The set of all conversations loaded by the monitor. */

@@ -484,8 +484,15 @@ public interface Geary.Logging.Source : GLib.Object {
      *
      * If not null, the parent and its ancestors recursively will be
      * added to to log message context.
+     *
+     * Implementations that store a reference to their parent (as
+     * opposed to computing it) should store it in a {@link
+     * GLib.WeakRef} so that this property returns null rather than a
+     * dangling pointer if the parent has been destroyed while this
+     * source is still alive, e.g. when this source is being kept
+     * alive by an in-flight asynchronous call.
      */
-    public abstract Source? logging_parent { get; }
+    public abstract Source? logging_parent { owned get; }
 
     /**
      * Returns a loggable representation of this source's current state.
@@ -555,15 +562,27 @@ public interface Geary.Logging.Source : GLib.Object {
                                        va_list args) {
         Context context = Context(this.logging_domain, levels, fmt, args);
 
-        weak Source? decorated = this;
-        while (decorated != null) {
-            // Check ref counts of logged objects and don't log them
-            // if they are or have been being destroyed, which can
-            // happen when e.g. logging from the destructor.
-            if (decorated.ref_count > 0) {
-                context.append_source(decorated);
-            }
-            decorated = decorated.logging_parent;
+        // Don't ref this source when appending it, since logging may
+        // occur while it is being destroyed, e.g. from its
+        // destructor.
+        if (this.ref_count > 0) {
+            context.append_source(this);
+        }
+
+        // Since the context stores plain pointers only, keep strong
+        // references to the ancestors until the log call below has
+        // completed. Obtaining each ancestor via its logging_parent
+        // property returns a strong reference (or null if it has
+        // already been destroyed), preventing a use-after-free when
+        // an ancestor is destroyed while this source is being kept
+        // alive, e.g. by an in-flight asynchronous call. See
+        // GNOME/geary#1666.
+        Source[] ancestors = {};
+        Source? ancestor = this.logging_parent;
+        while (ancestor != null) {
+            ancestors += ancestor;
+            context.append_source(ancestor);
+            ancestor = ancestor.logging_parent;
         }
 
         GLib.log_structured_array(levels, context.to_array());

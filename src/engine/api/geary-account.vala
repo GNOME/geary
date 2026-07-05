@@ -267,7 +267,7 @@ public abstract class Geary.Account : BaseObject, Logging.Source {
         Gee.Map<Geary.EmailIdentifier, Geary.EmailFlags> map);
 
     /** {@inheritDoc} */
-    public Logging.Source? logging_parent { get { return null; } }
+    public Logging.Source? logging_parent { owned get { return null; } }
 
 
     protected Account(AccountInformation information,

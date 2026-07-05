@@ -42,7 +42,7 @@ public abstract class Geary.Db.Context : BaseObject, Logging.Source {
     }
 
     /** {@inheritDoc} */
-    public abstract Logging.Source? logging_parent { get; }
+    public abstract Logging.Source? logging_parent { owned get; }
 
 
     internal virtual Database? get_database() {

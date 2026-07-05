@@ -40,8 +40,10 @@ internal class Geary.ImapEngine.AccountProcessor :
     public signal void operation_error(AccountOperation op, Error error);
 
     /** {@inheritDoc} */
-    public Logging.Source? logging_parent { get { return _logging_parent; } }
-    private weak Logging.Source? _logging_parent = null;
+    public Logging.Source? logging_parent {
+        owned get { return (Logging.Source?) this._logging_parent.get(); }
+    }
+    private GLib.WeakRef _logging_parent = GLib.WeakRef(null);
 
 
     private bool is_running;
@@ -118,7 +120,7 @@ internal class Geary.ImapEngine.AccountProcessor :
 
     /** Sets the processor's logging parent. */
     internal void set_logging_parent(Logging.Source parent) {
-        this._logging_parent = parent;
+        this._logging_parent.set(parent);
     }
 
     private async void run() {

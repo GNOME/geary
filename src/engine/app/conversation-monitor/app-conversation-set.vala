@@ -33,7 +33,7 @@ private class Geary.App.ConversationSet : BaseObject, Logging.Source {
 
     /** {@inheritDoc} */
     public Logging.Source? logging_parent {
-        get { return this.base_folder; }
+        owned get { return this.base_folder; }
     }
 
 

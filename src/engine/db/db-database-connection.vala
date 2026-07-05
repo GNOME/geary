@@ -68,7 +68,7 @@ public class Geary.Db.DatabaseConnection : Context, Connection {
 
     /** {@inheritDoc} */
     public override Logging.Source? logging_parent {
-        get { return this._database; }
+        owned get { return this._database; }
     }
 
     /** {@inheritDoc} */

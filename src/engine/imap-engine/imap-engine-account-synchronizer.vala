@@ -39,7 +39,7 @@ private class Geary.ImapEngine.AccountSynchronizer :
 
     /** {@inheritDoc} */
     public Logging.Source? logging_parent {
-        get { return this.account; }
+        owned get { return this.account; }
     }
 
     /** {@inheritDoc} */

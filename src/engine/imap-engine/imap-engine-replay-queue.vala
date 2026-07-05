@@ -104,7 +104,7 @@ private class Geary.ImapEngine.ReplayQueue : BaseObject, Logging.Source {
 
     /** {@inheritDoc} */
     public Logging.Source? logging_parent {
-        get { return this.owner; }
+        owned get { return this.owner; }
     }
 
     private weak MinimalFolder owner;

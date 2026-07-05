@@ -325,8 +325,10 @@ public class Geary.Imap.ClientSession : BaseObject, Logging.Source {
     }
 
     /** {@inheritDoc} */
-    public Logging.Source? logging_parent { get { return _logging_parent; } }
-    private weak Logging.Source? _logging_parent = null;
+    public Logging.Source? logging_parent {
+        owned get { return (Logging.Source?) this._logging_parent.get(); }
+    }
+    private GLib.WeakRef _logging_parent = GLib.WeakRef(null);
 
     /**
      * Determines when the last successful command response was received.
@@ -1670,7 +1672,7 @@ public class Geary.Imap.ClientSession : BaseObject, Logging.Source {
 
     /** Sets the connection's logging parent. */
     internal void set_logging_parent(Logging.Source parent) {
-        this._logging_parent = parent;
+        this._logging_parent.set(parent);
     }
 
     private async void do_disconnect(DisconnectReason reason) {

@@ -16,7 +16,7 @@ public class Geary.Db.Result : Geary.Db.Context {
 
     /** {@inheritDoc} */
     public override Logging.Source? logging_parent {
-        get { return this.statement; }
+        owned get { return this.statement; }
     }
 
     // This results in an automatic first next().
