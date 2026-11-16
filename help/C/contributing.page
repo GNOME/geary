@@ -14,13 +14,13 @@
 
   <list>
     <item><p><link
-    href="https://wiki.gnome.org/Apps/Geary/ReportingABug">Bug
+    href="https://gitlab.gnome.org/GNOME/geary/-/wikis/Reporting-Bugs-and-Requesting-Features">Bug
     reporting</link>—report new bugs or request new features</p></item>
-    <item><p><link href="https://wiki.gnome.org/Apps/Geary/Translating">Translating</link>—translate Geary’s user interface and user manual into new languages</p></item>
-    <item><p><link href="https://wiki.gnome.org/Apps/Geary/Development">Development</link>—fix bugs and add new features</p></item>
+    <item><p><link href="https://gitlab.gnome.org/GNOME/geary/-/wikis/Translating">Translating</link>—translate Geary’s user interface and user manual into new languages</p></item>
+    <item><p><link href="https://gitlab.gnome.org/GNOME/geary/-/wikis/Development">Development</link>—fix bugs and add new features</p></item>
   </list>
 
-  <p>See <link href="https://wiki.gnome.org/Apps/Geary/Contribute">the
+  <p>See <link href="https://gitlab.gnome.org/GNOME/geary/-/wikis">the
   wiki</link> for more information and options for contributing
   financially to Geary's development.</p>
 </page>

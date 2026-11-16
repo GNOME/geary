@@ -13,7 +13,7 @@
     <title>Getting support</title>
 
     <p>If you are having trouble using Geary, please <link
-    href="https://wiki.gnome.org/Apps/Geary/Contact">get in
+    href="https://gitlab.gnome.org/GNOME/geary/-/wikis/Contact">get in
     touch</link> with the Geary community about the problem.</p>
   </section>
 
@@ -21,7 +21,7 @@
     <title>Reporting bugs</title>
 
     <p>If you suspect you have found a bug in Geary, please follow the
-    <link href="https://wiki.gnome.org/Apps/Geary/ReportingABug">bug
+    <link href="https://gitlab.gnome.org/GNOME/geary/-/wikis/Reporting-Bugs-and-Requesting-Features">bug
     reporting guidelines</link> so the problem can be diagnosed and
     fixed.</p>
 
