@@ -82,7 +82,7 @@
         <ul>
           <li>Simpler notification messages</li>
           <li>Fix navigation issues</li>
-          <li>Continue delivering messages on erro</li>
+          <li>Continue delivering messages on error</li>
           <li>Fix one more unread count issue</li>
           <li>Numerous user interface translation updates</li>
           <li>Numerous bug fixes and user interface improvements</li>
