@@ -82,13 +82,23 @@ internal class Accounts.AutoConfig {
         }
 
         try {
+            if (msg.status_code != Soup.Status.OK) {
+                throw new AutoConfigError.ERROR(
+                    "HTTP status %u".printf(msg.status_code)
+                );
+            }
             var stdout_stream = new MemoryOutputStream.resizable();
             yield stdout_stream.splice_async(
                 stream, 0, Priority.DEFAULT, null
             );
-            stdout_stream.write("\0".data);
+            // "\0".data is empty, so write the terminating NUL explicitly
+            uint8[] nul = { 0 };
+            stdout_stream.write(nul);
             stdout_stream.close();
             unowned var xml_data = (string) stdout_stream.get_data();
+            if (xml_data == null || xml_data == "") {
+                throw new AutoConfigError.ERROR("Empty response");
+            }
             return get_config_for_xml(xml_data);
         } catch (GLib.Error err) {
             throw new AutoConfigError.ERROR(err.message);
