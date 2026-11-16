@@ -44,7 +44,7 @@ to this issue.
 
 If the bug is a crash, please obtain a stack trace and attach it to
 this issue so it can be debugged by following the instructions on this
-page: https://wiki.gnome.org/Apps/Geary/ReportingABug#Stack_Trace
+page: https://gitlab.gnome.org/GNOME/geary/-/wikis/Reporting-Bugs-and-Requesting-Features
 
 
 <!-- Do not remove the following line -->
