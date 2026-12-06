@@ -255,7 +255,7 @@
                 {
                     "type": "git",
                     "url": "https://github.com/jstedfast/gmime.git",
-                    "branch": "master"
+                    "branch": "gmime-3-2"
                 },
                 {
                     "type": "patch",
