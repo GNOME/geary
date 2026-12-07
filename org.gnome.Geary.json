@@ -290,6 +290,8 @@
             "buildsystem": "meson",
             "build-options": {
                 "test-args": [
+                    "--env=WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1",
+                    "--env=GIO_USE_PROXY_RESOLVER=dummy",
                     "--share=ipc",
                     "--socket=x11",
                     "--socket=wayland",

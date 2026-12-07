@@ -189,7 +189,7 @@ public class Composer.AddressesRow : Adw.EntryRow, Geary.BaseInterface {
     }
 
     private void update_search_filter(string old_value, string new_value) {
-        if (this.contacts == null)
+        if (this.contacts == null || !get_mapped())
             return;
 
         if (new_value.length > 3) {
@@ -366,12 +366,14 @@ public class AddressSuggestionPopover : Gtk.Popover {
             debug("Error searching contacts for completion: %s", err.message);
         }
 
-        if (!cancellable.is_cancelled()) {
+        if (cancellable == null || !cancellable.is_cancelled()) {
             model.remove_all();
-            foreach (Application.Contact contact in results) {
-                for (uint i = 0; i < contact.email_addresses.get_n_items(); i++) {
-                    var addr = (Geary.RFC822.MailboxAddress) contact.email_addresses.get_item(i);
-                    model.append(new ContactAddressItem(contact, addr));
+            if (results != null) {
+                foreach (Application.Contact contact in results) {
+                    for (uint i = 0; i < contact.email_addresses.get_n_items(); i++) {
+                        var addr = (Geary.RFC822.MailboxAddress) contact.email_addresses.get_item(i);
+                        model.append(new ContactAddressItem(contact, addr));
+                    }
                 }
             }
         }
