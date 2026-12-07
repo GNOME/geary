@@ -68,13 +68,12 @@ build.container.fedora@x86_64:
       gnutls-utils
       gsettings-desktop-schemas
       gsound-devel
-      gspell-devel
       gtk4-devel
       iso-codes-devel
       itstool
       json-glib-devel
+      libadwaita-devel
       libgee-devel
-      libhandy1-devel
       libicu-devel
       libpeas-devel
       libsecret-devel
@@ -87,7 +86,7 @@ build.container.fedora@x86_64:
       pinentry-gnome3
       sqlite-devel
       vala
-      webkit2gtk4.1-devel
+      webkitgtk6.0-devel
       Xvfb
 
 .fedora.container.common:
@@ -159,7 +158,6 @@ fedora:
 
 flatpak:
   stage: build
-  timeout: 2h
   variables:
     APP_ID: org.gnome.Geary.Devel
     FLATPAK_MODULE: geary

@@ -156,21 +156,23 @@ public class Application.ContactStore : Geary.BaseObject {
 
         // Step 2: Search the engine for matching contacts
 
-        Gee.Collection<Geary.Contact> engine_results =
-            yield this.account.contact_store.search(
-                "%".concat(query, "%"), min_importance, limit, cancellable
-            );
-        foreach (Geary.Contact contact in engine_results) {
-            string email_key = to_cache_key(contact.email);
-            if (!seen.contains(email_key)) {
-                Contact result = yield load(
-                    contact.get_rfc822_address(), cancellable
+        if (this.account.contact_store != null) {
+            Gee.Collection<Geary.Contact> engine_results =
+                yield this.account.contact_store.search(
+                    "%".concat(query, "%"), min_importance, limit, cancellable
                 );
-                for (uint i = 0; i < result.email_addresses.get_n_items(); i++) {
-                    var mailbox = (Geary.RFC822.MailboxAddress) result.email_addresses.get_item(i);
-                    seen.add(to_cache_key(mailbox.address));
+            foreach (Geary.Contact contact in engine_results) {
+                string email_key = to_cache_key(contact.email);
+                if (!seen.contains(email_key)) {
+                    Contact result = yield load(
+                        contact.get_rfc822_address(), cancellable
+                    );
+                    for (uint i = 0; i < result.email_addresses.get_n_items(); i++) {
+                        var mailbox = (Geary.RFC822.MailboxAddress) result.email_addresses.get_item(i);
+                        seen.add(to_cache_key(mailbox.address));
+                    }
+                    results.add(result);
                 }
-                results.add(result);
             }
         }
         return results;

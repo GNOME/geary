@@ -184,7 +184,11 @@ public abstract class Components.WebView : WebKit.WebView, Geary.BaseInterface {
     }
 
     private static inline double get_text_scale () {
-        return Gtk.Settings.get_default().gtk_xft_dpi / 96.0 / 1024.0;
+        int dpi = Gtk.Settings.get_default().gtk_xft_dpi;
+        if (dpi <= 0) {
+            return 1.0;
+        }
+        return dpi / 96.0 / 1024.0;
     }
 
     /**

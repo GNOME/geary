@@ -138,22 +138,13 @@ class Composer.PageStateTest : Components.WebViewTestCase<Composer.WebView> {
     }
 
     public void edit_context_font() throws Error {
-        string html = "<p id=\"test\" style=\"font-family: Comic Sans; font-size: 144; color: #FF7F01\">para</p>";
+        string html = "<p id=\"test\" style=\"font-family: Comic Sans; font-size: 144px; color: #FF7F01\">para</p>";
         load_body_fixture(html);
 
-        try {
-            assert(
-                Util.JS.to_string(
-                    run_javascript(@"new EditContext(document.getElementById('test')).encode()")
-
-                ) == "0;;Comic Sans;144;rgb(255, 127, 1)");
-        } catch (Util.JS.Error err) {
-            print("Util.JS.Error: %s\n", err.message);
-            assert_not_reached();
-        } catch (Error err) {
-            print("WKError: %s\n", err.message);
-            assert_not_reached();
-        }
+        string encoded = Util.JS.to_string(
+            run_javascript(@"new EditContext(document.getElementById('test')).encode()")
+        );
+        assert_equal(encoded, "0;;Comic Sans;144;rgb(255, 127, 1)");
     }
 
     public void indent_line() throws Error {
