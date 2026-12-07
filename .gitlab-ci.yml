@@ -129,6 +129,7 @@ fedora:
 
 flatpak:
   stage: build
+  timeout: 2h
   variables:
     APP_ID: org.gnome.Geary.Devel
     FLATPAK_MODULE: geary
