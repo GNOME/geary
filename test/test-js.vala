@@ -25,6 +25,7 @@ int main(string[] args) {
     GLib.Intl.setlocale(LocaleCategory.ALL, "C.UTF-8");
 
     Gtk.init();
+    Gtk.Settings.get_default().gtk_xft_dpi = 96 * 1024;
     Test.init(ref args);
 
     Geary.RFC822.init();
