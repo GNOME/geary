@@ -45,6 +45,52 @@
     ],
     "modules": [
         {
+            "name": "unifdef",
+            "buildsystem": "simple",
+            "build-commands": [
+                "make -j$FLATPAK_BUILDER_N_JOBS prefix=/app CFLAGS=\"-std=c17 -D_POSIX_C_SOURCE=200809L\"",
+                "make install prefix=/app"
+            ],
+            "sources": [
+                {
+                    "type": "git",
+                    "url": "https://github.com/fanf2/unifdef.git",
+                    "tag": "unifdef-2.12",
+                    "commit": "99d17074b9ba66cc9da2ce60fb29c6b1beb0370a"
+                }
+            ],
+            "cleanup": [
+                "*"
+            ]
+        },
+        {
+            "name": "webkit2gtk-4.1",
+            "buildsystem": "cmake-ninja",
+            "build-options": {
+                "no-debuginfo": true,
+                "cflags": "-g0",
+                "cxxflags": "-g0"
+            },
+            "config-opts": [
+                "-DCMAKE_BUILD_TYPE=Release",
+                "-DPORT=GTK",
+                "-DUSE_GTK4=OFF",
+                "-DENABLE_DOCUMENTATION=OFF",
+                "-DENABLE_MINIBROWSER=OFF",
+                "-DENABLE_SPEECH_SYNTHESIS=OFF",
+                "-DENABLE_WEBDRIVER=OFF",
+                "-DUSE_LIBBACKTRACE=OFF",
+                "-DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON"
+            ],
+            "sources": [
+                {
+                    "type": "archive",
+                    "url": "https://webkitgtk.org/releases/webkitgtk-2.54.4.tar.xz",
+                    "sha256": "de57254e61b024d60f2a17455c7bcee50722a118f2b623afa0ad42ad1d2c0b6d"
+                }
+            ]
+        },
+        {
             "name": "libunwind",
             "sources": [
                 {
@@ -130,52 +176,6 @@
             ],
             "cleanup": [
                 "*"
-            ]
-        },
-        {
-            "name": "unifdef",
-            "buildsystem": "simple",
-            "build-commands": [
-                "make -j$FLATPAK_BUILDER_N_JOBS prefix=/app CFLAGS=\"-std=c17 -D_POSIX_C_SOURCE=200809L\"",
-                "make install prefix=/app"
-            ],
-            "sources": [
-                {
-                    "type": "git",
-                    "url": "https://github.com/fanf2/unifdef.git",
-                    "tag": "unifdef-2.12",
-                    "commit": "99d17074b9ba66cc9da2ce60fb29c6b1beb0370a"
-                }
-            ],
-            "cleanup": [
-                "*"
-            ]
-        },
-        {
-            "name": "webkit2gtk-4.1",
-            "buildsystem": "cmake-ninja",
-            "build-options": {
-                "no-debuginfo": true,
-                "cflags": "-g0",
-                "cxxflags": "-g0"
-            },
-            "config-opts": [
-                "-DCMAKE_BUILD_TYPE=Release",
-                "-DPORT=GTK",
-                "-DUSE_GTK4=OFF",
-                "-DENABLE_DOCUMENTATION=OFF",
-                "-DENABLE_MINIBROWSER=OFF",
-                "-DENABLE_SPEECH_SYNTHESIS=OFF",
-                "-DENABLE_WEBDRIVER=OFF",
-                "-DUSE_LIBBACKTRACE=OFF",
-                "-DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON"
-            ],
-            "sources": [
-                {
-                    "type": "archive",
-                    "url": "https://webkitgtk.org/releases/webkitgtk-2.54.4.tar.xz",
-                    "sha256": "de57254e61b024d60f2a17455c7bcee50722a118f2b623afa0ad42ad1d2c0b6d"
-                }
             ]
         },
         {
