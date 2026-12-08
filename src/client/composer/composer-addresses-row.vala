@@ -92,6 +92,14 @@ public class Composer.AddressesRow : Adw.EntryRow, Geary.BaseInterface {
         base_unref();
     }
 
+    public override void dispose() {
+        if (this.popover != null) {
+            this.popover.unparent();
+            this.popover = null;
+        }
+        base.dispose();
+    }
+
     private void validate_addresses() {
         bool is_valid = !this._addresses.is_empty;
         foreach (Geary.RFC822.MailboxAddress address in this.addresses) {

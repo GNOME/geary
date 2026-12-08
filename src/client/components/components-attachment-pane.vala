@@ -367,6 +367,14 @@ public class Components.AttachmentPane : Gtk.Box {
         );
         Gtk.PopoverMenu menu = new Gtk.PopoverMenu.from_model(model);
         menu.set_parent(view);
+        menu.closed.connect(() => {
+            GLib.Idle.add(() => {
+                if (menu.get_parent() != null) {
+                    menu.unparent();
+                }
+                return GLib.Source.REMOVE;
+            });
+        });
         if (rect != null) {
             menu.set_pointing_to(rect);
         }

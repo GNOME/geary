@@ -309,6 +309,14 @@ public class ConversationList.View : Adw.Bin, Geary.BaseInterface {
 
         var context_menu = new Gtk.PopoverMenu.from_model(context_menu_model);
         context_menu.set_parent(row);
+        context_menu.closed.connect(() => {
+            GLib.Idle.add(() => {
+                if (context_menu.get_parent() != null) {
+                    context_menu.unparent();
+                }
+                return GLib.Source.REMOVE;
+            });
+        });
 
         return context_menu;
     }
