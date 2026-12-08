@@ -347,6 +347,14 @@ public class Composer.Editor : Gtk.Grid, Geary.BaseInterface {
                 (obj, res) => {
                     LinkPopover popover = this.new_link_popover.end(res);
                     popover.set_parent(this.body);
+                    popover.closed.connect(() => {
+                        GLib.Idle.add(() => {
+                            if (popover.get_parent() != null) {
+                                popover.unparent();
+                            }
+                            return GLib.Source.REMOVE;
+                        });
+                    });
                     popover.set_pointing_to(location);
                     popover.popup();
                 });
@@ -646,6 +654,12 @@ public class Composer.Editor : Gtk.Grid, Geary.BaseInterface {
                 popover.closed.connect(() => {
                         this.body.notify["has-selection"].connect(on_selection_changed);
                         style.set_state(NORMAL);
+                        GLib.Idle.add(() => {
+                            if (popover.get_parent() != null) {
+                                popover.unparent();
+                            }
+                            return GLib.Source.REMOVE;
+                        });
                     });
 
                 popover.set_parent(this.insert_link_button);

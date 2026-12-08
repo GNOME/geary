@@ -82,6 +82,18 @@ internal class ConversationList.Row : Gtk.ListBoxRow {
 
     }
 
+    public override void dispose() {
+        Gtk.Widget? child = get_first_child();
+        while (child != null) {
+            Gtk.Widget? next = child.get_next_sibling();
+            if (child is Gtk.Popover) {
+                child.unparent();
+            }
+            child = next;
+        }
+        base.dispose();
+    }
+
     internal void set_selection_enabled(bool enabled) {
         if (enabled) {
             set_button_active(this.is_selected());
