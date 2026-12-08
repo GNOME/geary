@@ -40,7 +40,7 @@
               <object class="GtkLabel">
                 <property name="hexpand">True</property>
                 <property name="halign">start</property>
-                <property name="label">Move message to folder</property>
+                <property name="label" translatable="yes">Move message to folder</property>
               </object>
             </child>
             <child>
