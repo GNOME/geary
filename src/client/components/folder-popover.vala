@@ -21,8 +21,8 @@ public class FolderPopover : Gtk.Popover {
     public FolderPopover(Application.Configuration config) {
         list_box.set_filter_func(row_filter);
         list_box.set_sort_func(row_sort);
-        this.show.connect(() => search_entry.grab_focus());
-        this.hide.connect(() => {
+        this.map.connect(() => search_entry.grab_focus());
+        this.closed.connect(() => {
             search_entry.set_text("");
             invalidate_filter();
         });
@@ -68,6 +68,10 @@ public class FolderPopover : Gtk.Popover {
 
     [GtkCallback]
     private void on_map(Gtk.Widget widget) {
+        this.list_box.remove_all();
+        if (this.account == null) {
+            return;
+        }
         var folders = this.account.list_folders();
         // Build map between path and display name for
         // special directories
@@ -85,13 +89,12 @@ public class FolderPopover : Gtk.Popover {
             var context = new Application.FolderContext(folder);
             this.add_folder(context, map);
         }
+        invalidate_filter();
     }
 
     [GtkCallback]
     private void on_unmap(Gtk.Widget widget) {
-        unowned var row = this.list_box.get_row_at_index(0);
-        while (row != null)
-            this.list_box.remove(row);
+        this.list_box.remove_all();
     }
 
     [GtkCallback]
@@ -105,18 +108,20 @@ public class FolderPopover : Gtk.Popover {
             }
         }
 
-        this.hide();
+        this.popdown();
     }
 
     [GtkCallback]
     private void on_search_entry_activate() {
+        Gtk.ListBoxRow? row = list_box.get_row_at_y(0);
+        if (row == null) {
+            return;
+        }
         if (filtered_folder_count == 1) {
             // Don't use get_row_at_index(0), or you will get the first row of the unfiltered list.
-            Gtk.ListBoxRow? row = list_box.get_row_at_y(0);
-            if (row != null)
-                on_row_activated(row);
+            on_row_activated(row);
         } else if (filtered_folder_count > 0) {
-            list_box.get_row_at_y(0).grab_focus();
+            row.grab_focus();
         }
     }
 
