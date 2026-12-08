@@ -632,6 +632,12 @@ public class ConversationMessage : Gtk.Box, Geary.BaseInterface {
     }
 
     public override void dispose() {
+        if (this.context_menu != null) {
+            if (this.context_menu.get_parent() != null) {
+                this.context_menu.unparent();
+            }
+            this.context_menu = null;
+        }
         this.show_progress_timeout.reset();
         this.hide_progress_timeout.reset();
         this.progress_pulse.reset();
@@ -1301,6 +1307,12 @@ public class ConversationMessage : Gtk.Box, Geary.BaseInterface {
                 });
             popover.closed.connect(() => {
                     address_child.unset_state_flags(Gtk.StateFlags.ACTIVE);
+                    GLib.Idle.add(() => {
+                        if (popover.get_parent() != null) {
+                            popover.unparent();
+                        }
+                        return GLib.Source.REMOVE;
+                    });
                 });
             popover.popup();
         }
@@ -1355,8 +1367,23 @@ public class ConversationMessage : Gtk.Box, Geary.BaseInterface {
             model.append_section(null, context_menu_inspector);
         }
 
-        this.context_menu = new Gtk.PopoverMenu.from_model(model);
-        this.context_menu.set_parent(this);
+        if (this.context_menu != null && this.context_menu.get_parent() != null) {
+            this.context_menu.unparent();
+        }
+        var menu = new Gtk.PopoverMenu.from_model(model);
+        this.context_menu = menu;
+        menu.set_parent(this);
+        menu.closed.connect(() => {
+            GLib.Idle.add(() => {
+                if (menu.get_parent() != null) {
+                    menu.unparent();
+                }
+                if (this.context_menu == menu) {
+                    this.context_menu = null;
+                }
+                return GLib.Source.REMOVE;
+            });
+        });
         var event = context_menu.get_event();
         double x = 0, y = 0;
         if (event != null && event.get_position(out x, out y)) {
@@ -1431,7 +1458,14 @@ public class ConversationMessage : Gtk.Box, Geary.BaseInterface {
 
         link_popover.set_parent(this.web_view);
         link_popover.set_pointing_to(location);
-        link_popover.closed.connect_after(() => { link_popover.destroy(); });
+        link_popover.closed.connect_after(() => {
+            GLib.Idle.add(() => {
+                if (link_popover.get_parent() != null) {
+                    link_popover.unparent();
+                }
+                return GLib.Source.REMOVE;
+            });
+        });
         link_popover.popup();
     }
 
