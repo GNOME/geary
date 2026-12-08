@@ -28,7 +28,7 @@ public class Components.ConversationActions : Gtk.Box {
             if (this.response_buttons.visible == value)
                 return;
             this.response_buttons.visible = value;
-            notify_property("show-conversation-actions");
+            notify_property("show-response-actions");
         }
     }
 
@@ -98,7 +98,7 @@ public class Components.ConversationActions : Gtk.Box {
         this.copy_message_button.popover = new FolderPopover(config);
         this.bind_property(
             "account", this.copy_message_button.popover,
-            "account", BindingFlags.DEFAULT
+            "account", BindingFlags.SYNC_CREATE
         );
     }
 

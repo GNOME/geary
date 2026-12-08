@@ -167,6 +167,7 @@
 
                 <property name="sidebar">
                   <object class="AdwNavigationPage">
+                    <property name="title" translatable="yes">Geary</property>
                     <property name="child">
                       <object class="AdwNavigationSplitView" id="inner_view">
                         <property name="sidebar-width-fraction">0.5</property>
@@ -214,6 +215,7 @@
                         <property name="content">
                           <object class="AdwNavigationPage" id="conversation_list_page">
                             <property name="tag">conversation_list</property>
+                            <property name="title" translatable="yes">Conversations</property>
                             <property name="child">
                               <object class="AdwToolbarView">
                                 <child type="top">
