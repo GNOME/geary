@@ -34,5 +34,12 @@ interface.</description>
       <gnome:userid>nielsdg</gnome:userid>
     </foaf:Person>
   </maintainer>
+  <maintainer>
+    <foaf:Person>
+      <foaf:name>John Cardullo</foaf:name>
+      <foaf:mbox rdf:resource="mailto:john@jcarmedia.org"/>
+      <gnome:userid>jcardullo</gnome:userid>
+    </foaf:Person>
+  </maintainer>
 
 </Project>
