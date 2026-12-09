@@ -1,14 +1,14 @@
 # Swedish translation for geary help.
-# Copyright © 2017-2023 geary's COPYRIGHT HOLDER
+# Copyright © 2017-2026 geary's COPYRIGHT HOLDER
 # This file is distributed under the same license as the geary package.
 # Josef Andersson <l10nl18nsweja@gmail.com>, 2017.
-# Anders Jonsson <anders.jonsson@norsjovallen.se>, 2019, 2020, 2023.
+# Anders Jonsson <anders.jonsson@norsjovallen.se>, 2019, 2020, 2023, 2026.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: geary master\n"
-"POT-Creation-Date: 2023-02-28 17:44+0000\n"
-"PO-Revision-Date: 2023-03-03 00:34+0100\n"
+"POT-Creation-Date: 2026-12-08 23:46+0000\n"
+"PO-Revision-Date: 2026-12-09 17:17+0100\n"
 "Last-Translator: Anders Jonsson <anders.jonsson@norsjovallen.se>\n"
 "Language-Team: Swedish <tp-sv@listor.tp-sv.se>\n"
 "Language: sv\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Generator: Poedit 3.2.2\n"
+"X-Generator: Poedit 3.10\n"
 
 #. Put one translator per line, in the form NAME <EMAIL>, YEAR1, YEAR2
 msgctxt "_"
@@ -301,13 +301,13 @@ msgstr "Få support"
 #. (itstool) path: section/p
 #: C/bugs.page:15
 msgid ""
-"If you are having trouble using Geary, please <link href=\"https://wiki."
-"gnome.org/Apps/Geary/Contact\">get in touch</link> with the Geary community "
-"about the problem."
+"If you are having trouble using Geary, please <link href=\"https://"
+"gitlab.gnome.org/GNOME/geary/-/wikis/Contact\">get in touch</link> with the "
+"Geary community about the problem."
 msgstr ""
-"Om du har problem med att använda Geary, <link href=\"https://wiki.gnome.org/"
-"Apps/Geary/Contact\">kom i kontakt</link> med Geary-gemenskapen om ditt "
-"problem."
+"Om du har problem med att använda Geary, <link href=\"https://"
+"gitlab.gnome.org/GNOME/geary/-/wikis/Contact\">kontakta</link> Geary-"
+"gemenskapen om ditt problem."
 
 #. (itstool) path: section/title
 #: C/bugs.page:21
@@ -318,12 +318,13 @@ msgstr "Rapportera fel"
 #: C/bugs.page:23
 msgid ""
 "If you suspect you have found a bug in Geary, please follow the <link "
-"href=\"https://wiki.gnome.org/Apps/Geary/ReportingABug\">bug reporting "
-"guidelines</link> so the problem can be diagnosed and fixed."
+"href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis/Reporting-Bugs-and-"
+"Requesting-Features\">bug reporting guidelines</link> so the problem can be "
+"diagnosed and fixed."
 msgstr ""
 "Om du misstänker att du hittat ett fel i Geary, följ <link href=\"https://"
-"wiki.gnome.org/Apps/Geary/ReportingABug\">riktlinjerna för felrapportering</"
-"link> så att det kan fixas."
+"gitlab.gnome.org/GNOME/geary/-/wikis/Reporting-Bugs-and-Requesting-"
+"Features\">riktlinjerna för felrapportering</link> så att det kan fixas."
 
 #. (itstool) path: section/p
 #: C/bugs.page:28
@@ -398,59 +399,59 @@ msgstr ""
 #. (itstool) path: item/p
 #: C/contributing.page:16
 msgid ""
-"<link href=\"https://wiki.gnome.org/Apps/Geary/ReportingABug\">Bug "
-"reporting</link>—report new bugs or request new features"
+"<link href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis/Reporting-Bugs-and-"
+"Requesting-Features\">Bug reporting</link>—report new bugs or request new "
+"features"
 msgstr ""
-"<link href=\"https://wiki.gnome.org/Apps/Geary/"
-"ReportingABug\">Felrapportering</link>—rapportera nya fel eller efterfråga "
-"nya funktioner"
+"<link href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis/Reporting-Bugs-and-"
+"Requesting-Features\">Felrapportering</link> — rapportera nya fel eller "
+"efterfråga nya funktioner"
 
 #. (itstool) path: item/p
 #: C/contributing.page:19
 msgid ""
-"<link href=\"https://wiki.gnome.org/Apps/Geary/Translating\">Translating</"
-"link>—translate Geary’s user interface and user manual into new languages"
+"<link href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis/"
+"Translating\">Translating</link>—translate Geary’s user interface and user "
+"manual into new languages"
 msgstr ""
-"<link href=\"https://wiki.gnome.org/Apps/Geary/Translating\">Översättning</"
-"link>—översätt Gearys användargränssnitt och användarhandbok till nya språk"
+"<link href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis/"
+"Translating\">Översättning</link> — översätt Gearys användargränssnitt och "
+"användarhandbok till nya språk"
 
 #. (itstool) path: item/p
 #: C/contributing.page:20
 msgid ""
-"<link href=\"https://wiki.gnome.org/Apps/Geary/Development\">Development</"
-"link>—fix bugs and add new features"
+"<link href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis/"
+"Development\">Development</link>—fix bugs and add new features"
 msgstr ""
-"<link href=\"https://wiki.gnome.org/Apps/Geary/Development\">Utveckling</"
-"link>—fixa fel och lägg till nya funktioner"
+"<link href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis/"
+"Development\">Utveckling</link> — fixa fel och lägg till nya funktioner"
 
 #. (itstool) path: page/p
 #: C/contributing.page:23
 msgid ""
-"See <link href=\"https://wiki.gnome.org/Apps/Geary/Contribute\">the wiki</"
+"See <link href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis\">the wiki</"
 "link> for more information and options for contributing financially to "
 "Geary's development."
 msgstr ""
-"Se <link href=\"https://wiki.gnome.org/Apps/Geary/Contribute\">wikin</link> "
+"Se <link href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis\">wikin</link> "
 "för mer information och alternativ för att bidra finansiellt till Gearys "
 "utveckling."
 
 #. (itstool) path: info/title
 #: C/index.page:7
-#| msgid "Using Geary"
 msgctxt "link:trail"
 msgid "Geary"
 msgstr "Geary"
 
 #. (itstool) path: info/title
 #: C/index.page:8
-#| msgid "Using Geary"
 msgctxt "text"
 msgid "Geary"
 msgstr "Geary"
 
 #. (itstool) path: info/title
 #: C/index.page:9
-#| msgid "Using Geary"
 msgctxt "link"
 msgid "Geary"
 msgstr "Geary"
@@ -579,11 +580,12 @@ msgstr ""
 #: C/limits.page:17
 msgid ""
 "To learn more about the features we're working on and the future of Geary, "
-"please visit Geary's <link href=\"https://wiki.gnome.org/Apps/Geary\">wiki "
-"page</link>."
+"please visit Geary's <link href=\"https://gitlab.gnome.org/GNOME/geary/-/"
+"wikis\">wiki page</link>."
 msgstr ""
 "För att lära dig mer om funktioner vi arbetar på och Gearys framtid, besök "
-"Gearys <link href=\"https://wiki.gnome.org/Apps/Geary\">wikisida</link>."
+"Gearys <link href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis\">wikisida</"
+"link>."
 
 #. (itstool) path: page/title
 #. (itstool) path: section/title
@@ -1316,7 +1318,7 @@ msgid ""
 "select the text and click the appropriate button on the formatting toolbar "
 "at the bottom of the composer area."
 msgstr ""
-"Gearys e-postredigerare låter dig använda textstilar så som <em>fet</em> och "
+"Gearys e-postredigerare låter dig använda textstilar såsom <em>fet</em> och "
 "<em>kursiv</em>, indentera text för att citera den, och länkar till "
 "webbsidor. Markera helt enkelt texten och klicka på lämplig knapp i "
 "formateringsverktygsfältet längst ner i redigeringsytan."
@@ -1656,9 +1658,9 @@ msgstr ""
 
 #~ msgid ""
 #~ "The first time you start Geary, you will be prompted to add an email "
-#~ "account. On this screen, select if your account is Gmail, Yahoo, Outlook."
-#~ "com, or other. For other account types, you will need to enter your IMAP "
-#~ "and SMTP login settings manually."
+#~ "account. On this screen, select if your account is Gmail, Yahoo, "
+#~ "Outlook.com, or other. For other account types, you will need to enter "
+#~ "your IMAP and SMTP login settings manually."
 #~ msgstr ""
 #~ "Den första gången du startar Geary kommer du att frågas om att lägga till "
 #~ "ett e-postkonto. Vid denna dialog, markera om ditt konto är Gmail, Yahoo, "
@@ -1752,15 +1754,15 @@ msgstr ""
 #~ "-. Geary kommer att ta bort all information associerad med kontot."
 
 #~ msgid ""
-#~ "Geary is a lightweight email reader for the <link href=\"http://gnome."
-#~ "org\">GNOME</link> desktop. It works with mail servers that support the "
-#~ "IMAP protocol, including popular services such as Gmail, Yahoo Mail, and "
-#~ "Outlook.com."
+#~ "Geary is a lightweight email reader for the <link href=\"http://"
+#~ "gnome.org\">GNOME</link> desktop. It works with mail servers that support "
+#~ "the IMAP protocol, including popular services such as Gmail, Yahoo Mail, "
+#~ "and Outlook.com."
 #~ msgstr ""
-#~ "Geary är en lättviktig e-postläsare för <link href=\"http://gnome."
-#~ "org\">GNOME</link>-skrivbordet. Det fungerar med e-postservrar som stöder "
-#~ "IMAP-protokollet, vilket omfattar populära tjänster som Gmail, Yahoo Mail "
-#~ "och Outlook.com."
+#~ "Geary är en lättviktig e-postläsare för <link href=\"http://"
+#~ "gnome.org\">GNOME</link>-skrivbordet. Det fungerar med e-postservrar som "
+#~ "stöder IMAP-protokollet, vilket omfattar populära tjänster som Gmail, "
+#~ "Yahoo Mail och Outlook.com."
 
 #~ msgid ""
 #~ "Geary groups mail messages into <em>conversations</em>. A conversation "
@@ -2126,34 +2128,3 @@ msgstr ""
 #~ msgstr ""
 #~ "Om du tror att du har hittat ett fel i Geary, följ dessa steg för att "
 #~ "rapportera det:"
-
-#~ msgid ""
-#~ "Search Geary's <link href=\"https://bugzilla.gnome.org/browse.cgi?"
-#~ "product=geary\">bug database</link> to see if someone else has reported "
-#~ "the bug."
-#~ msgstr ""
-#~ "Sök i Gearys <link href=\"https://bugzilla.gnome.org/browse.cgi?"
-#~ "product=geary\">feldatabas</link> för att se om någon annan redan har "
-#~ "rapporterat felet."
-
-#~ msgid ""
-#~ "Don't see your bug listed? Congratulations! You've found a new bug. To "
-#~ "create an bug report, create an account on GNOME's Bugzilla and <link "
-#~ "href=\"https://bugzilla.gnome.org/enter_bug.cgi?product=geary\">file a "
-#~ "new bug</link>. Be as specific as you can and describe the steps to "
-#~ "reproduce it. Don't forget to include details about your operating system "
-#~ "and what version of Geary you're running."
-#~ msgstr ""
-#~ "Listas inte ditt fel? Gratulerar! Du har hittat ett nytt fel. För att "
-#~ "skapa en felrapport, skapa ett konto i GNOMEs Bugzilla och <link "
-#~ "href=\"https://bugzilla.gnome.org/enter_bug.cgi?"
-#~ "product=geary\">rapportera ett fel</link>. Var så specifik du kan och "
-#~ "beskriv stegen för att framkalla den. Glöm inte att skicka med detaljer "
-#~ "om ditt operativsystem och vilken version av Geary du kör."
-
-#~ msgid ""
-#~ "For general inquiries, please join the <link href=\"https://mail.gnome."
-#~ "org/mailman/listinfo/geary-list\"> Geary mailing list</link>."
-#~ msgstr ""
-#~ "För generella frågor, anslut dig till <link href=\"https://mail.gnome.org/"
-#~ "mailman/listinfo/geary-list\"> Gearys sändlista</link>."
