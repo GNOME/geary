@@ -36,48 +36,24 @@ geary-conversation-list revealer {
   border-right-width: 0;
 }
 
-infobar flowboxchild {
-  padding: 0px;
-}
-
-
 /* Conversation List */
 row.conversation-list {
-  padding-top: 0.5em;
-  padding-bottom: 0.5em;
-  padding-right: 0.5em;
+  padding: 8px 10px;
 }
 
 row.conversation-list.drag-n-drop {
-  background: @theme_base_color;
+  background: @view_bg_color;
   opacity: 0.7;
   box-shadow: none;
 }
 
-row.conversation-list label {
-  margin-bottom: .4em;
-}
-
-row.conversation-list .details {
-  padding-left: 1em;
-}
-
 row.conversation-list .tertiary {
   opacity: 0.7;
-  font-size: 0.8em;
+  font-size: 0.85em;
 }
 
 row.conversation-list .subject {
-  font-size: 0.9em;
-  padding-left: 0.5em;
-}
-
-row.conversation-list .preview {
-  padding-left: 0.6em;
-}
-
-row.conversation-list .date {
-  margin-left: 1em;
+  font-size: 0.92em;
 }
 
 /* Unread styling */
@@ -90,19 +66,19 @@ row.conversation-list.unread .participants {
 }
 
 row.conversation-list .count-badge {
-  background: #888888;
-  color: white;
-  margin-top: 4px;
+  background: alpha(currentColor, 0.15);
+  color: inherit;
+  padding: 1px 6px;
   min-width: 1.5em;
-  border-radius: 1em;
-  font-size: .8em;
+  border-radius: 999px;
+  font-size: 0.8em;
   font-weight: bold;
 }
 
-row.conversation-list check  {
+row.conversation-list check {
   border-radius: 50%;
   padding: 2px;
-  margin: 6px;
+  margin: 4px;
 }
 
 /* FolderPopover */
@@ -202,19 +178,6 @@ row.geary-folder-popover-list-row > label {
 
 .geary-message infobar box {
   border-width: 0;
-}
-
-.geary-message infobar box button {
-  background: alpha(black, 0.1);
-  color: alpha(@theme_text_color, 0.7);
-  border: none;
-  box-shadow: none;
-}
-
-.geary-message infobar box button:hover,
-.geary-message infobar box button:checked {
-  background: alpha(black, 0.2);
-  color: @theme_text_color;
 }
 
 .geary-message-summary {
