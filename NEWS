@@ -1,3 +1,42 @@
+Version 51.0
+~~~~~~~~~~~~
+Released: 2026-12-09
+
+A stable feature release.
+
+Enhancements included in this release:
+ * Support dark mode, including GNOME dark theme preference and dark-mode email rendering
+ * Show recipients in the Sent folder conversation list
+ * Fall back to manual server settings when autoconfiguration fails
+ * Detect MIME encoding constraints from server EHLO responses
+ * Migrate plugins to libpeas-2 and cryptography support to gcr-4 and gck-2
+ * Fix WebView height calculation when using font scaling
+ * Fix crashes in conversation drag-and-drop and logging
+ * Numerous user interface translation updates
+ * Numerous bug fixes and user interface improvements
+
+Thanks to those who contributed bug fixes and enhancements to this
+release:
+ * AsciiWolf
+ * Balló György
+ * Colin
+ * Cédric Bellegarde
+ * Daniel Rusek
+ * Helmut Grohne
+ * Jeremy Bicha
+ * John Bampton
+ * John Cardullo
+ * Kamila Łopuszańska
+ * Martin Alderson
+ * mooff
+ * Niels De Graef
+ * Robert Tulke
+ * Sabri Ünal
+ * Serhii Tereshchenko
+ * Tux
+ * zyxhere
+ * All translators
+
 Version 46.0
 ~~~~~~~~~~~~
 Released: 2024-05-20

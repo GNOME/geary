@@ -76,6 +76,22 @@
   <translation type="gettext">geary</translation>
 
   <releases>
+    <release version="51.0" date="2026-12-09">
+      <description>
+        <p>Enhancements included in this release:</p>
+        <ul>
+          <li>Support dark mode, including GNOME dark theme preference and dark-mode email rendering</li>
+          <li>Show recipients in the Sent folder conversation list</li>
+          <li>Fall back to manual server settings when autoconfiguration fails</li>
+          <li>Detect MIME encoding constraints from server EHLO responses</li>
+          <li>Migrate plugins to libpeas-2 and cryptography support to gcr-4 and gck-2</li>
+          <li>Fix WebView height calculation when using font scaling</li>
+          <li>Fix crashes in conversation drag-and-drop and logging</li>
+          <li>Numerous user interface translation updates</li>
+          <li>Numerous bug fixes and user interface improvements</li>
+        </ul>
+      </description>
+    </release>
     <release version="46.0" date="2024-05-20">
       <description>
         <p>Enhancements included in this release:</p>
