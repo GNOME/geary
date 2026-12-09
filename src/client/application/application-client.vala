@@ -226,6 +226,7 @@ public class Application.Client : Adw.Application {
     private Components.Inspector? inspector = null;
     private Geary.Nonblocking.Mutex controller_mutex = new Geary.Nonblocking.Mutex();
     private GLib.Notification? error_notification = null;
+    private bool is_quitting = false;
 
 
     /**
@@ -826,12 +827,20 @@ public class Application.Client : Adw.Application {
      * prompted about and if cancelled, will cancel shut-down here.
      */
     public new void quit() {
-        //XXX GTK4 this is now async, need to figure out how to do this
-        // if (this.controller == null ||
-        //     this.controller.check_open_composers()) {
-        if (this.controller == null) {
+        var controller = this.controller;
+        if (controller == null) {
             this.last_active_main_window = null;
             base.quit();
+        } else if (!this.is_quitting) {
+            this.is_quitting = true;
+            controller.check_open_composers.begin((obj, res) => {
+                if (controller.check_open_composers.end(res)) {
+                    this.last_active_main_window = null;
+                    base.quit();
+                } else {
+                    this.is_quitting = false;
+                }
+            });
         }
     }
 

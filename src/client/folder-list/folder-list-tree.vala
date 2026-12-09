@@ -87,12 +87,11 @@ public class FolderList.Tree : Sidebar.Tree, Geary.BaseInterface {
     }
 
     public override bool accept_cursor_changed() {
-        bool can_switch = true;
         var parent = get_root() as Application.MainWindow;
         if (parent != null) {
-            can_switch = parent.conversation_viewer.close_composer(false);
+            parent.close_composer.begin(false);
         }
-        return can_switch;
+        return true;
     }
 
     private void on_entry_selected(Sidebar.SelectableEntry selectable) {

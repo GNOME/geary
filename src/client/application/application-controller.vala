@@ -412,7 +412,7 @@ internal class Application.Controller :
             // new one. Replies must open inline in the main window,
             // so we need to ensure there are no composers open there
             // first.
-            if (composer == null && !main.conversation_viewer.close_composer(true)) {
+            if (composer == null && !(yield main.close_composer(true))) {
                 // Prompt to close the existing composer was declined,
                 // so bail out
                 return null;
@@ -1472,7 +1472,11 @@ internal class Application.Controller :
 
     internal async bool check_open_composers() {
         var do_quit = true;
-        foreach (var composer in this.composer_widgets) {
+        // Iterate over a copy since closing a composer removes it
+        // from composer_widgets.
+        var composers = new Gee.LinkedList<Composer.Widget>();
+        composers.add_all(this.composer_widgets);
+        foreach (var composer in composers) {
             var status = yield composer.conditional_close(true, true);
             if (status == CANCELLED) {
                 do_quit = false;
