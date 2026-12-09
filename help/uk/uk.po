@@ -2,21 +2,21 @@
 # Copyright (C) 2020 geary's COPYRIGHT HOLDER
 # This file is distributed under the same license as the geary package.
 #
-# Yuri Chornoivan <yurchor@ukr.net>, 2020, 2023.
+# SPDX-FileCopyrightText: 2020, 2023, 2026 Yuri Chornoivan <yurchor@ukr.net>
 msgid ""
 msgstr ""
 "Project-Id-Version: geary mainline\n"
-"POT-Creation-Date: 2023-02-28 17:44+0000\n"
-"PO-Revision-Date: 2023-02-28 21:54+0200\n"
+"POT-Creation-Date: 2026-12-09 16:20+0000\n"
+"PO-Revision-Date: 2026-12-09 21:33+0200\n"
 "Last-Translator: Yuri Chornoivan <yurchor@ukr.net>\n"
 "Language-Team: Ukrainian <trans-uk@lists.fedoraproject.org>\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=4; plural=n==1 ? 3 : n%10==1 && n%100!=11 ? 0 : n"
-"%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
-"X-Generator: Lokalize 20.12.0\n"
+"Plural-Forms: nplurals=4; plural=n==1 ? 3 : n%10==1 && n%100!=11 ? 0 : n%10>="
+"2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
+"X-Generator: Lokalize 25.12.1\n"
 
 #. Put one translator per line, in the form NAME <EMAIL>, YEAR1, YEAR2
 msgctxt "_"
@@ -312,13 +312,17 @@ msgstr "Отримання підтримки"
 
 #. (itstool) path: section/p
 #: C/bugs.page:15
+#| msgid ""
+#| "If you are having trouble using Geary, please <link href=\"https://"
+#| "wiki.gnome.org/Apps/Geary/Contact\">get in touch</link> with the Geary "
+#| "community about the problem."
 msgid ""
-"If you are having trouble using Geary, please <link href=\"https://wiki."
-"gnome.org/Apps/Geary/Contact\">get in touch</link> with the Geary community "
-"about the problem."
+"If you are having trouble using Geary, please <link href=\"https://"
+"gitlab.gnome.org/GNOME/geary/-/wikis/Contact\">get in touch</link> with the "
+"Geary community about the problem."
 msgstr ""
-"Якщо у вас виникають проблеми у користуванні Geary, будь ласка, <link "
-"href=\"https://wiki.gnome.org/Apps/Geary/Contact\">зв'яжіться</link> зі "
+"Якщо у вас виникають проблеми у користуванні Geary, будь ласка, <link href=\""
+"https://gitlab.gnome.org/GNOME/geary/-/wikis/Contact\">зв'яжіться</link> зі "
 "спільнотою користувачів Geary щодо вашої проблеми."
 
 #. (itstool) path: section/title
@@ -328,13 +332,19 @@ msgstr "Як повідомити про вади"
 
 #. (itstool) path: section/p
 #: C/bugs.page:23
+#| msgid ""
+#| "If you suspect you have found a bug in Geary, please follow the <link "
+#| "href=\"https://wiki.gnome.org/Apps/Geary/ReportingABug\">bug reporting "
+#| "guidelines</link> so the problem can be diagnosed and fixed."
 msgid ""
 "If you suspect you have found a bug in Geary, please follow the <link "
-"href=\"https://wiki.gnome.org/Apps/Geary/ReportingABug\">bug reporting "
-"guidelines</link> so the problem can be diagnosed and fixed."
+"href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis/Reporting-Bugs-and-"
+"Requesting-Features\">bug reporting guidelines</link> so the problem can be "
+"diagnosed and fixed."
 msgstr ""
-"Якщо ви вважаєте, що виявили ваду у Geary, будь ласка, скористайтеся <link "
-"href=\"https://wiki.gnome.org/Apps/Geary/ReportingABug\">настановами щодо "
+"Якщо ви вважаєте, що виявили ваду у Geary, будь ласка, скористайтеся <link hr"
+"ef=\"https://gitlab.gnome.org/GNOME/geary/-/wikis/Reporting-Bugs-and-Requesti"
+"ng-Features\">настановами щодо "
 "звітування про вади</link>, щоб розробники могли виконати діагностику та "
 "виправлення вади."
 
@@ -415,60 +425,75 @@ msgstr ""
 
 #. (itstool) path: item/p
 #: C/contributing.page:16
+#| msgid ""
+#| "<link href=\"https://wiki.gnome.org/Apps/Geary/ReportingABug\">Bug "
+#| "reporting</link>—report new bugs or request new features"
 msgid ""
-"<link href=\"https://wiki.gnome.org/Apps/Geary/ReportingABug\">Bug "
-"reporting</link>—report new bugs or request new features"
+"<link href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis/Reporting-Bugs-and-"
+"Requesting-Features\">Bug reporting</link>—report new bugs or request new "
+"features"
 msgstr ""
-"<link href=\"https://wiki.gnome.org/Apps/Geary/ReportingABug\">Звітування "
+"<link href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis/Reporting-Bugs-and-"
+"Requesting-Features\">Звітування "
 "про вади</link> — повідомляйте про вади або надсилайте запити щодо нових "
 "можливостей"
 
 #. (itstool) path: item/p
 #: C/contributing.page:19
+#| msgid ""
+#| "<link href=\"https://wiki.gnome.org/Apps/Geary/Translating\">Translating</"
+#| "link>—translate Geary’s user interface and user manual into new languages"
 msgid ""
-"<link href=\"https://wiki.gnome.org/Apps/Geary/Translating\">Translating</"
-"link>—translate Geary’s user interface and user manual into new languages"
+"<link href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis/"
+"Translating\">Translating</link>—translate Geary’s user interface and user "
+"manual into new languages"
 msgstr ""
-"<link href=\"https://wiki.gnome.org/Apps/Geary/Translating\">Переклад</link> "
+"<link href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis/Translating\">Перек"
+"лад</link> "
 "— переклад інтерфейсу та підручника Geary різними мовами"
 
 #. (itstool) path: item/p
 #: C/contributing.page:20
+#| msgid ""
+#| "<link href=\"https://wiki.gnome.org/Apps/Geary/Development\">Development</"
+#| "link>—fix bugs and add new features"
 msgid ""
-"<link href=\"https://wiki.gnome.org/Apps/Geary/Development\">Development</"
-"link>—fix bugs and add new features"
+"<link href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis/"
+"Development\">Development</link>—fix bugs and add new features"
 msgstr ""
-"<link href=\"https://wiki.gnome.org/Apps/Geary/Development\">Написання "
+"<link href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis/Development\">Напис"
+"ання "
 "програмного коду</link> — виправлення вад та додавання нових можливостей"
 
 #. (itstool) path: page/p
 #: C/contributing.page:23
+#| msgid ""
+#| "See <link href=\"https://wiki.gnome.org/Apps/Geary/Contribute\">the wiki</"
+#| "link> for more information and options for contributing financially to "
+#| "Geary's development."
 msgid ""
-"See <link href=\"https://wiki.gnome.org/Apps/Geary/Contribute\">the wiki</"
+"See <link href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis\">the wiki</"
 "link> for more information and options for contributing financially to "
 "Geary's development."
 msgstr ""
 "Щоб дізнатися більше про можливості та варіанти фінансової підтримки "
-"розробки Geary, ознайомтеся зі <link href=\"https://wiki.gnome.org/Apps/"
-"Geary/Contribute\">сторінкою нашої вікі</link>."
+"розробки Geary, ознайомтеся зі <link href=\"https://gitlab.gnome.org/GNOME/ge"
+"ary/-/wikis\">сторінкою нашої вікі</link>."
 
 #. (itstool) path: info/title
 #: C/index.page:7
-#| msgid "Using Geary"
 msgctxt "link:trail"
 msgid "Geary"
 msgstr "Geary"
 
 #. (itstool) path: info/title
 #: C/index.page:8
-#| msgid "Using Geary"
 msgctxt "text"
 msgid "Geary"
 msgstr "Geary"
 
 #. (itstool) path: info/title
 #: C/index.page:9
-#| msgid "Using Geary"
 msgctxt "link"
 msgid "Geary"
 msgstr "Geary"
@@ -595,14 +620,18 @@ msgstr ""
 
 #. (itstool) path: page/p
 #: C/limits.page:17
+#| msgid ""
+#| "To learn more about the features we're working on and the future of "
+#| "Geary, please visit Geary's <link href=\"https://wiki.gnome.org/Apps/"
+#| "Geary\">wiki page</link>."
 msgid ""
 "To learn more about the features we're working on and the future of Geary, "
-"please visit Geary's <link href=\"https://wiki.gnome.org/Apps/Geary\">wiki "
-"page</link>."
+"please visit Geary's <link href=\"https://gitlab.gnome.org/GNOME/geary/-/"
+"wikis\">wiki page</link>."
 msgstr ""
 "Щоб дізнатися більше про можливості, над якими ми працюємо, та майбутнє "
-"Geary, будь ласка, відвідайте <link href=\"https://wiki.gnome.org/Apps/"
-"Geary\">сторінку вікі</link> Geary."
+"Geary, будь ласка, відвідайте <link href=\"https://gitlab.gnome.org/GNOME/gea"
+"ry/-/wikis\">сторінку вікі</link> Geary."
 
 #. (itstool) path: page/title
 #. (itstool) path: section/title
@@ -1105,7 +1134,6 @@ msgstr ""
 
 #. (itstool) path: td/p
 #: C/shortcuts.page:24
-#| msgid "Display this online help manual"
 msgid "Display this help manual"
 msgstr "Показати цей підручник"
 
