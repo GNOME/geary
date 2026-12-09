@@ -243,6 +243,7 @@ public class Application.MainWindow :
     private Components.InfoBar cert_problem_infobar;
     private Components.InfoBar auth_problem_infobar;
     private Components.ProblemReportInfoBar? service_problem_infobar = null;
+    private bool is_closing = false;
 
     /** Fired when the user requests an account status be retried. */
     public signal void retry_service_problem(Geary.ClientService.Status problem);
@@ -775,14 +776,14 @@ public class Application.MainWindow :
      * Returns true if none were open or the user approved closing
      * them.
      */
-    internal bool close_composer(bool should_prompt, bool is_shutdown = false) {
+    internal async bool close_composer(bool should_prompt,
+                                       bool is_shutdown = false) {
         bool closed = true;
         Composer.Widget? composer = this.conversation_viewer.current_composer;
-        //XXX GTK4
-        // if (composer != null &&
-        //     composer.conditional_close(should_prompt, is_shutdown) == CANCELLED) {
-        //     closed = false;
-        // }
+        if (composer != null &&
+            (yield composer.conditional_close(should_prompt, is_shutdown)) == CANCELLED) {
+            closed = false;
+        }
         return closed;
     }
 
@@ -1023,34 +1024,39 @@ public class Application.MainWindow :
     }
 
     public override bool close_request() {
-        // XXX GTK4 check if this doesn't close too early
-        if (close_composer(true, false)) {
-            this.sensitive = false;
-            this.select_folder.begin(
-                null,
-                false,
-                true,
-                (obj, res) => {
-                    this.select_folder.end(res);
-                    destroy();
+        if (!this.is_closing) {
+            this.is_closing = true;
+            this.close_composer.begin(true, false, (obj, res) => {
+                if (this.close_composer.end(res)) {
+                    this.window_width = this.default_width;
+                    this.window_height = this.default_height;
+
+                    if (this.application != null) {
+                        this.controller.account_available.disconnect(
+                            on_account_available
+                        );
+                        this.controller.account_unavailable.disconnect(
+                            on_account_unavailable
+                        );
+                    }
+                    this.update_ui_timeout.reset();
+
+                    this.sensitive = false;
+                    this.select_folder.begin(
+                        null,
+                        false,
+                        true,
+                        (obj, res) => {
+                            this.select_folder.end(res);
+                            destroy();
+                        }
+                    );
+                } else {
+                    this.is_closing = false;
                 }
-            );
+            });
         }
-
-        this.window_width = this.default_width;
-        this.window_height = this.default_height;
-
-        if (this.application != null) {
-            this.controller.account_available.disconnect(
-                on_account_available
-            );
-            this.controller.account_unavailable.disconnect(
-                on_account_unavailable
-            );
-        }
-        this.update_ui_timeout.reset();
-
-        return base.close_request();
+        return Gdk.EVENT_STOP;
     }
 
     public void add_toast(Adw.Toast toast) {
@@ -1807,7 +1813,7 @@ public class Application.MainWindow :
             // Close any open composer that is no longer visible
             if (this.has_composer &&
                 (this.is_folder_list_shown || this.is_conversation_list_shown)) {
-                close_composer(false, false);
+                close_composer.begin(false, false);
             }
         } else {
             if (selected > 0) {
