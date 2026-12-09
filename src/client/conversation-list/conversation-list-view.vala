@@ -68,8 +68,6 @@ public class ConversationList.View : Adw.Bin, Geary.BaseInterface {
         this.list.selected_rows_changed.connect(on_selected_rows_changed);
         this.list.row_activated.connect(on_row_activated);
 
-        this.list.set_header_func(header_func);
-
         this.scrolled_window.vadjustment.value_changed.connect(maybe_load_more);
         this.scrolled_window.vadjustment.value_changed.connect(update_visible_conversations);
 
@@ -98,13 +96,6 @@ public class ConversationList.View : Adw.Bin, Geary.BaseInterface {
     // -------
     //   UI
     // -------
-    private void header_func(Gtk.ListBoxRow row, Gtk.ListBoxRow? before) {
-        if (before != null) {
-            var sep = new Gtk.Separator(Gtk.Orientation.HORIZONTAL);
-            sep.show();
-            row.set_header(sep);
-        }
-    }
 
     /**
      * Updates the display of the received time on each list row.

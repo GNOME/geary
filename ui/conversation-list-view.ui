@@ -8,6 +8,9 @@
             <property name="name">conversation-list</property>
             <property name="selection-mode">single</property>
             <property name="activate-on-single-click">false</property>
+            <style>
+              <class name="navigation-sidebar"/>
+            </style>
 
             <child>
               <object class="GtkGestureClick">
