@@ -7,6 +7,7 @@
     <child>
       <object class="GtkBox" id="container">
         <property name="has-tooltip">True</property>
+        <property name="spacing">10</property>
         <child>
           <object class="GtkCheckButton" id="selected_button">
             <property name="accessible-role">presentation</property>
@@ -19,6 +20,7 @@
         <child>
           <object class="GtkBox" id="details">
             <property name="orientation">vertical</property>
+            <property name="spacing">2</property>
             <property name="baseline-position">top</property>
             <style>
               <class name="details"/>
@@ -66,8 +68,11 @@
           <object class="GtkBox" id="indicators">
             <property name="vexpand">True</property>
             <property name="orientation">vertical</property>
+            <property name="spacing">4</property>
+            <property name="halign">end</property>
              <child>
               <object class="GtkLabel" id="date">
+                <property name="halign">end</property>
                 <style>
                   <class name="date"/>
                   <class name="tertiary"/>

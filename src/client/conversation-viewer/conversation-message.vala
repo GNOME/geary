@@ -1471,8 +1471,8 @@ public class ConversationMessage : Gtk.Box, Geary.BaseInterface {
                 var menu_button = new Gtk.MenuButton();
                 menu_button.icon_name = "view-more-symbolic";
                 menu_button.menu_model = this.show_images_menu;
-                menu_button.halign = Gtk.Align.END;
-                menu_button.hexpand = true;
+                menu_button.valign = Gtk.Align.CENTER;
+                menu_button.add_css_class("flat");
 
                 this.remote_images_info_bar.get_action_area().append(menu_button);
             } else {
