@@ -33,6 +33,8 @@ public class Composer.Window : Gtk.ApplicationWindow, Container {
     /** {@inheritDoc} */
     internal Widget composer { get; set; }
 
+    private bool is_closing = false;
+
 
     public Window(Widget composer, Application.Client application) {
         Object(application: application);
@@ -69,6 +71,7 @@ public class Composer.Window : Gtk.ApplicationWindow, Container {
     /** {@inheritDoc} */
     public new void close() {
         this.child = null;
+        destroy();
     }
 
     public override void show() {
@@ -114,13 +117,21 @@ public class Composer.Window : Gtk.ApplicationWindow, Container {
         // don't check with the composer if it has already been
         // removed from the container.
         Widget? child = get_child() as Widget;
-        bool ret = Gdk.EVENT_PROPAGATE;
-        // XXX GTK4 - This is now an async method, I'm not sure we can still stop htis?
-        // if (child != null &&
-        //     child.conditional_close(true) == CANCELLED) {
-        //     ret = Gdk.EVENT_STOP;
-        // }
-        return ret;
+        if (child != null) {
+            if (!this.is_closing) {
+                this.is_closing = true;
+                child.conditional_close.begin(true, false, (obj, res) => {
+                    var status = child.conditional_close.end(res);
+                    this.is_closing = false;
+                    if (status != CANCELLED &&
+                        (get_child() == null || status == READY)) {
+                        destroy();
+                    }
+                });
+            }
+            return Gdk.EVENT_STOP;
+        }
+        return Gdk.EVENT_PROPAGATE;
     }
 
 }

@@ -798,12 +798,12 @@ public class Composer.Widget : Adw.Bin, Geary.BaseInterface {
                         _("Do you want to keep or discard this draft message?"),
                         null);
                     dialog.add_response("cancel", _("_Cancel"));
-                    dialog.add_response("keep", _("_Keep"));
                     dialog.add_response("discard", _("_Discard"));
+                    dialog.add_response("keep", _("_Keep"));
                     dialog.default_response = "keep";
                     dialog.close_response = "cancel";
-                    if (is_shutdown)
-                        dialog.set_response_appearance("discard", DESTRUCTIVE);
+                    dialog.set_response_appearance("discard", DESTRUCTIVE);
+                    dialog.set_response_appearance("keep", SUGGESTED);
                     string response = yield dialog.choose(this.container.top_window, null);
                     if (response == "cancel") {
                         status = CANCELLED;
@@ -822,6 +822,7 @@ public class Composer.Widget : Adw.Bin, Geary.BaseInterface {
                     dialog.add_response("cancel", _("_Cancel"));
                     dialog.add_response("discard", _("_Discard"));
                     dialog.close_response = "cancel";
+                    dialog.set_response_appearance("discard", DESTRUCTIVE);
                     string response = yield dialog.choose(this.container.top_window, null);
                     if (response == "discard") {
                         this.discard_and_close.begin();
