@@ -365,18 +365,6 @@ internal class Accounts.EditorServersPane : EditorPane, AccountPane, CommandPane
             });
     }
 
-    //XXX GTK4 we don't have a cancel button anymore
-#if 0
-    [GtkCallback]
-    private void on_cancel_button_clicked() {
-        if (this.is_operation_running) {
-            cancel_operation();
-        } else {
-            this.editor.pop_pane();
-        }
-    }
-#endif
-
     private void action_apply(string action_name, Variant? param) {
         this.save.begin(this.op_cancellable);
     }
