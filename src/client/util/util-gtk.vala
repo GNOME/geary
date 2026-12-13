@@ -16,17 +16,6 @@ namespace Util.Gtk {
     public const int PROGRESS_PULSE_TIMEOUT_MSEC = 250;
 
     /**
-     * Given an HTML-style color spec, parses the color and sets it to
-     * the source RGB of the Cairo context. (Borrowed from Shotwell.)
-     */
-    public void set_source_color_from_string(Cairo.Context ctx, string spec) {
-        Gdk.RGBA rgba = Gdk.RGBA();
-        if (!rgba.parse(spec))
-            error("Can't parse color %s", spec);
-        ctx.set_source_rgb(rgba.red, rgba.green, rgba.blue);
-    }
-
-    /**
      * Returns whether the close button is at the end of the headerbar.
      */
     bool close_button_at_end() {
