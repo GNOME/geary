@@ -67,7 +67,6 @@ client_vala_sources = files(
   'components/components-validator.vala',
   'components/components-validator-group.vala',
   'components/components-web-view.vala',
-  'components/count-badge.vala',
   'components/folder-popover.vala',
   'components/folder-popover-row.vala',
   'components/monitored-progress-bar.vala',
@@ -134,7 +133,6 @@ client_vala_sources = files(
 
   'sidebar/sidebar-branch.vala',
   'sidebar/sidebar-common.vala',
-  'sidebar/sidebar-count-cell-renderer.vala',
   'sidebar/sidebar-entry.vala',
   'sidebar/sidebar-tree.vala',
 

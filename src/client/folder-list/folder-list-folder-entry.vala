@@ -7,7 +7,6 @@
 // A folder of any type in the folder list.
 public class FolderList.FolderEntry :
     FolderList.AbstractFolderEntry,
-    Sidebar.InternalDropTargetEntry,
     Sidebar.EmphasizableEntry {
 
 
@@ -79,34 +78,6 @@ public class FolderList.FolderEntry :
         this.has_new = has_new;
         entry_changed();
     }
-
-    //XXX GTK4 I have no idea yet
-#if 0
-    public bool internal_drop_received(Sidebar.Tree parent,
-                                       Gdk.DragContext context,
-                                       Gtk.SelectionData data) {
-        var handled = false;
-        var folders = parent as FolderList.Tree;
-        if (folders != null) {
-            switch (context.get_selected_action()) {
-            case MOVE:
-                folders.move_conversation(folder);
-                handled = true;
-                break;
-
-            case COPY:
-                folders.copy_conversation(folder);
-                handled = true;
-                break;
-
-            default:
-                // noop
-                break;
-            }
-        }
-        return handled;
-    }
-#endif
 
     public override int get_count() {
         switch (this.context.displayed_count) {

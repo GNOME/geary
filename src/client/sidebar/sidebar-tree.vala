@@ -4,77 +4,190 @@
  * (version 2.1 or later).  See the COPYING file in this distribution.
  */
 
-public class Sidebar.Tree : Gtk.TreeView {
-    public const int ICON_SIZE = 16;
+public class Sidebar.Tree : Adw.Bin {
 
-    // Only one ExternalDropHandler can be registered with the Tree; it's responsible for completing
-    // the "drag-data-received" signal properly.
-    public delegate void ExternalDropHandler(Gtk.DropTarget context, Sidebar.Entry? entry);
-
-    private class EntryWrapper : Object {
+    private class TreeNode : GLib.Object {
+        public Sidebar.Branch branch;
         public Sidebar.Entry entry;
-        public Gtk.TreeRowReference row;
+        public GLib.ListStore children = new GLib.ListStore(typeof(TreeNode));
 
-        public EntryWrapper(Gtk.TreeModel model, Sidebar.Entry entry, Gtk.TreePath path) {
+        public signal void updated();
+
+        public TreeNode(Sidebar.Branch branch, Sidebar.Entry entry) {
+            this.branch = branch;
             this.entry = entry;
-            this.row = new Gtk.TreeRowReference(model, path);
+            this.entry.entry_changed.connect(on_entry_changed);
         }
 
-        public Gtk.TreePath get_path() {
-            return row.get_path();
+        public void disconnect_entry() {
+            this.entry.entry_changed.disconnect(on_entry_changed);
         }
 
-        public Gtk.TreeIter get_iter() {
-            Gtk.TreeIter iter;
-            bool valid = row.get_model().get_iter(out iter, get_path());
-            assert(valid);
-
-            return iter;
+        private void on_entry_changed() {
+            updated();
         }
     }
 
-    private class RootWrapper : EntryWrapper {
-        public int root_position;
+    private class BranchInfo : GLib.Object {
+        public Sidebar.Branch branch;
+        public int position;
+        public TreeNode root_node;
+        public bool expanded_initially = false;
 
-        public RootWrapper(Gtk.TreeModel model, Sidebar.Entry entry, Gtk.TreePath path, int root_position) {
-            base (model, entry, path);
-
-            this.root_position = root_position;
+        public BranchInfo(Sidebar.Branch branch, int position, TreeNode root_node) {
+            this.branch = branch;
+            this.position = position;
+            this.root_node = root_node;
         }
     }
 
-    private enum Columns {
-        NAME,
-        TOOLTIP,
-        WRAPPER,
-        ICON,
-        COUNTER,
-        N_COLUMNS
+    private class RowWidget : Gtk.Box {
+        public Gtk.TreeExpander expander;
+        public Gtk.Image icon;
+        public Gtk.Label label;
+        public Gtk.Label count_badge;
+
+        public signal void clicked(Gtk.TreeListRow row, TreeNode node);
+
+        private TreeNode? bound_node = null;
+        private Gtk.TreeListRow? bound_row = null;
+        private ulong updated_handler = 0;
+        private ulong children_handler = 0;
+
+        public RowWidget() {
+            Object(orientation: Gtk.Orientation.HORIZONTAL, spacing: 0);
+
+            var content = new Gtk.Box(Gtk.Orientation.HORIZONTAL, 8);
+            content.hexpand = true;
+
+            var click = new Gtk.GestureClick();
+            click.button = Gdk.BUTTON_PRIMARY;
+            click.released.connect((n_press, x, y) => {
+                if (this.bound_row != null && this.bound_node != null) {
+                    clicked(this.bound_row, this.bound_node);
+                }
+            });
+            content.add_controller(click);
+
+            this.icon = new Gtk.Image();
+            this.icon.pixel_size = 16;
+            content.append(this.icon);
+
+            this.label = new Gtk.Label(null);
+            this.label.hexpand = true;
+            this.label.xalign = 0;
+            this.label.ellipsize = Pango.EllipsizeMode.END;
+            content.append(this.label);
+
+            this.count_badge = new Gtk.Label(null);
+            this.count_badge.valign = Gtk.Align.CENTER;
+            this.count_badge.add_css_class("count-badge");
+            this.count_badge.add_css_class("numeric");
+            content.append(this.count_badge);
+
+            this.expander = new Gtk.TreeExpander();
+            this.expander.hexpand = true;
+            this.expander.indent_for_icon = false;
+            this.expander.child = content;
+            append(this.expander);
+        }
+
+        public void bind(Gtk.TreeListRow row, TreeNode node) {
+            unbind();
+            this.bound_row = row;
+            this.bound_node = node;
+            this.expander.list_row = row;
+            update_from_node();
+            this.updated_handler = node.updated.connect(update_from_node);
+            this.children_handler = node.children.items_changed.connect(() => {
+                update_expander_visibility();
+            });
+        }
+
+        public void unbind() {
+            if (this.bound_node != null) {
+                if (this.updated_handler != 0) {
+                    this.bound_node.disconnect(this.updated_handler);
+                    this.updated_handler = 0;
+                }
+                if (this.children_handler != 0) {
+                    this.bound_node.children.disconnect(this.children_handler);
+                    this.children_handler = 0;
+                }
+                this.bound_node = null;
+            }
+            this.bound_row = null;
+            this.expander.list_row = null;
+        }
+
+        private void update_from_node() {
+            if (this.bound_node == null) {
+                return;
+            }
+
+            Sidebar.Entry entry = this.bound_node.entry;
+            bool is_header = (entry is Sidebar.Header);
+
+            if (is_header) {
+                add_css_class("sidebar-header");
+            } else {
+                remove_css_class("sidebar-header");
+            }
+
+            string? icon_name = is_header ? null : entry.get_sidebar_icon();
+            if (icon_name != null && icon_name != "") {
+                this.icon.icon_name = icon_name;
+                this.icon.visible = true;
+            } else {
+                this.icon.icon_name = null;
+                this.icon.visible = false;
+            }
+
+            this.label.label = entry.get_sidebar_name();
+
+            bool emphasized = false;
+            var emphasizable = entry as Sidebar.EmphasizableEntry;
+            if (emphasizable != null) {
+                emphasized = emphasizable.is_emphasized();
+            }
+            if (emphasized || is_header) {
+                this.label.add_css_class("sidebar-emphasized");
+            } else {
+                this.label.remove_css_class("sidebar-emphasized");
+            }
+
+            string? tooltip = entry.get_sidebar_tooltip();
+            this.tooltip_text = (tooltip != null && tooltip != "") ? tooltip : null;
+
+            int count = entry.get_count();
+            if (count > 0) {
+                this.count_badge.label = count.to_string();
+                this.count_badge.visible = true;
+            } else {
+                this.count_badge.visible = false;
+            }
+
+            update_expander_visibility();
+        }
+
+        private void update_expander_visibility() {
+            if (this.bound_node != null) {
+                this.expander.hide_expander = (this.bound_node.children.get_n_items() == 0);
+            }
+        }
     }
 
-    private Gtk.TreeStore store = new Gtk.TreeStore(Columns.N_COLUMNS,
-        typeof (string),            // NAME
-        typeof (string?),           // TOOLTIP
-        typeof (EntryWrapper),      // WRAPPER
-        typeof (string?),           // ICON
-        typeof (int)                // COUNTER
-    );
+    private Gtk.ListView list_view;
+    private GLib.ListStore root_model;
+    private Gtk.TreeListModel tree_model;
+    private Gtk.SingleSelection selection;
 
-    private Gtk.IconTheme? icon_theme;
-    private Gtk.TreeViewColumn text_column;
-    private Gtk.CellRendererText text_renderer;
-    private unowned ExternalDropHandler drop_handler;
-    private Gtk.Entry? text_entry = null;
-    private Gee.HashMap<Sidebar.Entry, EntryWrapper> entry_map =
-        new Gee.HashMap<Sidebar.Entry, EntryWrapper>();
-    private Gee.HashMap<Sidebar.Branch, int> branches = new Gee.HashMap<Sidebar.Branch, int>();
-    private int editing_disabled = 0;
+    private Gee.HashMap<Sidebar.Branch, BranchInfo> branches =
+        new Gee.HashMap<Sidebar.Branch, BranchInfo>();
+    private Gee.HashMap<Sidebar.Entry, TreeNode> entry_map =
+        new Gee.HashMap<Sidebar.Entry, TreeNode>();
+
     private bool mask_entry_selected_signal = false;
-    private weak EntryWrapper? selected_wrapper = null;
-    private Gtk.PopoverMenu? default_context_menu = null;
-    private bool is_internal_drag_in_progress = false;
-    private Sidebar.Entry? internal_drag_source_entry = null;
-    private Gtk.TreeRowReference? old_path_ref = null;
 
     public signal void entry_selected(Sidebar.SelectableEntry selectable);
 
@@ -89,992 +202,488 @@ public class Sidebar.Tree : Gtk.TreeView {
     public signal void branch_shown(Sidebar.Branch branch, bool shown);
 
     public Tree(Gdk.ContentFormats formats, Gdk.DragAction actions, Gtk.IconTheme? theme = null) {
-        set_model(store);
-        icon_theme = theme;
-        add_css_class("navigation-sidebar");
+        this.root_model = new GLib.ListStore(typeof(TreeNode));
+        this.tree_model = new Gtk.TreeListModel(
+            this.root_model,
+            false,
+            false,
+            create_child_model
+        );
+        this.selection = new Gtk.SingleSelection(this.tree_model);
+        this.selection.autoselect = false;
+        this.selection.can_unselect = true;
+        this.selection.notify["selected"].connect(on_selection_changed);
 
-        text_column = new Gtk.TreeViewColumn();
-        text_column.set_expand(true);
-        Gtk.CellRendererPixbuf icon_renderer = new Gtk.CellRendererPixbuf();
-        text_column.pack_start(icon_renderer, false);
-        text_column.add_attribute(icon_renderer, "icon_name", Columns.ICON);
-        text_column.set_cell_data_func(icon_renderer, icon_renderer_function);
-        text_renderer = new Gtk.CellRendererText();
-        text_renderer.ellipsize = Pango.EllipsizeMode.END;
-        text_renderer.editing_canceled.connect(on_editing_canceled);
-        text_renderer.editing_started.connect(on_editing_started);
-        text_column.pack_start(text_renderer, true);
-        text_column.add_attribute(text_renderer, "markup", Columns.NAME);
-        append_column(text_column);
+        var factory = new Gtk.SignalListItemFactory();
+        factory.setup.connect(on_factory_setup);
+        factory.bind.connect(on_factory_bind);
+        factory.unbind.connect(on_factory_unbind);
 
-        // Count column.
-        Gtk.TreeViewColumn end_column = new Gtk.TreeViewColumn();
-        SidebarCountCellRenderer unread_renderer = new SidebarCountCellRenderer();
-        end_column.set_cell_data_func(unread_renderer, counter_renderer_function);
-        end_column.pack_start(unread_renderer, false);
-        end_column.add_attribute(unread_renderer, "counter", Columns.COUNTER);
-        append_column(end_column);
+        this.list_view = new Gtk.ListView(this.selection, factory);
+        this.list_view.add_css_class("navigation-sidebar");
+        this.list_view.add_css_class("geary-sidebar");
+        this.list_view.activate.connect(on_list_activate);
 
-        set_headers_visible(false);
-        set_enable_search(false);
-        set_reorderable(false);
-        set_enable_tree_lines(false);
-        set_grid_lines(Gtk.TreeViewGridLines.NONE);
-        set_tooltip_column(Columns.TOOLTIP);
-
-        Gtk.TreeSelection selection = get_selection();
-        selection.set_mode(Gtk.SelectionMode.BROWSE);
-        selection.set_select_function(on_selection);
-
-        // It Would Be Nice if the target entries and actions were gleaned by querying each
-        // Sidebar.Entry as it was added, but that's a tad too complicated for our needs
-        // currently
-        enable_model_drag_dest(formats, actions);
-
-        // Drag source removed as per http://redmine.yorba.org/issues/4701
-        //
-        // Reason: this isn't working correctly (Sidebar.InternalDragSourceEntry should be
-        // the trigger for enable dragging, but that doesn't work anymore).  It looks like
-        // the entire mechanism shifted somehow under GTK 3; see Gtk.TreeDragSource and
-        // Gtk.TreeDragDest for more information on how Sidebar should implement this
-        // properly
-
-        this.drop_handler = drop_handler;
-
-        Gtk.DragSource drag_source = new Gtk.DragSource();
-        drag_source.drag_begin.connect(on_drag_source_begin);
-        drag_source.drag_end.connect(on_drag_source_end);
-        drag_source.prepare.connect(on_drag_source_prepare);
-        add_controller(drag_source);
-
-        //XXX GTK4 - need to figure out the params still
-        Gtk.DropTarget drop_target = new Gtk.DropTarget(Type.INVALID, Gdk.DragAction.COPY | Gdk.DragAction.MOVE);
-        drop_target.enter.connect(on_drop_target_enter);
-        add_controller(drop_target);
-
-        var key_controller = new Gtk.EventControllerKey();
-        key_controller.key_pressed.connect(on_key_pressed);
-        add_controller(key_controller);
-        var click_gesture = new Gtk.GestureClick();
-        click_gesture.pressed.connect(on_button_pressed);
-        add_controller(click_gesture);
+        this.child = this.list_view;
     }
 
-    ~Tree() {
-        text_renderer.editing_canceled.disconnect(on_editing_canceled);
-        text_renderer.editing_started.disconnect(on_editing_started);
-    }
-
-    public void icon_renderer_function(Gtk.CellLayout layout, Gtk.CellRenderer renderer, Gtk.TreeModel model, Gtk.TreeIter iter) {
-        EntryWrapper? wrapper = get_wrapper_at_iter(iter);
-        if (wrapper == null) {
-            return;
-        }
-        renderer.visible = !(wrapper.entry is Sidebar.Header);
-    }
-
-    public void counter_renderer_function(Gtk.CellLayout layout, Gtk.CellRenderer renderer, Gtk.TreeModel model, Gtk.TreeIter iter) {
-        EntryWrapper? wrapper = get_wrapper_at_iter(iter);
-        if (wrapper == null) {
-            return;
-        }
-        var counter_renderer = renderer as SidebarCountCellRenderer;
-        renderer.visible = counter_renderer != null && counter_renderer.counter > 0;
-    }
-
-    private void on_drag_source_begin(Gtk.DragSource drag_source, Gdk.Drag drag) {
-        this.is_internal_drag_in_progress = true;
-    }
-
-    private void on_drag_source_end(Gtk.DragSource drag_source, Gdk.Drag drag, bool delete_data) {
-        this.is_internal_drag_in_progress = false;
-        this.internal_drag_source_entry = null;
-    }
-
-    private Gdk.DragAction on_drop_target_enter(Gtk.DropTarget drop_target, double x, double y) {
-        if (this.is_internal_drag_in_progress && this.internal_drag_source_entry == null) {
-            Gtk.TreePath? path;
-            Gtk.TreeViewDropPosition position;
-            get_dest_row_at_pos((int) x, (int) y, out path, out position);
-
-            if (path != null) {
-                EntryWrapper wrapper = get_wrapper_at_path(path);
-                if (wrapper != null) {
-                    this.internal_drag_source_entry = wrapper.entry;
-                    return Gdk.DragAction.COPY | Gdk.DragAction.MOVE;
-                }
-            }
-        }
-
-        return 0;
-    }
-
-    private bool has_wrapper(Sidebar.Entry entry) {
-        return entry_map.has_key(entry);
-    }
-
-    private EntryWrapper? get_wrapper(Sidebar.Entry entry) {
-        EntryWrapper? wrapper = entry_map.get(entry);
-        if (wrapper == null)
-            debug("Entry %s not found in sidebar", entry.to_string());
-
-        return wrapper;
-    }
-
-    private EntryWrapper? get_wrapper_at_iter(Gtk.TreeIter iter) {
-        Value val;
-        store.get_value(iter, Columns.WRAPPER, out val);
-
-        EntryWrapper? wrapper = (EntryWrapper?) val;
-        if (wrapper == null)
-            message("No entry found in sidebar at %s", store.get_path(iter).to_string());
-
-        return wrapper;
-    }
-
-    private EntryWrapper? get_wrapper_at_path(Gtk.TreePath path) {
-        Gtk.TreeIter iter;
-        if (!store.get_iter(out iter, path)) {
-            message("No entry found in sidebar at %s", path.to_string());
-
-            return null;
-        }
-
-        return get_wrapper_at_iter(iter);
-    }
-
-    public void set_default_context_menu(Gtk.PopoverMenu context_menu) {
-        this.default_context_menu = context_menu;
-    }
-
-    // Note that this method will result in the "entry-selected" signal to fire if mask_signal
-    // is set to false.
-    public bool place_cursor(Sidebar.Entry entry, bool mask_signal) {
-        if (!expand_to_entry(entry))
-            return false;
-
-        EntryWrapper? wrapper = get_wrapper(entry);
-        if (wrapper == null)
-            return false;
-
-        get_selection().select_path(wrapper.get_path());
-
-        mask_entry_selected_signal = mask_signal;
-        set_cursor(wrapper.get_path(), null, false);
-        mask_entry_selected_signal = false;
-
-        return scroll_to_entry(entry);
-    }
-
-    public bool is_selected(Sidebar.Entry entry) {
-        EntryWrapper? wrapper = get_wrapper(entry);
-
-        // Even though get_selection() does not report its return type as nullable, it can be null
-        // if the window has been destroyed.
-        Gtk.TreeSelection selection = get_selection();
-        if (selection == null)
-            return false;
-
-        return (wrapper != null) ? selection.path_is_selected(wrapper.get_path()) : false;
-    }
-
-    public bool is_any_selected() {
-        return get_selection().count_selected_rows() != 0;
-    }
-
-    private Gtk.TreePath? get_selected_path() {
-        Gtk.TreeModel model;
-        Gtk.TreeSelection? selection = get_selection();
-        if (selection == null){
-            return null;
-        }
-        GLib.List<Gtk.TreePath> rows = selection.get_selected_rows(out model);
-        assert(rows.length() == 0 || rows.length() == 1);
-
-        return rows.length() != 0 ? rows.nth_data(0) : null;
-    }
-
-    private string get_name_for_entry(Sidebar.Entry entry) {
-        string name = Geary.HTML.escape_markup(entry.get_sidebar_name());
-
-        Sidebar.EmphasizableEntry? emphasizable_entry = entry as Sidebar.EmphasizableEntry;
-        if (emphasizable_entry != null && emphasizable_entry.is_emphasized())
-            name = "<b>%s</b>".printf(name);
-
-        return name;
+    public override bool grab_focus() {
+        return this.list_view.grab_focus();
     }
 
     public virtual bool accept_cursor_changed() {
         return true;
     }
 
-    public override void row_activated(Gtk.TreePath path, Gtk.TreeViewColumn? column) {
-      if (column != text_column)
-        return;
-
-      EntryWrapper? wrapper = get_wrapper_at_path(path);
-      if (wrapper != null) {
-          Sidebar.SelectableEntry? selectable = wrapper.entry as Sidebar.SelectableEntry;
-          if (selectable != null)
-              entry_activated(selectable);
-          else
-              toggle_branch_expansion (path);
-      }
-    }
-
-    public override void cursor_changed() {
-        Gtk.TreePath? path = get_selected_path();
-        if (path == null) {
-            if (base.cursor_changed != null)
-                base.cursor_changed();
-            return;
-        }
-
-        EntryWrapper? wrapper = get_wrapper_at_path(path);
-
-        if (selected_wrapper != wrapper) {
-            EntryWrapper old_wrapper = selected_wrapper;
-            selected_wrapper = wrapper;
-
-            if (editing_disabled == 0 && wrapper != null && wrapper.entry is Sidebar.RenameableEntry)
-                text_renderer.editable = ((Sidebar.RenameableEntry) wrapper.entry).is_user_renameable();
-
-            if (wrapper != null && !mask_entry_selected_signal) {
-                Sidebar.SelectableEntry? selectable = wrapper.entry as Sidebar.SelectableEntry;
-                if (selectable != null) {
-                    if (accept_cursor_changed()) {
-                        entry_selected(selectable);
-                    } else {
-                        place_cursor(old_wrapper.entry, true);
-                    }
-                }
-            }
-        }
-
-        if (base.cursor_changed != null)
-            base.cursor_changed();
-    }
-
-    public void disable_editing() {
-        if (editing_disabled++ == 0)
-            text_renderer.editable = false;
-    }
-
-    public void enable_editing() {
-        Gtk.TreePath? path = get_selected_path();
-        if (path != null && editing_disabled > 0 && --editing_disabled == 0) {
-            EntryWrapper? wrapper = get_wrapper_at_path(path);
-            if (wrapper != null && (wrapper.entry is Sidebar.RenameableEntry))
-                text_renderer.editable = ((Sidebar.RenameableEntry) wrapper.entry).
-                    is_user_renameable();
-        }
-    }
-
-    private void toggle_branch_expansion(Gtk.TreePath path) {
-        if (is_row_expanded(path))
-            collapse_row(path);
-        else
-            expand_row(path, false);
-    }
-
-    public bool expand_to_entry(Sidebar.Entry entry) {
-        EntryWrapper? wrapper = get_wrapper(entry);
-        if (wrapper == null)
-            return false;
-
-        expand_to_path(wrapper.get_path());
-
-        return true;
-    }
-
-    public void expand_to_first_child(Sidebar.Entry entry) {
-        EntryWrapper? wrapper = get_wrapper(entry);
-        if (wrapper == null)
-            return;
-
-        Gtk.TreePath path = wrapper.get_path();
-
-        Gtk.TreeIter iter;
-        while (store.get_iter(out iter, path)) {
-            if (!store.iter_has_child(iter))
-                break;
-
-            path.down();
-        }
-
-        expand_to_path(path);
-    }
-
     public bool has_branch(Sidebar.Branch branch) {
-        return branches.has_key(branch);
+        return this.branches.has_key(branch);
+    }
+
+    public int get_position_for_branch(Sidebar.Branch branch) {
+        BranchInfo? info = this.branches.get(branch);
+        return (info != null) ? info.position : -1;
     }
 
     public void graft(Sidebar.Branch branch, int position) {
-        assert(!branches.has_key(branch));
+        assert(!has_branch(branch));
 
-        branches.set(branch, position);
-
-        if (branch.get_show_branch()) {
-            associate_branch(branch);
-
-            if (branch.is_startup_expand_to_first_child())
-                expand_to_first_child(branch.get_root());
-
-            if (branch.is_startup_open_grouping())
-                expand_to_entry(branch.get_root());
-        }
+        TreeNode root_node = create_node_recursive(branch, branch.get_root());
+        var info = new BranchInfo(branch, position, root_node);
+        this.branches.set(branch, info);
 
         branch.entry_added.connect(on_branch_entry_added);
         branch.entry_removed.connect(on_branch_entry_removed);
         branch.entry_moved.connect(on_branch_entry_moved);
         branch.entry_reparented.connect(on_branch_entry_reparented);
         branch.children_reordered.connect(on_branch_children_reordered);
-        branch.show_branch.connect(on_show_branch);
+        branch.show_branch.connect(on_branch_shown);
+
+        if (branch.get_show_branch()) {
+            insert_branch_root(info);
+            maybe_initial_expand(info);
+        }
 
         branch_added(branch);
     }
 
-    public int get_position_for_branch(Sidebar.Branch branch) {
-        if (branches.has_key(branch))
-            return branches.get(branch);
-
-        return int.MIN;
-    }
-
-    // This is used to associate a known branch with the TreeView.
-    private void associate_branch(Sidebar.Branch branch) {
-        assert(branches.has_key(branch));
-
-        int position = branches.get(branch);
-
-        Gtk.TreeIter? insertion_iter = null;
-
-        // search current roots for insertion point
-        Gtk.TreeIter iter;
-        bool found = store.get_iter_first(out iter);
-        while (found) {
-            RootWrapper? root_wrapper = get_wrapper_at_iter(iter) as RootWrapper;
-            assert(root_wrapper != null);
-
-            if (position < root_wrapper.root_position) {
-                store.insert_before(out insertion_iter, null, iter);
-
-                break;
-            }
-
-            found = store.iter_next(ref iter);
-        }
-
-        // if not found, append
-        if (insertion_iter == null)
-            store.append(out insertion_iter, null);
-
-        associate_wrapper(insertion_iter,
-            new RootWrapper(store, branch.get_root(), store.get_path(insertion_iter), position));
-
-        // mirror the branch's initial contents from below the root down, let the signals handle
-        // future work
-        associate_children(branch, branch.get_root(), insertion_iter);
-    }
-
-    private void associate_children(Sidebar.Branch branch, Sidebar.Entry parent,
-        Gtk.TreeIter parent_iter) {
-        Gee.List<Sidebar.Entry>? children = branch.get_children(parent);
-        if (children == null)
-            return;
-
-        foreach (Sidebar.Entry child in children) {
-            Gtk.TreeIter append_iter;
-            store.append(out append_iter, parent_iter);
-
-            associate_entry(append_iter, child);
-            associate_children(branch, child, append_iter);
-        }
-    }
-
-    private void associate_entry(Gtk.TreeIter assoc_iter, Sidebar.Entry entry) {
-        associate_wrapper(assoc_iter, new EntryWrapper(store, entry, store.get_path(assoc_iter)));
-    }
-
-    private void associate_wrapper(Gtk.TreeIter assoc_iter, EntryWrapper wrapper) {
-        Sidebar.Entry entry = wrapper.entry;
-
-        assert(!entry_map.has_key(entry));
-        entry_map.set(entry, wrapper);
-
-        store.set(
-            assoc_iter,
-            Columns.WRAPPER, wrapper,
-            Columns.ICON, entry.get_sidebar_icon(),
-            Columns.NAME, get_name_for_entry(entry),
-            Columns.TOOLTIP, entry.get_sidebar_tooltip() != null ?
-                Geary.HTML.escape_markup(entry.get_sidebar_tooltip()) : null,
-            Columns.COUNTER, entry.get_count()
-        );
-        entry.entry_changed.connect(on_entry_changed);
-        entry.grafted(this);
-    }
-
-    private EntryWrapper reparent_wrapper(Gtk.TreeIter new_iter, EntryWrapper current_wrapper) {
-        Sidebar.Entry entry = current_wrapper.entry;
-
-        bool removed = entry_map.unset(entry);
-        assert(removed);
-
-        var new_wrapper = new EntryWrapper(store, entry, store.get_path(new_iter));
-        this.entry_map.set(entry, new_wrapper);
-        this.store.set(
-            new_iter,
-            Columns.WRAPPER, new_wrapper,
-            Columns.ICON, entry.get_sidebar_icon(),
-            Columns.NAME, get_name_for_entry(entry),
-            Columns.TOOLTIP, entry.get_sidebar_tooltip() != null ?
-                Geary.HTML.escape_markup(entry.get_sidebar_tooltip()) : null,
-            Columns.COUNTER, entry.get_count()
-        );
-        return new_wrapper;
-    }
-
-    protected void prune_all() {
-        while (branches.keys.size > 0) {
-            Gee.Iterator<Sidebar.Branch> iterator = branches.keys.iterator();
-            if (!iterator.next())
-                break;
-
-            prune(iterator.get());
-        }
-    }
-
     public void prune(Sidebar.Branch branch) {
-        assert(branches.has_key(branch));
-
-        if (has_wrapper(branch.get_root()))
-            disassociate_branch(branch);
+        BranchInfo? info = this.branches.get(branch);
+        if (info == null) {
+            return;
+        }
 
         branch.entry_added.disconnect(on_branch_entry_added);
         branch.entry_removed.disconnect(on_branch_entry_removed);
         branch.entry_moved.disconnect(on_branch_entry_moved);
         branch.entry_reparented.disconnect(on_branch_entry_reparented);
         branch.children_reordered.disconnect(on_branch_children_reordered);
-        branch.show_branch.disconnect(on_show_branch);
+        branch.show_branch.disconnect(on_branch_shown);
 
-        bool removed = branches.unset(branch);
-        assert(removed);
+        remove_branch_root(info);
+        destroy_node_recursive(info.root_node);
+        this.branches.unset(branch);
 
         branch_removed(branch);
     }
 
-    private void disassociate_branch(Sidebar.Branch branch) {
-        RootWrapper? root_wrapper = get_wrapper(branch.get_root()) as RootWrapper;
-        assert(root_wrapper != null);
-
-        disassociate_wrapper_and_signal(root_wrapper, false);
+    public bool is_selected(Sidebar.Entry entry) {
+        TreeNode? node = this.entry_map.get(entry);
+        if (node == null) {
+            return false;
+        }
+        Gtk.TreeListRow? selected_row = this.selection.selected_item as Gtk.TreeListRow;
+        return (selected_row != null && selected_row.item == node);
     }
 
-    // A wrapper for disassociate_wrapper() (?!?) that fires the "selected-entry-removed" signal if
-    // condition exists
-    private void disassociate_wrapper_and_signal(EntryWrapper wrapper, bool only_children) {
-        bool selected = is_selected(wrapper.entry);
+    public bool place_cursor(Sidebar.Entry entry, bool mask_signal) {
+        TreeNode? node = this.entry_map.get(entry);
+        if (node == null) {
+            return false;
+        }
 
-        disassociate_wrapper(wrapper, only_children);
+        expand_ancestors(node.branch, entry);
 
-        if (selected) {
-            Sidebar.SelectableEntry? selectable = wrapper.entry as Sidebar.SelectableEntry;
-            assert(selectable != null);
+        uint pos;
+        if (!find_position_for_node(node, out pos)) {
+            return false;
+        }
 
-            selected_entry_removed(selectable);
+        this.mask_entry_selected_signal = mask_signal;
+        this.selection.selected = pos;
+        this.mask_entry_selected_signal = false;
+        return true;
+    }
+
+    public void unselect_all() {
+        this.mask_entry_selected_signal = true;
+        this.selection.selected = Gtk.INVALID_LIST_POSITION;
+        this.mask_entry_selected_signal = false;
+    }
+
+    private GLib.ListModel? create_child_model(GLib.Object item) {
+        TreeNode? node = item as TreeNode;
+        if (node == null) {
+            return null;
+        }
+        return node.children;
+    }
+
+    private void on_factory_setup(GLib.Object obj) {
+        Gtk.ListItem list_item = (Gtk.ListItem) obj;
+        var widget = new RowWidget();
+        widget.clicked.connect(on_row_clicked);
+        list_item.child = widget;
+    }
+
+    private void on_row_clicked(Gtk.TreeListRow row, TreeNode node) {
+        var selectable = node.entry as Sidebar.SelectableEntry;
+        if (selectable != null) {
+            entry_activated(selectable);
+        } else if (node.children.get_n_items() > 0) {
+            row.expanded = !row.expanded;
         }
     }
 
-    private void disassociate_wrapper(EntryWrapper wrapper, bool only_children) {
-        Gee.ArrayList<EntryWrapper> children = new Gee.ArrayList<EntryWrapper>();
-
-        Gtk.TreeIter child_iter;
-        bool found = store.iter_children(out child_iter, wrapper.get_iter());
-        while (found) {
-            EntryWrapper? child_wrapper = get_wrapper_at_iter(child_iter);
-            assert(child_wrapper != null);
-
-            children.add(child_wrapper);
-
-            found = store.iter_next(ref child_iter);
-        }
-
-        foreach (EntryWrapper child_wrapper in children)
-            disassociate_wrapper(child_wrapper, false);
-
-        if (only_children)
+    private void on_factory_bind(GLib.Object obj) {
+        Gtk.ListItem list_item = (Gtk.ListItem) obj;
+        Gtk.TreeListRow? row = list_item.item as Gtk.TreeListRow;
+        RowWidget? widget = list_item.child as RowWidget;
+        if (row == null || widget == null) {
             return;
+        }
 
-        Gtk.TreeIter iter = wrapper.get_iter();
-        store.remove(ref iter);
+        TreeNode? node = row.item as TreeNode;
+        if (node == null) {
+            return;
+        }
 
-        if (selected_wrapper == wrapper)
-            selected_wrapper = null;
+        list_item.selectable = (node.entry is Sidebar.SelectableEntry);
+        list_item.activatable = true;
+        widget.bind(row, node);
+    }
 
-        Sidebar.Entry entry = wrapper.entry;
-        entry.pruned(this);
-        entry.entry_changed.disconnect(on_entry_changed);
+    private void on_factory_unbind(GLib.Object obj) {
+        Gtk.ListItem list_item = (Gtk.ListItem) obj;
+        RowWidget? widget = list_item.child as RowWidget;
+        if (widget != null) {
+            widget.unbind();
+        }
+    }
 
-        this.entry_map.unset(entry);
+    private void on_selection_changed() {
+        if (this.mask_entry_selected_signal) {
+            return;
+        }
+
+        Gtk.TreeListRow? row = this.selection.selected_item as Gtk.TreeListRow;
+        TreeNode? node = (row != null) ? (row.item as TreeNode) : null;
+        if (node == null) {
+            return;
+        }
+
+        var selectable = node.entry as Sidebar.SelectableEntry;
+        if (selectable != null) {
+            if (accept_cursor_changed()) {
+                entry_selected(selectable);
+                var expandable = node.entry as Sidebar.ExpandableEntry;
+                if (expandable != null && expandable.expand_on_select()) {
+                    row.expanded = true;
+                }
+            }
+        }
+    }
+
+    private void on_list_activate(uint position) {
+        Gtk.TreeListRow? row = this.tree_model.get_item(position) as Gtk.TreeListRow;
+        TreeNode? node = (row != null) ? (row.item as TreeNode) : null;
+        if (node == null) {
+            return;
+        }
+
+        var selectable = node.entry as Sidebar.SelectableEntry;
+        if (selectable != null) {
+            entry_activated(selectable);
+        } else if (node.children.get_n_items() > 0) {
+            row.expanded = !row.expanded;
+        }
+    }
+
+    private TreeNode create_node_recursive(Sidebar.Branch branch, Sidebar.Entry entry) {
+        var node = new TreeNode(branch, entry);
+        this.entry_map.set(entry, node);
+        entry.grafted(this);
+
+        Gee.List<Sidebar.Entry>? children = branch.get_children(entry);
+        if (children != null) {
+            foreach (Sidebar.Entry child in children) {
+                node.children.append(create_node_recursive(branch, child));
+            }
+        }
+        return node;
+    }
+
+    private void destroy_node_recursive(TreeNode node) {
+        uint n = node.children.get_n_items();
+        for (uint i = 0; i < n; i++) {
+            TreeNode? child = node.children.get_item(i) as TreeNode;
+            if (child != null) {
+                destroy_node_recursive(child);
+            }
+        }
+        node.children.remove_all();
+        node.disconnect_entry();
+        this.entry_map.unset(node.entry);
+        node.entry.pruned(this);
+    }
+
+    private void insert_branch_root(BranchInfo info) {
+        uint n = this.root_model.get_n_items();
+        uint insert_pos = n;
+        for (uint i = 0; i < n; i++) {
+            TreeNode? existing = this.root_model.get_item(i) as TreeNode;
+            if (existing != null) {
+                BranchInfo? existing_info = this.branches.get(existing.branch);
+                if (existing_info != null && existing_info.position > info.position) {
+                    insert_pos = i;
+                    break;
+                }
+            }
+        }
+        this.root_model.insert(insert_pos, info.root_node);
+    }
+
+    private void remove_branch_root(BranchInfo info) {
+        uint pos;
+        if (this.root_model.find(info.root_node, out pos)) {
+            this.root_model.remove(pos);
+        }
+    }
+
+    private void maybe_initial_expand(BranchInfo info) {
+        if (info.expanded_initially) {
+            return;
+        }
+        if (info.branch.is_startup_open_grouping() ||
+            info.branch.is_startup_expand_to_first_child() ||
+            info.branch.is_auto_open_on_new_child()) {
+            if (info.root_node.children.get_n_items() > 0) {
+                Gtk.TreeListRow? row = find_row_for_node(info.root_node);
+                if (row != null) {
+                    row.expanded = true;
+                    info.expanded_initially = true;
+                }
+            }
+        }
+    }
+
+    private void expand_ancestors(Sidebar.Branch branch, Sidebar.Entry entry) {
+        var ancestors = new Gee.ArrayList<Sidebar.Entry>();
+        Sidebar.Entry? cur = branch.get_parent(entry);
+        while (cur != null) {
+            ancestors.insert(0, cur);
+            cur = branch.get_parent(cur);
+        }
+        foreach (Sidebar.Entry ancestor in ancestors) {
+            TreeNode? ancestor_node = this.entry_map.get(ancestor);
+            if (ancestor_node != null) {
+                Gtk.TreeListRow? row = find_row_for_node(ancestor_node);
+                if (row != null) {
+                    row.expanded = true;
+                }
+            }
+        }
+    }
+
+    private Gtk.TreeListRow? find_row_for_node(TreeNode target) {
+        uint pos;
+        if (find_position_for_node(target, out pos)) {
+            return this.tree_model.get_item(pos) as Gtk.TreeListRow;
+        }
+        return null;
+    }
+
+    private bool find_position_for_node(TreeNode target, out uint position) {
+        uint n = this.tree_model.get_n_items();
+        for (uint i = 0; i < n; i++) {
+            Gtk.TreeListRow? row = this.tree_model.get_item(i) as Gtk.TreeListRow;
+            if (row != null && row.item == target) {
+                position = i;
+                return true;
+            }
+        }
+        position = Gtk.INVALID_LIST_POSITION;
+        return false;
+    }
+
+    private uint get_sorted_index(Sidebar.Branch branch, Sidebar.Entry parent, Sidebar.Entry child) {
+        Gee.List<Sidebar.Entry>? children = branch.get_children(parent);
+        if (children != null) {
+            int idx = children.index_of(child);
+            if (idx >= 0) {
+                return (uint) idx;
+            }
+        }
+        TreeNode? parent_node = this.entry_map.get(parent);
+        return (parent_node != null) ? parent_node.children.get_n_items() : 0;
     }
 
     private void on_branch_entry_added(Sidebar.Branch branch, Sidebar.Entry entry) {
         Sidebar.Entry? parent = branch.get_parent(entry);
-        assert(parent != null);
-
-        EntryWrapper? parent_wrapper = get_wrapper(parent);
-        assert(parent_wrapper != null);
-
-        Gtk.TreeIter insertion_iter;
-        Sidebar.Entry? next = branch.get_next_sibling(entry);
-        if (next != null) {
-            EntryWrapper next_wrapper = get_wrapper(next);
-
-            // insert before the next sibling in this branch level
-            store.insert_before(out insertion_iter, parent_wrapper.get_iter(), next_wrapper.get_iter());
-        } else {
-            // append to the bottom of this branch level
-            store.append(out insertion_iter, parent_wrapper.get_iter());
+        if (parent == null) {
+            return;
         }
 
-        associate_entry(insertion_iter, entry);
-        associate_children(branch, entry, insertion_iter);
+        TreeNode? parent_node = this.entry_map.get(parent);
+        if (parent_node == null) {
+            return;
+        }
 
-        if (branch.is_auto_open_on_new_child() || parent is Grouping) {
-            expand_to_entry(entry);
+        TreeNode node = create_node_recursive(branch, entry);
+        uint idx = get_sorted_index(branch, parent, entry);
+        if (idx > parent_node.children.get_n_items()) {
+            idx = parent_node.children.get_n_items();
+        }
+        parent_node.children.insert(idx, node);
+
+        BranchInfo? info = this.branches.get(branch);
+        if (info != null && parent == branch.get_root()) {
+            maybe_initial_expand(info);
+        } else if (branch.is_auto_open_on_new_child()) {
+            Gtk.TreeListRow? parent_row = find_row_for_node(parent_node);
+            if (parent_row != null) {
+                parent_row.expanded = true;
+            }
         }
     }
 
     private void on_branch_entry_removed(Sidebar.Branch branch, Sidebar.Entry entry) {
-        EntryWrapper? wrapper = get_wrapper(entry);
-        if (wrapper != null) {
-            assert(!(wrapper is RootWrapper));
-            disassociate_wrapper_and_signal(wrapper, false);
+        TreeNode? node = this.entry_map.get(entry);
+        if (node == null) {
+            return;
         }
+
+        bool was_selected = is_selected(entry);
+        remove_node_from_parent_store(branch, node);
+        destroy_node_recursive(node);
+
+        if (was_selected) {
+            var selectable = entry as Sidebar.SelectableEntry;
+            if (selectable != null) {
+                selected_entry_removed(selectable);
+            }
+        }
+    }
+
+    private void remove_node_from_parent_store(Sidebar.Branch branch, TreeNode node) {
+        BranchInfo? info = this.branches.get(branch);
+        if (info == null) {
+            return;
+        }
+        remove_node_recursive_search(info.root_node, node);
+    }
+
+    private bool remove_node_recursive_search(TreeNode current, TreeNode target) {
+        uint pos;
+        if (current.children.find(target, out pos)) {
+            current.children.remove(pos);
+            return true;
+        }
+        uint n = current.children.get_n_items();
+        for (uint i = 0; i < n; i++) {
+            TreeNode? child = current.children.get_item(i) as TreeNode;
+            if (child != null && remove_node_recursive_search(child, target)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void on_branch_entry_moved(Sidebar.Branch branch, Sidebar.Entry entry) {
-        EntryWrapper? wrapper = get_wrapper(entry);
-        assert(wrapper != null);
-        assert(!(wrapper is RootWrapper));
-
-        // null means entry is now at the top of the sibling list
-        Gtk.TreeIter? prev_iter = null;
-        Sidebar.Entry? prev = branch.get_previous_sibling(entry);
-        if (prev != null) {
-            EntryWrapper? prev_wrapper = get_wrapper(prev);
-            assert(prev_wrapper != null);
-
-            prev_iter = prev_wrapper.get_iter();
-        }
-
-        Gtk.TreeIter entry_iter = wrapper.get_iter();
-        store.move_after(ref entry_iter, prev_iter);
-    }
-
-    private void on_branch_entry_reparented(Sidebar.Branch branch, Sidebar.Entry entry,
-        Sidebar.Entry old_parent) {
-        EntryWrapper? wrapper = get_wrapper(entry);
-        assert(wrapper != null);
-        assert(!(wrapper is RootWrapper));
-
-        bool selected = (get_current_path().compare(wrapper.get_path()) == 0);
-
-        // remove from current position in tree
-        Gtk.TreeIter iter = wrapper.get_iter();
-        store.remove(ref iter);
-
         Sidebar.Entry? parent = branch.get_parent(entry);
-        assert(parent != null);
-
-        EntryWrapper? parent_wrapper = get_wrapper(parent);
-        assert(parent_wrapper != null);
-
-        // null means entry is now at the top of the sibling list
-        Gtk.TreeIter? prev_iter = null;
-        Sidebar.Entry? prev = branch.get_previous_sibling(entry);
-        if (prev != null) {
-            EntryWrapper? prev_wrapper = get_wrapper(prev);
-            assert(prev_wrapper != null);
-
-            prev_iter = prev_wrapper.get_iter();
-        }
-
-        Gtk.TreeIter new_iter;
-        store.insert_after(out new_iter, parent_wrapper.get_iter(), prev_iter);
-
-        EntryWrapper new_wrapper = reparent_wrapper(new_iter, wrapper);
-
-        if (selected) {
-            expand_to_entry(new_wrapper.entry);
-            place_cursor(new_wrapper.entry, false);
+        if (parent != null) {
+            on_branch_children_reordered(branch, parent);
         }
     }
 
-    private void on_branch_children_reordered(Sidebar.Branch branch, Sidebar.Entry entry) {
-        Gee.List<Sidebar.Entry>? children = branch.get_children(entry);
-        if (children == null)
+    private void on_branch_entry_reparented(Sidebar.Branch branch,
+                                            Sidebar.Entry entry,
+                                            Sidebar.Entry old_parent) {
+        TreeNode? node = this.entry_map.get(entry);
+        TreeNode? old_parent_node = this.entry_map.get(old_parent);
+        Sidebar.Entry? new_parent = branch.get_parent(entry);
+        TreeNode? new_parent_node = (new_parent != null) ? this.entry_map.get(new_parent) : null;
+
+        if (node == null || old_parent_node == null || new_parent_node == null) {
             return;
+        }
 
-        // This works by moving the entries to the bottom of the tree's list in the order they
-        // are presented in the Sidebar.Branch list.
-        foreach (Sidebar.Entry child in children) {
-            EntryWrapper? child_wrapper = get_wrapper(child);
-            assert(child_wrapper != null);
+        uint old_pos;
+        if (old_parent_node.children.find(node, out old_pos)) {
+            old_parent_node.children.remove(old_pos);
+        }
 
-            Gtk.TreeIter child_iter = child_wrapper.get_iter();
-            store.move_before(ref child_iter, null);
+        uint new_idx = get_sorted_index(branch, new_parent, entry);
+        if (new_idx > new_parent_node.children.get_n_items()) {
+            new_idx = new_parent_node.children.get_n_items();
+        }
+        new_parent_node.children.insert(new_idx, node);
+    }
+
+    private void on_branch_children_reordered(Sidebar.Branch branch, Sidebar.Entry parent) {
+        TreeNode? parent_node = this.entry_map.get(parent);
+        if (parent_node == null) {
+            return;
+        }
+
+        Gee.List<Sidebar.Entry>? sorted = branch.get_children(parent);
+        if (sorted == null) {
+            return;
+        }
+
+        bool was_selected = false;
+        Sidebar.Entry? selected_entry = null;
+        Gtk.TreeListRow? selected_row = this.selection.selected_item as Gtk.TreeListRow;
+        if (selected_row != null) {
+            TreeNode? sel_node = selected_row.item as TreeNode;
+            if (sel_node != null && sorted.contains(sel_node.entry)) {
+                was_selected = true;
+                selected_entry = sel_node.entry;
+            }
+        }
+
+        var reordered = new GLib.Object[0];
+        foreach (Sidebar.Entry child_entry in sorted) {
+            TreeNode? child_node = this.entry_map.get(child_entry);
+            if (child_node != null) {
+                reordered += child_node;
+            }
+        }
+
+        this.mask_entry_selected_signal = true;
+        parent_node.children.splice(0, parent_node.children.get_n_items(), reordered);
+        this.mask_entry_selected_signal = false;
+
+        if (was_selected && selected_entry != null) {
+            place_cursor(selected_entry, true);
         }
     }
 
-    private void on_show_branch(Sidebar.Branch branch, bool shown) {
-        if (shown)
-            associate_branch(branch);
-        else
-            disassociate_branch(branch);
+    private void on_branch_shown(Sidebar.Branch branch, bool shown) {
+        BranchInfo? info = this.branches.get(branch);
+        if (info == null) {
+            return;
+        }
+
+        if (shown) {
+            uint pos;
+            if (!this.root_model.find(info.root_node, out pos)) {
+                insert_branch_root(info);
+                maybe_initial_expand(info);
+            }
+        } else {
+            remove_branch_root(info);
+        }
 
         branch_shown(branch, shown);
     }
-
-    private void on_entry_changed(Sidebar.Entry entry) {
-        var wrapper = get_wrapper(entry);
-        if (wrapper != null) {
-            var tooltip = entry.get_sidebar_tooltip();
-            if (tooltip != null) {
-                tooltip = Geary.HTML.escape_markup(tooltip);
-            }
-            store.set(
-                wrapper.get_iter(),
-                Columns.ICON, entry.get_sidebar_icon(),
-                Columns.NAME, get_name_for_entry(entry),
-                Columns.TOOLTIP, tooltip,
-                Columns.COUNTER, entry.get_count()
-            );
-        }
-    }
-
-    private bool on_selection(Gtk.TreeSelection selection, Gtk.TreeModel model, Gtk.TreePath path,
-        bool path_currently_selected) {
-        // only allow selection if a page is selectable
-        EntryWrapper? wrapper = get_wrapper_at_path(path);
-
-        return (wrapper != null) ? (wrapper.entry is Sidebar.SelectableEntry) : false;
-    }
-
-    private Gtk.TreePath? get_path_from_position(double x, double y) {
-        int cell_x, cell_y;
-        Gtk.TreePath path;
-        return get_path_at_pos((int) x, (int) y, out path, null, out cell_x, out cell_y) ? path : null;
-    }
-
-    private Gtk.TreePath? get_current_path() {
-        Gtk.TreeModel model;
-        GLib.List<Gtk.TreePath> rows = get_selection().get_selected_rows(out model);
-        assert(rows.length() == 0 || rows.length() == 1);
-
-        return rows.length() != 0 ? rows.nth_data(0) : null;
-    }
-
-    private bool popup_context_menu(Gtk.TreePath path, Gdk.Rectangle? area = null) {
-        EntryWrapper? wrapper = get_wrapper_at_path(path);
-        if (wrapper == null)
-            return false;
-
-        //XXX GTK4
-#if 0
-        Sidebar.Contextable? contextable = wrapper.entry as Sidebar.Contextable;
-        if (contextable == null)
-            return false;
-
-        Gtk.PopoverMenu? context_menu = contextable.get_sidebar_context_menu(event);
-        if (context_menu == null)
-            return false;
-
-        if (area != null)
-            context_menu.set_pointing_to(area);
-        context_menu.popup();
-#endif
-        return true;
-    }
-
-    private void popup_default_context_menu(Gdk.Rectangle area) {
-        if (this.default_context_menu == null)
-            return;
-        this.default_context_menu.set_pointing_to(area);
-        this.default_context_menu.popup();
-    }
-
-    private void on_button_pressed(Gtk.GestureClick click_gesture, int n_pressed, double x, double y) {
-        Gtk.TreePath? path = get_path_from_position(x, y);
-
-        var button = click_gesture.get_current_button();
-        if (button == Gdk.BUTTON_SECONDARY && n_pressed == 1) {
-            Gdk.Rectangle rect = { (int) x, (int) y, 1, 1 };
-            // single right click
-            if (path != null)
-                popup_context_menu(path, rect);
-            else
-                popup_default_context_menu(rect);
-        } else if (button == Gdk.BUTTON_PRIMARY) {
-            if (path == null) {
-                old_path_ref = null;
-                return;
-            }
-
-            EntryWrapper? wrapper = get_wrapper_at_path(path);
-
-            if (wrapper == null) {
-                old_path_ref = null;
-                return;
-            }
-
-            // Is this a click on an already-highlighted tree item?
-            if ((old_path_ref != null) && (old_path_ref.get_path() != null)
-                && (old_path_ref.get_path().compare(path) == 0)) {
-                // yes, don't allow single-click editing, but
-                // pass the event on for dragging.
-                text_renderer.editable = false;
-                return;
-            }
-
-            // Got click on different tree item, make sure it is editable
-            // if it needs to be.
-            if (wrapper.entry is Sidebar.RenameableEntry &&
-                ((Sidebar.RenameableEntry) wrapper.entry).is_user_renameable()) {
-                text_renderer.editable = true;
-            }
-
-            // Remember what tree item is highlighted for next time.
-            old_path_ref = new Gtk.TreeRowReference(store, path);
-        }
-    }
-
-    private bool on_key_pressed(Gtk.EventControllerKey key_controller, uint keyval, uint keycode, Gdk.ModifierType state) {
-        bool handled = false;
-        switch (Gdk.keyval_name(keyval)) {
-            case "F2":
-                handled = rename_in_place();
-                break;
-
-            case "Delete":
-                Gtk.TreePath? path = get_current_path();
-                handled = (path != null) ? destroy_path(path) : false;
-                break;
-        }
-        return handled;
-    }
-
-    public bool rename_entry_in_place(Sidebar.Entry entry) {
-        if (!expand_to_entry(entry))
-            return false;
-
-        if (!place_cursor(entry, false))
-            return false;
-
-        return rename_in_place();
-    }
-
-    private bool rename_in_place() {
-        Gtk.TreePath? cursor_path;
-        Gtk.TreeViewColumn? cursor_column;
-        get_cursor(out cursor_path, out cursor_column);
-
-        if (can_rename_path(cursor_path)) {
-            set_cursor(cursor_path, cursor_column, true);
-
-            return true;
-        }
-
-        return false;
-    }
-
-    public bool scroll_to_entry(Sidebar.Entry entry) {
-        EntryWrapper? wrapper = get_wrapper(entry);
-        if (wrapper == null)
-            return false;
-
-        scroll_to_cell(wrapper.get_path(), null, false, 0, 0);
-
-        return true;
-    }
-
-    private Gdk.ContentProvider? on_drag_source_prepare(Gtk.DragSource drag_source,
-                                                        double x,
-                                                        double y) {
-        InternalDragSourceEntry? drag_source_entry = null;
-
-        if (internal_drag_source_entry != null) {
-            Sidebar.SelectableEntry selectable =
-                internal_drag_source_entry as Sidebar.SelectableEntry;
-            if (selectable == null) {
-                drag_source_entry = internal_drag_source_entry as InternalDragSourceEntry;
-            }
-        }
-
-        if (drag_source_entry == null) {
-            Gtk.TreePath? selected_path = get_selected_path();
-            if (selected_path == null)
-                return null;
-
-            EntryWrapper? wrapper = get_wrapper_at_path(selected_path);
-            if (wrapper == null)
-                return null;
-
-            drag_source_entry = wrapper.entry as InternalDragSourceEntry;
-            if (drag_source_entry == null)
-                return null;
-        }
-
-        //XXX GTK4, it looks like nothing is implementing this?
-        // drag_source_entry.prepare_selection_data(selection_data);
-        return null; //XXX GTK4 what do I return here?
-    }
-
-    //XXX GTK4 not sure how to do this yet
-#if 0
-    public override void drag_data_received(Gdk.DragContext context, int x, int y,
-        Gtk.SelectionData selection_data, uint info, uint time) {
-
-        Gtk.TreePath path;
-        Gtk.TreeViewDropPosition pos;
-        if (!get_dest_row_at_pos(x, y, out path, out pos)) {
-            // If an external drop, hand it off to the handler
-            if (Gtk.drag_get_source_widget(context) == null)
-                drop_handler(context, null, selection_data, info, time);
-            else
-                Gtk.drag_finish(context, false, false, time);
-
-            return;
-        }
-
-        // Note that a drop outside a sidebar entry is legal if an external drop.
-        EntryWrapper? wrapper = get_wrapper_at_path(path);
-
-        // If an external drop, hand it off to the handler
-        if (Gtk.drag_get_source_widget(context) == null) {
-            drop_handler(context, (wrapper != null) ? wrapper.entry : null, selection_data,
-                info, time);
-
-            return;
-        }
-
-        // An internal drop only applies to DropTargetEntry's
-        if (wrapper == null) {
-            Gtk.drag_finish(context, false, false, time);
-
-            return;
-        }
-
-        Sidebar.InternalDropTargetEntry? targetable = wrapper.entry as Sidebar.InternalDropTargetEntry;
-        if (targetable == null) {
-            Gtk.drag_finish(context, false, false, time);
-
-            return;
-        }
-
-    //XXX GTK4 I have no idea yet
-#if 0
-        bool success = targetable.internal_drop_received(
-            this, context, selection_data
-        );
-        Gtk.drag_finish(context, success, false, time);
-#endif
-    }
-
-    public override bool drag_motion(Gdk.DragContext context, int x, int y, uint time) {
-        // call the base signal to get rows with children to spring open
-        base.drag_motion(context, x, y, time);
-
-        Gtk.TreePath path;
-        Gtk.TreeViewDropPosition pos;
-        bool has_dest = get_dest_row_at_pos(x, y, out path, out pos);
-
-        // we don't want to insert between rows, only select the rows themselves
-        if (!has_dest || pos == Gtk.TreeViewDropPosition.BEFORE)
-            set_drag_dest_row(path, Gtk.TreeViewDropPosition.INTO_OR_BEFORE);
-        else if (pos == Gtk.TreeViewDropPosition.AFTER)
-            set_drag_dest_row(path, Gtk.TreeViewDropPosition.INTO_OR_AFTER);
-
-        Gdk.drag_status(context, context.get_suggested_action(), time);
-
-        return has_dest;
-    }
-#endif
-
-    // Returns true if path is renameable, and selects the path as well.
-    private bool can_rename_path(Gtk.TreePath path) {
-        if (editing_disabled > 0)
-            return false;
-
-        EntryWrapper? wrapper = get_wrapper_at_path(path);
-        if (wrapper == null)
-            return false;
-
-        Sidebar.RenameableEntry? renameable = wrapper.entry as Sidebar.RenameableEntry;
-        if (renameable == null)
-            return false;
-
-        if (wrapper.entry is Sidebar.Grouping)
-            return false;
-
-        get_selection().select_path(path);
-
-        return true;
-    }
-
-    private bool destroy_path(Gtk.TreePath path) {
-        EntryWrapper? wrapper = get_wrapper_at_path(path);
-        if (wrapper == null)
-            return false;
-
-        Sidebar.DestroyableEntry? destroyable = wrapper.entry as Sidebar.DestroyableEntry;
-        if (destroyable == null)
-            return false;
-
-        destroyable.destroy_source();
-
-        return true;
-    }
-
-    private void on_editing_started(Gtk.CellEditable editable, string path) {
-        if (editable is Gtk.Entry) {
-            text_entry = (Gtk.Entry) editable;
-            text_entry.editing_done.connect(on_editing_done);
-            // text_entry.focus_out_event.connect(on_editing_focus_out);
-            text_entry.editable = true;
-        }
-    }
-
-    private void on_editing_canceled() {
-        text_entry.editable = false;
-
-        text_entry.editing_done.disconnect(on_editing_done);
-        // text_entry.focus_out_event.disconnect(on_editing_focus_out);
-    }
-
-    private void on_editing_done() {
-        text_entry.editable = false;
-
-        EntryWrapper? wrapper = get_wrapper_at_path(get_current_path());
-        if (wrapper != null) {
-            Sidebar.RenameableEntry? renameable = wrapper.entry as Sidebar.RenameableEntry;
-            if (renameable != null)
-                renameable.rename(text_entry.get_text());
-        }
-
-        text_entry.editing_done.disconnect(on_editing_done);
-        // text_entry.focus_out_event.disconnect(on_editing_focus_out);
-    }
-
-    //XXX GTK4 I(m not sure how to remove the focus controller again, so commenting out for now
-#if 0
-    private bool on_editing_focus_out(Gdk.EventFocus event) {
-        // We'll return false here, in case other parts of the app
-        // want to know if the button press event that caused
-        // us to lose focus have been fully handled.
-        return false;
-    }
-#endif
 }
-
