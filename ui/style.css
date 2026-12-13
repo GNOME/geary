@@ -431,28 +431,25 @@ dialog.geary-remove-confirm .dialog-action-box {
     margin: 6px;
 }
 
-/* FolderList.Tree */
+/* FolderList.Tree / Sidebar */
 
-treeview.navigation-sidebar {
-  border: none;
-  background: transparent;
-}
-
-treeview.navigation-sidebar .cell {
-  padding: 9px 6px;
-}
-treeview.navigation-sidebar .cell:dir(ltr) {
-  padding-left: 0px;
-}
-treeview.navigation-sidebar .cell:dir(rtl) {
-  padding-right: 0px;
+listview.geary-sidebar .sidebar-header {
+  opacity: 0.7;
+  font-size: 0.9em;
 }
 
-treeview.navigation-sidebar:drop(active).after,
-treeview.navigation-sidebar:drop(active).before,
-treeview.navigation-sidebar:drop(active).into {
-  border-top: 1px solid @borders;
-  border-bottom: 1px solid @borders;
+listview.geary-sidebar .sidebar-emphasized {
+  font-weight: bold;
+}
+
+listview.geary-sidebar .count-badge {
+  background: alpha(currentColor, 0.15);
+  color: inherit;
+  padding: 1px 7px;
+  min-width: 1.5em;
+  border-radius: 999px;
+  font-size: 0.8em;
+  font-weight: bold;
 }
 
 /* Inspector */

@@ -29,40 +29,14 @@ public class FolderList.Tree : Sidebar.Tree, Geary.BaseInterface {
         base(new Gdk.ContentFormats({ "application/x-geary-mail" }),
              Gdk.DragAction.COPY | Gdk.DragAction.MOVE);
         base_ref();
-        set_activate_on_single_click(true);
         entry_selected.connect(on_entry_selected);
         entry_activated.connect(on_entry_activated);
-
-        // GtkTreeView binds Ctrl+N to "move cursor to next".  Not so interested in that, so we'll
-        // remove it.
-        //XXX GTK4
-#if 0
-        unowned Gtk.BindingSet? binding_set = Gtk.BindingSet.find("GtkTreeView");
-        assert(binding_set != null);
-        Gtk.BindingEntry.remove(binding_set, Gdk.Key.N, Gdk.ModifierType.CONTROL_MASK);
-#endif
 
         this.visible = true;
     }
 
     ~Tree() {
         base_unref();
-    }
-
-    public override void measure(Gtk.Orientation orientation,
-                                 int for_size,
-                                 out int minimum,
-                                 out int natural,
-                                 out int minimum_baseline,
-                                 out int natural_baseline) {
-        if (orientation == Gtk.Orientation.HORIZONTAL) {
-            minimum = 180;
-            natural = 300;
-        } else {
-            //XXX GTK4 - I have no idea what to put here
-        }
-
-        minimum_baseline = natural_baseline = -1;
     }
 
     public void set_has_new(Geary.Folder folder, bool has_new) {
@@ -214,38 +188,10 @@ public class FolderList.Tree : Sidebar.Tree, Geary.BaseInterface {
     }
 
     public void deselect_folder() {
-        Gtk.TreeModel model = get_model();
-        Gtk.TreeIter iter;
-        if (model.get_iter_first(out iter)) {
-            Gtk.TreePath? first = model.get_path(iter);
-            if (first != null) {
-                set_cursor(first, null, false);
-            }
-        }
-
-        get_selection().unselect_all();
+        unselect_all();
         this.selected = null;
         folder_selected(null);
     }
-
-    // XXX GTK4 I'm not sur eif this is needed still?
-#if 0
-    public override bool drag_motion(Gdk.DragContext context, int x, int y, uint time) {
-        // Run the base version first.
-        bool ret = base.drag_motion(context, x, y, time);
-
-        // Update the cursor for copy or move.
-        Gdk.ModifierType mask;
-        double[] axes = new double[2];
-        context.get_device().get_state(context.get_dest_window(), axes, out mask);
-        if ((mask & Gdk.ModifierType.CONTROL_MASK) != 0) {
-            Gdk.drag_status(context, Gdk.DragAction.COPY, time);
-        } else {
-            Gdk.drag_status(context, Gdk.DragAction.MOVE, time);
-        }
-        return ret;
-    }
-#endif
 
     public void set_search(Geary.Engine engine,
                            Geary.App.SearchFolder search_folder) {
