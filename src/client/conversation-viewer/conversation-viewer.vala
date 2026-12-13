@@ -256,11 +256,12 @@ public class ConversationViewer : Adw.Bin, Geary.BaseInterface {
         this.current_list = list;
         list.show();
 
-        // Manually create a Viewport rather than letting
-        // ScrolledWindow do it so Container.set_focus_{h,v}adjustment
-        // are not set on the list - it makes changing focus jumpy
-        // when a row or its web_view are larger than the viewport.
+        // Manually create a Viewport with scroll_to_focus disabled so
+        // changing focus (e.g. when an info bar closes) does not cause
+        // jumpy scrolling when a row or its web_view is larger than the
+        // viewport.
         Gtk.Viewport viewport = new Gtk.Viewport(null, null);
+        viewport.scroll_to_focus = false;
         viewport.child = list;
 
         this.conversation_scroller.child = viewport;
