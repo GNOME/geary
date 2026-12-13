@@ -12,7 +12,7 @@
  * around the info bar, and manages revealing and hiding itself and
  * the info bars as needed.
  */
-public class Components.InfoBarStack : Gtk.Frame, Geary.BaseInterface {
+public class Components.InfoBarStack : Adw.Bin, Geary.BaseInterface {
 
 
     /**

@@ -30,10 +30,28 @@ geary-conversation-list revealer {
   padding-left: 18px;
 }
 
-.geary-info-bar-stack > border {
-  border-width: 0;
-  border-left-width: 0;
-  border-right-width: 0;
+/* InfoBar (Inset card style) */
+
+geary-info-bar > revealer > box {
+  margin: 8px 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+}
+
+geary-info-bar.info > revealer > box,
+geary-info-bar.question > revealer > box {
+  background-color: color-mix(in srgb, var(--accent-bg-color) 16%, var(--card-bg-color));
+  border: 1px solid color-mix(in srgb, var(--accent-bg-color) 30%, transparent);
+}
+
+geary-info-bar.warning > revealer > box {
+  background-color: color-mix(in srgb, var(--warning-bg-color) 16%, var(--card-bg-color));
+  border: 1px solid color-mix(in srgb, var(--warning-bg-color) 30%, transparent);
+}
+
+geary-info-bar.error > revealer > box {
+  background-color: color-mix(in srgb, var(--error-bg-color) 16%, var(--card-bg-color));
+  border: 1px solid color-mix(in srgb, var(--error-bg-color) 30%, transparent);
 }
 
 /* Conversation List */
@@ -175,10 +193,6 @@ row.geary-folder-popover-list-row > label {
 }
 
 /* ConversationMessage */
-
-.geary-message infobar box {
-  border-width: 0;
-}
 
 .geary-message-summary {
   border-top: 4px solid transparent;
