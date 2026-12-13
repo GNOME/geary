@@ -1468,13 +1468,14 @@ public class ConversationMessage : Gtk.Box, Geary.BaseInterface {
                     _("Showing remote images allows the sender to track you")
                 );
 
-                var menu_button = new Gtk.MenuButton();
-                menu_button.icon_name = "view-more-symbolic";
-                menu_button.menu_model = this.show_images_menu;
-                menu_button.valign = Gtk.Align.CENTER;
-                menu_button.add_css_class("flat");
+                var split_button = new Adw.SplitButton();
+                // Translators: Info bar button label
+                split_button.label = _("Show Images");
+                split_button.action_name = "msg.show-images-message";
+                split_button.menu_model = this.show_images_menu;
+                split_button.valign = Gtk.Align.CENTER;
 
-                this.remote_images_info_bar.get_action_area().append(menu_button);
+                this.remote_images_info_bar.get_action_area().append(split_button);
             } else {
                 this.remote_images_info_bar = new Components.InfoBar(
                     // Translators: Info bar status message
@@ -1490,6 +1491,9 @@ public class ConversationMessage : Gtk.Box, Geary.BaseInterface {
                     show_images(true);
                 });
             }
+            var icon = new Gtk.Image.from_icon_name("image-missing-symbolic");
+            icon.valign = Gtk.Align.CENTER;
+            this.remote_images_info_bar.get_content_area().prepend(icon);
             this.info_bars.add(this.remote_images_info_bar);
         }
     }
