@@ -68,12 +68,12 @@ internal class Accounts.EditorRow<PaneType> : Gtk.ListBoxRow {
             } else if (keyval == Gdk.Key.Down) {
                 index += 1;
                 Gtk.ListBox? parent = get_parent() as Gtk.ListBox;
-                if (parent != null &&
-                    //XXX GTK4 - I *think* we don't need this anymore
-                    // index < parent.get_children().length() &&
-                    !(parent.get_row_at_index(index) is AddRow)) {
-                    move_to(index);
-                    ret = Gdk.EVENT_STOP;
+                if (parent != null) {
+                    Gtk.ListBoxRow? next_row = parent.get_row_at_index(index);
+                    if (next_row != null && !(next_row is AddRow)) {
+                        move_to(index);
+                        ret = Gdk.EVENT_STOP;
+                    }
                 }
             }
         }

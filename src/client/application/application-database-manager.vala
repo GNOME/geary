@@ -21,7 +21,7 @@ internal class Application.DatabaseManager : Geary.BaseObject {
 
     private weak Application.Client application;
 
-    private Gtk.Dialog? dialog = null;
+    private Adw.Dialog? dialog = null;
     private Gee.Set<GLib.Cancellable> cancellables =
         new Gee.HashSet<GLib.Cancellable>();
 
@@ -63,29 +63,31 @@ internal class Application.DatabaseManager : Geary.BaseObject {
             window.sensitive = false;
         }
 
-        var box = new Gtk.Box(Gtk.Orientation.VERTICAL, 6);
+        var box = new Gtk.Box(Gtk.Orientation.VERTICAL, 12);
+        box.margin_top = 24;
+        box.margin_bottom = 24;
+        box.margin_start = 24;
+        box.margin_end = 24;
         box.append(new Adw.Spinner());
         /// Translators: Label for account database upgrade dialog
         box.append(new Gtk.Label(_("Account update in progress")));
 
-        this.dialog = new Gtk.Dialog.with_buttons(
-            /// Translators: Window title for account database upgrade
-            /// dialog
-            _("Account update"),
-            this.application.get_active_main_window(),
-            MODAL
-        );
-        this.dialog.add_css_class("geary-upgrade");
-        this.dialog.get_content_area().append(box);
-        this.dialog.deletable = false;
-        this.dialog.close_request.connect(on_close_request);
-        this.dialog.close.connect(this.on_close);
-        this.dialog.present();
-    }
+        var header = new Adw.HeaderBar();
+        header.show_start_title_buttons = false;
+        header.show_end_title_buttons = false;
 
-    private bool on_close_request() {
-        // Don't allow window to close until we're finished.
-        return !this.monitor.is_in_progress;
+        var toolbar_view = new Adw.ToolbarView();
+        toolbar_view.add_top_bar(header);
+        toolbar_view.content = box;
+
+        this.dialog = new Adw.Dialog();
+        /// Translators: Window title for account database upgrade dialog
+        this.dialog.title = _("Account update");
+        this.dialog.can_close = false;
+        this.dialog.add_css_class("geary-upgrade");
+        this.dialog.child = toolbar_view;
+        this.dialog.closed.connect(this.on_close);
+        this.dialog.present(this.application.get_active_main_window());
     }
 
     private void on_close() {
@@ -96,11 +98,10 @@ internal class Application.DatabaseManager : Geary.BaseObject {
             }
         }
 
-        if (this.dialog != null &&
-            this.dialog.visible) {
-            this.dialog.hide();
-            this.dialog.destroy();
+        if (this.dialog != null) {
+            var dialog = this.dialog;
             this.dialog = null;
+            dialog.force_close();
         }
 
         // Enable main windows
