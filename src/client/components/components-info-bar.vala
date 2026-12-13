@@ -51,7 +51,7 @@ public class Components.InfoBar : Gtk.Box {
     [GtkChild] private unowned Gtk.Button close_button;
 
     static construct {
-        set_css_name("infobar");
+        set_css_name("geary-info-bar");
     }
 
     /**
@@ -95,9 +95,10 @@ public class Components.InfoBar : Gtk.Box {
             this.description.xalign = 0;
             this.description.wrap = true;
             this.description.tooltip_text = description;
+            this.description.add_css_class("dimmed");
         }
 
-        var container = new Gtk.Box(Gtk.Orientation.VERTICAL, 0);
+        var container = new Gtk.Box(Gtk.Orientation.VERTICAL, 2);
         container.valign = Gtk.Align.CENTER;
         container.append(this.status);
         if (this.description != null) {
