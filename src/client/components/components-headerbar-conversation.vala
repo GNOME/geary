@@ -29,18 +29,6 @@ public class Components.ConversationHeaderBar : Adw.Bin {
     // Keep a strong ref when it's temporarily removed
     private Adw.HeaderBar? _conversation_header = null;
 
-    //XXX GTK4 need to figure out close buttons
-#if 0
-    public bool show_close_button {
-        get {
-            return this.conversation_header.show_close_button;
-        }
-        set {
-            this.conversation_header.show_close_button = value;
-        }
-    }
-#endif
-
     construct {
         this.bind_property(
             "find-open",
@@ -54,19 +42,20 @@ public class Components.ConversationHeaderBar : Adw.Bin {
         base.dispose();
     }
 
-    public void set_conversation_header(Adw.HeaderBar header)
+    public void set_conversation_header(Gtk.Widget header)
             requires (header.parent == null) {
-        this._conversation_header = null;
+        if (this._conversation_header == null) {
+            this._conversation_header = this.conversation_header;
+        }
         header.hexpand = true;
-        //XXX GTK4 need to figure out close buttons
-        // header.show_close_button = this.conversation_header.show_close_button;
         this.child = header;
     }
 
-    public void remove_conversation_header(Adw.HeaderBar header) {
-        //XXX GTK4 need to figure out close buttons
-        // this.conversation_header.show_close_button = header.show_close_button;
-        this.child = this.conversation_header;
+    public void remove_conversation_header(Gtk.Widget header) {
+        if (this._conversation_header != null) {
+            this.child = this._conversation_header;
+            this._conversation_header = null;
+        }
     }
 
     public void set_find_sensitive(bool is_sensitive) {
