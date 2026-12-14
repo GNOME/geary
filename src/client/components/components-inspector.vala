@@ -48,8 +48,6 @@ public class Components.Inspector : Adw.ApplicationWindow {
     }
 
 
-    [GtkChild] private unowned Gtk.HeaderBar header_bar;
-
     [GtkChild] private unowned Gtk.Stack stack;
 
     [GtkChild] private unowned Gtk.Button copy_button;
@@ -68,8 +66,7 @@ public class Components.Inspector : Adw.ApplicationWindow {
 
     public Inspector(Application.Client application) {
         Object(application: application);
-        //XXX GTK4 need to figure out titles
-        // this.title = this.header_bar.title = _("Inspector");
+        this.title = _("Inspector");
 
         // Edit actions
         GLib.SimpleActionGroup edit_actions = new GLib.SimpleActionGroup();
