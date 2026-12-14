@@ -39,7 +39,7 @@ public class Composer.Box : Gtk.Frame, Composer.Container {
         this.composer.set_mode(PANED);
 
         this.headerbar = headerbar;
-        this.headerbar.set_conversation_header(composer.header.headerbar);
+        this.headerbar.set_conversation_header(composer.header);
 
         add_css_class("geary-composer-box");
         this.halign = Gtk.Align.FILL;
@@ -47,14 +47,13 @@ public class Composer.Box : Gtk.Frame, Composer.Container {
         this.vexpand_set = true;
 
         this.child = this.composer;
-        show();
     }
 
     /** {@inheritDoc} */
     public void close() {
         vanished();
 
-        this.headerbar.remove_conversation_header(composer.header.headerbar);
+        this.headerbar.remove_conversation_header(composer.header);
         this.child = null;
         destroy();
     }

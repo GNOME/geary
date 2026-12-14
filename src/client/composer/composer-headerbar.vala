@@ -81,9 +81,15 @@ public class Composer.Header : Adw.Bin {
             break;
         }
 
-        //XXX GTK4 still need to figure out close buttons
-        // this.show_close_button = (mode == Widget.PresentationMode.PANED
-        //                           && this.config.desktop_environment != UNITY);
+        bool show_window_buttons = (
+            mode == Widget.PresentationMode.DETACHED ||
+            (mode == Widget.PresentationMode.PANED &&
+             this.config.desktop_environment != UNITY)
+        );
+        this.headerbar.show_start_title_buttons = (
+            mode == Widget.PresentationMode.DETACHED
+        );
+        this.headerbar.show_end_title_buttons = show_window_buttons;
     }
 
     private void set_attached(bool is_attached) {
