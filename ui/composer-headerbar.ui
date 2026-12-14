@@ -52,7 +52,7 @@
             </child>
           </object>
         </child>
-        <child>
+        <child type="end">
           <object class="GtkBox" id="detach_end">
             <property name="orientation">horizontal</property>
             <child>
@@ -75,7 +75,7 @@
             </child>
           </object>
         </child>
-        <child>
+        <child type="end">
           <object class="GtkButton" id="send_button">
             <property name="label" translatable="yes">_Send</property>
             <property name="focus_on_click">False</property>
@@ -87,7 +87,7 @@
             </style>
           </object>
         </child>
-        <child>
+        <child type="end">
           <object class="GtkBox" id="close_buttons">
             <property name="orientation">horizontal</property>
             <child>
