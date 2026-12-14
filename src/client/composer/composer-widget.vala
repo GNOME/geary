@@ -1093,7 +1093,7 @@ public class Composer.Widget : Adw.Bin, Geary.BaseInterface {
         // If we just make the widget invisible, it can still intercept drop signals. So we
         // completely remove it instead.
         if (visible) {
-            int height = hidden_on_attachment_drag_over.get_allocated_height();
+            int height = hidden_on_attachment_drag_over.get_height();
             this.hidden_on_attachment_drag_over.remove(this.hidden_on_attachment_drag_over_child);
             this.visible_on_attachment_drag_over.append(this.visible_on_attachment_drag_over_child);
             this.visible_on_attachment_drag_over.set_size_request(-1, height);

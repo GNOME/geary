@@ -1227,11 +1227,11 @@ public class ConversationListBox : Adw.Bin, Geary.BaseInterface {
     }
 
     private void scroll_to_row(ConversationRow row) {
-        Gtk.Allocation? alloc = null;
-        row.get_allocation(out alloc);
+        Graphene.Rect bounds;
         int y = 0;
-        if (alloc.y > EMAIL_TOP_OFFSET) {
-            y = alloc.y - EMAIL_TOP_OFFSET;
+        if (row.compute_bounds(this.listbox, out bounds) &&
+            bounds.origin.y > EMAIL_TOP_OFFSET) {
+            y = (int) bounds.origin.y - EMAIL_TOP_OFFSET;
         }
 
         // Use set_value rather than clamp_value since we want to
@@ -1240,16 +1240,14 @@ public class ConversationListBox : Adw.Bin, Geary.BaseInterface {
     }
 
     private void scroll_to_anchor(EmailRow row, int anchor_y) {
-        Gtk.Allocation? alloc = null;
-        row.get_allocation(out alloc);
+        Graphene.Rect bounds;
+        double row_y = row.compute_bounds(this.listbox, out bounds) ? bounds.origin.y : 0;
 
         double x = 0, y = 0;
         row.view.primary_message.web_view_translate_coordinates(row, 0, anchor_y, out x, out y);
 
         Gtk.Adjustment adj = this.listbox.get_adjustment();
-        y = alloc.y + y;
-        adj.set_value(y);
-
+        adj.set_value(row_y + y);
     }
 
     /**

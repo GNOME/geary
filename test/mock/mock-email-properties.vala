@@ -13,7 +13,7 @@ public class Mock.EmailProperties : Geary.EmailProperties {
     }
 
     public override string to_string() {
-        return "Mock.EmailProperties: %s/%lli".printf(
+        return ("Mock.EmailProperties: %s/%" + int64.FORMAT).printf(
             this.date_received.to_string(), this.total_bytes
         );
     }

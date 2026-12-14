@@ -129,7 +129,7 @@ internal class Geary.Smtp.ClientConnection : BaseObject, Logging.Source {
         // In the case of DATA, want to receive an intermediate response code, specifically 354
         Response response = yield transaction_async(new Request(Command.DATA), cancellable);
         if (response.code.is_start_data()) {
-            debug("SMTP Data: <%z>", data.size);
+            debug("SMTP Data: <%" + size_t.FORMAT + ">", data.size);
 
             // ready to go, send and commit
             yield Stream.write_all_async(this.douts, data, cancellable);
