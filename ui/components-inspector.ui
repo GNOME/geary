@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <interface>
   <template class="ComponentsInspector" parent="AdwApplicationWindow">
-    <property name="default_width">800</property>
-    <property name="default_height">500</property>
+    <property name="default-width">800</property>
+    <property name="default-height">500</property>
 
     <child>
       <object class="GtkEventControllerKey">
@@ -10,114 +10,72 @@
       </object>
     </child>
 
-    <child type="titlebar">
-      <object class="GtkHeaderBar" id="header_bar">
-        <property name="show_close_button">True</property>
-        <child>
-          <object class="GtkToggleButton" id="search_button">
-            <property name="receives_default">True</property>
-            <property name="tooltip_text" translatable="yes" comments="Tooltip for inspector button">Search for matching log entries</property>
-            <property name="action_name">win.toggle-search</property>
+    <property name="content">
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar" id="header_bar">
             <child>
-              <object class="GtkImage">
-                <property name="icon_name">edit-find-symbolic</property>
+              <object class="GtkToggleButton" id="search_button">
+                <property name="receives-default">True</property>
+                <property name="tooltip-text" translatable="yes" comments="Tooltip for inspector button">Search for matching log entries</property>
+                <property name="action-name">win.toggle-search</property>
+                <property name="icon-name">edit-find-symbolic</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkToggleButton" id="play_button">
+                <property name="receives-default">True</property>
+                <property name="tooltip-text" translatable="yes" comments="Tooltip for inspector button">Toggle appending new log entries</property>
+                <property name="action-name">win.toggle-play</property>
+                <property name="active">True</property>
+                <property name="icon-name">media-playback-start-symbolic</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="mark_button">
+                <property name="receives-default">True</property>
+                <property name="tooltip-text" translatable="yes" comments="Tooltip for inspector button">Add a marker entry to the log</property>
+                <property name="icon-name">document-edit-symbolic</property>
+                <signal name="clicked" handler="on_mark_clicked" swapped="no"/>
+              </object>
+            </child>
+            <property name="title-widget">
+              <object class="GtkStackSwitcher">
+                <property name="stack">stack</property>
+              </object>
+            </property>
+            <child type="end">
+              <object class="GtkButton" id="save_as_button">
+                <property name="receives-default">True</property>
+                <property name="tooltip-text" translatable="yes" comments="Tooltip for inspector button">Save logs entries and details</property>
+                <property name="icon-name">document-save-as-symbolic</property>
+                <signal name="clicked" handler="on_save_as_clicked" swapped="no"/>
+              </object>
+            </child>
+            <child type="end">
+              <object class="GtkButton" id="copy_button">
+                <property name="receives-default">True</property>
+                <property name="tooltip-text" translatable="yes" comments="Tooltip for inspector button">Copy to clipboard</property>
+                <property name="action-name">edt.copy</property>
+                <property name="icon-name">edit-copy-symbolic</property>
+              </object>
+            </child>
+            <child type="end">
+              <object class="GtkButton" id="clear_button">
+                <property name="receives-default">True</property>
+                <property name="tooltip-text" translatable="yes" comments="Tooltip for inspector button">Clears all log entries</property>
+                <property name="icon-name">edit-clear-all-symbolic</property>
+                <signal name="clicked" handler="on_clear_clicked" swapped="no"/>
               </object>
             </child>
           </object>
         </child>
-        <child>
-          <object class="GtkToggleButton" id="play_button">
-            <property name="receives_default">True</property>
-            <property name="tooltip_text" translatable="yes" comments="Tooltip for inspector button">Toggle appending new log entries</property>
-            <property name="action_name">win.toggle-play</property>
-            <property name="active">True</property>
-            <child>
-              <object class="GtkImage">
-                <property name="icon_name">media-playback-start-symbolic</property>
-              </object>
-            </child>
+        <property name="content">
+          <object class="GtkStack" id="stack">
+            <signal name="notify::visible-child" handler="on_visible_child_changed" swapped="no"/>
           </object>
-          <packing>
-            <property name="position">1</property>
-          </packing>
-        </child>
-        <child>
-          <object class="GtkButton" id="mark_button">
-            <property name="receives_default">True</property>
-            <property name="tooltip_text" translatable="yes" comments="Tooltip for inspector button">Add a marker entry to the log</property>
-            <signal name="clicked" handler="on_mark_clicked" swapped="no"/>
-            <child>
-              <object class="GtkImage">
-                <property name="icon_name">document-edit-symbolic</property>
-              </object>
-            </child>
-          </object>
-          <packing>
-            <property name="position">3</property>
-          </packing>
-        </child>
-        <child type="title">
-          <object class="GtkStackSwitcher">
-            <property name="stack">stack</property>
-          </object>
-        </child>
-        <child>
-          <object class="GtkButton" id="save_as_button">
-            <property name="receives_default">True</property>
-            <property name="tooltip_text" translatable="yes" comments="Tooltip for inspector button">Save logs entries and details</property>
-            <signal name="clicked" handler="on_save_as_clicked" swapped="no"/>
-            <child>
-              <object class="GtkImage">
-                <property name="icon_name">document-save-as-symbolic</property>
-              </object>
-            </child>
-          </object>
-          <packing>
-            <property name="pack_type">end</property>
-            <property name="position">1</property>
-          </packing>
-        </child>
-        <child>
-          <object class="GtkButton" id="copy_button">
-            <property name="receives_default">True</property>
-            <property name="tooltip_text" translatable="yes" comments="Tooltip for inspector button">Copy to clipboard</property>
-            <property name="action_name">edt.copy</property>
-            <child>
-              <object class="GtkImage">
-                <property name="icon_name">edit-copy-symbolic</property>
-              </object>
-            </child>
-          </object>
-          <packing>
-            <property name="pack_type">end</property>
-            <property name="position">2</property>
-          </packing>
-        </child>
-        <child>
-          <object class="GtkButton" id="clear_button">
-            <property name="receives_default">True</property>
-            <property name="tooltip_text" translatable="yes" comments="Tooltip for inspector button">Clears all log entries</property>
-            <signal name="clicked" handler="on_clear_clicked" swapped="no"/>
-            <child>
-              <object class="GtkImage">
-                <property name="icon_name">edit-clear-all-symbolic</property>
-              </object>
-            </child>
-          </object>
-          <packing>
-            <property name="pack_type">end</property>
-            <property name="position">5</property>
-          </packing>
-        </child>
+        </property>
       </object>
-    </child>
-    <child>
-      <object class="GtkStack" id="stack">
-        <signal name="notify::visible-child" handler="on_visible_child_changed" swapped="no"/>
-        <child>
-          <placeholder/>
-        </child>
-      </object>
-    </child>
+    </property>
   </template>
 </interface>
