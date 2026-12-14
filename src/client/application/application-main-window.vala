@@ -216,7 +216,7 @@ public class Application.MainWindow :
     [GtkChild] private unowned Gtk.MenuButton app_menu_button;
     [GtkChild] private unowned MonitoredSpinner headerbar_spinner;
 
-    [GtkChild] private unowned Adw.HeaderBar conversation_list_headerbar;
+    [GtkChild] private unowned Adw.WindowTitle conversation_list_title;
 
     // Outer and inner split are [[ folder_box | conversation_list ] | conversation_viewer ]
     [GtkChild] private unowned Adw.NavigationSplitView outer_view;
@@ -487,9 +487,9 @@ public class Application.MainWindow :
             title = _("%s — %s").printf(folder_name, account_name);
         }
         this.title = title;
-        this.conversation_list_page.title = account_name ?? "";
-        //XXX GTK4 still need to figure out subtitles
-        // this.conversation_list_headerbar.subtitle = folder_name?? "";
+        this.conversation_list_page.title = folder_name ?? _("Conversations");
+        this.conversation_list_title.title = account_name ?? "";
+        this.conversation_list_title.subtitle = folder_name ?? "";
     }
 
     /** Updates the window's account status info bars. */
@@ -1580,10 +1580,9 @@ public class Application.MainWindow :
             }
 
             if (count > 0) {
-                //XXX GTK4 still need to figure out titles
-                // this.conversation_list_headerbar.subtitle = _("%s (%d)").printf(
-                //     this.conversation_list_headerbar.subtitle, count
-                // );
+                this.conversation_list_title.subtitle = _("%s (%d)").printf(
+                    this.conversation_list_title.subtitle, count
+                );
             }
         }
     }
