@@ -10,6 +10,8 @@
  */
 [GtkTemplate (ui = "/org/gnome/Geary/components-info-bar.ui")]
 public class Components.InfoBar : Gtk.Box {
+    public const int RESPONSE_CLOSE = -7;
+
     public signal void response(int response_id);
     /**
      * A short, human-readable status message.
@@ -154,7 +156,7 @@ public class Components.InfoBar : Gtk.Box {
         if (this.plugin != null) {
             this.plugin.close_activated();
         }
-        response(Gtk.ResponseType.CLOSE);
+        response(RESPONSE_CLOSE);
     }
 
     public override void dispose() {

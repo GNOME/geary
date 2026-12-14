@@ -702,13 +702,20 @@ public class ConversationMessage : Gtk.Box, Geary.BaseInterface {
     public void web_view_translate_coordinates(Gtk.Widget widget, int x, int anchor_y, out double x1, out double y1) {
         if (this.web_view == null)
             initialize_web_view();
-        this.web_view.translate_coordinates(widget, x, anchor_y, out x1, out y1);
+        Graphene.Point pt;
+        if (this.web_view.compute_point(widget, { (float) x, (float) anchor_y }, out pt)) {
+            x1 = pt.x;
+            y1 = pt.y;
+        } else {
+            x1 = 0;
+            y1 = 0;
+        }
     }
 
     public int web_view_get_allocated_height() {
         if (this.web_view == null)
             initialize_web_view();
-        return web_view.get_allocated_height();
+        return web_view.get_height();
     }
 
     /**
