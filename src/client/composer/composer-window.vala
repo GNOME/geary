@@ -12,12 +12,7 @@
  * Adding a composer to this container places it in {@link
  * Widget.PresentationMode.DETACHED} mode.
  */
-public class Composer.Window : Gtk.ApplicationWindow, Container {
-
-    static construct {
-        set_css_name("geary-composer-box");
-    }
-
+public class Composer.Window : Adw.ApplicationWindow, Container {
 
     /** {@inheritDoc} */
     public Gtk.ApplicationWindow? top_window {
@@ -33,6 +28,7 @@ public class Composer.Window : Gtk.ApplicationWindow, Container {
     /** {@inheritDoc} */
     internal Widget composer { get; set; }
 
+    private Adw.ToolbarView toolbar_view;
     private bool is_closing = false;
 
 
@@ -48,14 +44,17 @@ public class Composer.Window : Gtk.ApplicationWindow, Container {
 
         // XXX Bug 764622
         set_property("name", "GearyComposerWindow");
+        add_css_class("geary-composer-box");
 
-        this.child = this.composer;
+        this.toolbar_view = new Adw.ToolbarView();
+        this.toolbar_view.content = this.composer;
+        this.content = this.toolbar_view;
 
         this.composer.update_window_title();
         if (application.config.desktop_environment == UNITY) {
             composer.embed_header();
         } else {
-            set_titlebar(this.composer.header.headerbar);
+            this.toolbar_view.add_top_bar(this.composer.header);
         }
 
         Gtk.EventControllerFocus focus_controller = new Gtk.EventControllerFocus();
@@ -66,18 +65,27 @@ public class Composer.Window : Gtk.ApplicationWindow, Container {
             application.controller.window_focus_out();
         });
         ((Gtk.Widget) this).add_controller(focus_controller);
+
+        this.present();
     }
 
     /** {@inheritDoc} */
     public new void close() {
-        this.child = null;
+        if (this.composer.header.get_ancestor(typeof(Adw.ToolbarView)) == this.toolbar_view) {
+            this.toolbar_view.remove(this.composer.header);
+        }
+        this.toolbar_view.content = null;
+        this.content = null;
         destroy();
     }
 
     public override void show() {
         Gdk.Display? display = Gdk.Display.get_default();
         if (display != null) {
-            Gdk.Monitor? monitor = display.get_monitor_at_surface(get_surface());
+            Gdk.Surface? surface = get_surface();
+            Gdk.Monitor? monitor = (
+                surface != null ? display.get_monitor_at_surface(surface) : null
+            );
             int[] size = this.application.config.get_composer_window_size();
             //check if stored values are reasonable
             if (monitor != null &&
@@ -113,10 +121,10 @@ public class Composer.Window : Gtk.ApplicationWindow, Container {
     public override bool close_request() {
         save_window_geometry();
 
-        // Use the child instead of the `composer` property so we
-        // don't check with the composer if it has already been
+        // Use the toolbar_view content instead of the `composer` property
+        // so we don't check with the composer if it has already been
         // removed from the container.
-        Widget? child = get_child() as Widget;
+        Widget? child = this.toolbar_view.content as Widget;
         if (child != null) {
             if (!this.is_closing) {
                 this.is_closing = true;
@@ -124,7 +132,7 @@ public class Composer.Window : Gtk.ApplicationWindow, Container {
                     var status = child.conditional_close.end(res);
                     this.is_closing = false;
                     if (status != CANCELLED &&
-                        (get_child() == null || status == READY)) {
+                        (this.toolbar_view.content == null || status == READY)) {
                         destroy();
                     }
                 });

@@ -384,7 +384,7 @@ public class Composer.Widget : Adw.Bin, Geary.BaseInterface {
     private bool _can_delete_quote = false;
 
     private Container? container {
-        get { return this.parent as Container; }
+        get { return this.get_ancestor(typeof(Container)) as Container; }
     }
 
     private ApplicationInterface application;
