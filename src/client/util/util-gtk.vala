@@ -76,7 +76,7 @@ namespace Util.Gtk {
         global::Gtk.StyleContext style = widget.get_style_context();
         global::Gtk.Border margin = style.get_margin();
 
-        return widget.get_allocated_height() - margin.top - margin.bottom;
+        return widget.get_height() - margin.top - margin.bottom;
     }
 
     /**

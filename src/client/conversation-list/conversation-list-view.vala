@@ -505,7 +505,7 @@ public class ConversationList.View : Adw.Bin, Geary.BaseInterface {
             uint start_index = ((uint) first.get_index());
             uint end_index = uint.min(
                 // Assume that all messages are the same height
-                start_index + (uint) (this.scrolled_window.vadjustment.page_size / first.get_allocated_height()),
+                start_index + (uint) (this.scrolled_window.vadjustment.page_size / first.get_height()),
                 this.model.get_n_items()
             );
 
@@ -698,14 +698,14 @@ public class ConversationList.View : Adw.Bin, Geary.BaseInterface {
             }
 
             this.drag_widget = new Row(this.config, row.conversation, false);
-            this.drag_widget.width_request = row.get_allocated_width();
+            this.drag_widget.width_request = row.get_width();
             this.drag_widget.add_css_class("drag-n-drop");
             this.drag_widget.visible = true;
 
-            double hot_x, hot_y;
             // XXX GTK4 - this might be a bit more work to do properly with Paintable
-            translate_coordinates(row, 0, 0, out hot_x, out hot_y);
-            // drag_source.set_icon(this.drag_widget, hot_x, hot_y);
+            Graphene.Point hot;
+            compute_point(row, Graphene.Point.zero(), out hot);
+            // drag_source.set_icon(this.drag_widget, hot.x, hot.y);
         }
     }
 

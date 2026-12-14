@@ -432,7 +432,6 @@ public class Application.MainWindow :
         );
         // Translators: An info bar button label
         var auth_retry = new Gtk.Button.with_label(_("Login"));
-        auth_retry.show();
         // Translators: An info bar button tool-tip
         auth_retry.tooltip_text = _(
             "Retry login, you will be prompted for your password"
@@ -448,7 +447,6 @@ public class Application.MainWindow :
         );
         // Translators: An info bar button label
         var cert_retry = new Gtk.Button.with_label(_("Check"));
-        cert_retry.show();
         // Translators: An info bar button tool-tip
         cert_retry.tooltip_text = _(
             "Check the security details for the connection"
@@ -1710,7 +1708,7 @@ public class Application.MainWindow :
         }
     }
 
-    private void focus_widget(Gtk.Widget? widget) {
+    private new void focus_widget(Gtk.Widget? widget) {
         if (widget != null) {
             widget.focus(TAB_FORWARD);
         } else {
@@ -1726,7 +1724,7 @@ public class Application.MainWindow :
         return (SimpleAction) this.edit_actions.lookup_action(name);
     }
 
-    private void activate_action(GLib.Action? action) {
+    private new void activate_action(GLib.Action? action) {
         if (action != null && action.get_enabled()) {
             action.activate(null);
         } else {
@@ -2072,7 +2070,7 @@ public class Application.MainWindow :
     private void on_show_help_overlay() {
         var overlay = get_help_overlay();
         overlay.section_name = "conversation";
-        overlay.show();
+        overlay.present();
     }
 
     private void on_show_copy_menu() {

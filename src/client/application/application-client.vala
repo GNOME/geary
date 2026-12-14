@@ -667,7 +667,7 @@ public class Application.Client : Adw.Application {
             var group = new Gtk.WindowGroup();
             group.add_window(this.inspector);
 
-            this.inspector.show();
+            this.inspector.present();
         } else {
             this.inspector.present();
         }

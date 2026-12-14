@@ -190,7 +190,7 @@ public class GoaMediator : Geary.CredentialsMediator, Object {
             service.port = (uint16) address.port;
         } catch (GLib.Error err) {
             warning(
-                "GOA account \"%s\" %s hostname \"%s\": %",
+                "GOA account \"%s\" %s hostname \"%s\": %s",
                 this.handle.get_account().id,
                 service.protocol.to_value(),
                 host_name,
