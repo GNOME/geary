@@ -91,22 +91,6 @@
             ]
         },
         {
-            "name": "libunwind",
-            "sources": [
-                {
-                    "type": "git",
-                    "url": "https://github.com/libunwind/libunwind.git",
-                    "branch": "master"
-                },
-                {
-                    "type": "script",
-                    "commands": [
-                        "autoreconf -sif"
-                    ]
-                }
-            ]
-        },
-        {
             "name": "gnome-online-accounts",
             "buildsystem": "meson",
             "config-opts": [

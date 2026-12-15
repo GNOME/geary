@@ -77,7 +77,6 @@ build.container.fedora@x86_64:
       libpeas-devel
       libsecret-devel
       libstemmer-devel
-      libunwind-devel
       libxml2-devel
       libytnef-devel
       meson

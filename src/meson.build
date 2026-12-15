@@ -52,9 +52,6 @@ geary_c_args = [
   '-include', 'config.h',
   # Enable GLib structured logging
   '-DG_LOG_USE_STRUCTURED',
-  # Select libunwind's optimised, local-only backtrace unwiding. See
-  # libunwind(3).
-  '-DUNW_LOCAL_ONLY',
   # None of these kids want to hang out unless you are cool enough
   '-DGCK_API_SUBJECT_TO_CHANGE',
   '-DGCR_API_SUBJECT_TO_CHANGE',

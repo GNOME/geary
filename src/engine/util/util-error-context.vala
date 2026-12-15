@@ -9,65 +9,20 @@
  * Provides additional context information for an error when thrown.
  *
  * This class allows the engine to provide additional context
- * information such as stack traces, the cause of this error, or
- * engine state when an error is thrown. A stack trace will be
- * generated for the context when instantiated, so context instances
- * should be constructed as close to when the error was thrown as
- * possible.
+ * information such as the cause of this error or engine state when an
+ * error is thrown.
  *
  * This works around the GLib error system's lack of extensibility.
  */
 public class Geary.ErrorContext : BaseObject {
 
 
-    /** Represents an individual stack frame in a call back-trace. */
-    public class StackFrame {
-
-
-        /** Name of the function being called. */
-        public string name = "unknown";
-
-
-#if HAVE_LIBUNWIND
-        internal StackFrame(Unwind.Cursor frame) {
-            uint8 proc_name[256];
-            int ret = -frame.get_proc_name(proc_name);
-            if (ret == Unwind.Error.SUCCESS ||
-                ret == Unwind.Error.NOMEM) {
-                this.name = (string) proc_name;
-            }
-        }
-#endif
-
-        public string to_string() {
-            return this.name;
-        }
-
-    }
-
-
     /** The error thrown that this context is describing. */
     public GLib.Error thrown { get; private set; }
-
-    /** A back trace from when the context was constructed. */
-    public Gee.List<StackFrame>? backtrace {
-        get; private set; default = new Gee.LinkedList<StackFrame>();
-    }
 
 
     public ErrorContext(GLib.Error thrown) {
         this.thrown = thrown;
-
-#if HAVE_LIBUNWIND
-        Unwind.Context trace = Unwind.Context();
-        Unwind.Cursor cursor = Unwind.Cursor.local(trace);
-
-        // This misses the first frame, but that's this
-        // constructor call, so we don't really care.
-        while (cursor.step() != 0) {
-            this.backtrace.add(new StackFrame(cursor));
-        }
-#endif
     }
 
     /** Returns a string representation of the error type, for debugging. */

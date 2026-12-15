@@ -99,12 +99,6 @@ if fs.is_dir(prefix_lib) and prefix_lib != '/usr/lib'
   stemmer_lib_dirs += prefix_lib
 endif
 libstemmer_dep = cc.find_library('stemmer', dirs: stemmer_lib_dirs)
-libunwind_dep = dependency(
-  'libunwind', version: '>= 1.1', required: get_option('libunwind')
-)
-libunwind_generic_dep = dependency(
-  'libunwind-generic', version: '>= 1.1', required: get_option('libunwind')
-)
 libxml = dependency('libxml-2.0', version: '>= 2.7.8')
 libytnef = dependency('libytnef', version: '>= 1.9.3', required: get_option('tnef'))
 posix = valac.find_library('posix')
@@ -120,19 +114,6 @@ icu_uc = declare_dependency(
     cc.find_library('icuuc'),
   ],
 )
-
-if libunwind_dep.found()
-  # We need to add native lib to the search path for these so Flatpak
-  # builds can find it.
-  unwind_lib = libunwind_dep.get_variable(pkgconfig: 'libdir')
-  libunwind = declare_dependency(
-     dependencies: [
-       valac.find_library('libunwind', dirs: [vapi_dir, unwind_lib]),
-       cc.find_library('libunwind', dirs: unwind_lib),
-       cc.find_library('libunwind-generic', dirs: unwind_lib)
-     ],
-   )
-endif
 
 libstemmer_include = []
 if fs.is_dir('/app/include')

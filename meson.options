@@ -59,12 +59,6 @@ option(
   description: 'Install an Elementary OS a contractor file'
 )
 option(
-  'libunwind',
-  type: 'feature',
-  value: 'enabled',
-  description: 'Use libunwind for back traces in problem reports.'
-)
-option(
   'tnef',
   type: 'feature',
   value: 'enabled',

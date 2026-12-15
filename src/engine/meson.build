@@ -331,10 +331,6 @@ engine_dependencies = [
   sqlite
 ]
 
-if libunwind_dep.found()
-  engine_dependencies += libunwind
-endif
-
 engine_build_dir = meson.current_build_dir()
 
 engine_c_args = geary_c_args
@@ -352,12 +348,6 @@ engine_vala_args += [
   '--internal-header=@0@/geary-engine-internal.h'.format(engine_build_dir),
   '--internal-vapi=@0@/geary-engine-internal.vapi'.format(engine_build_dir)
 ]
-
-if libunwind_dep.found()
-  engine_vala_args += [
-    '-D', 'HAVE_LIBUNWIND',
-  ]
-endif
 
 if libytnef.found()
   engine_dependencies += libytnef

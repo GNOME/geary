@@ -73,15 +73,6 @@ public class Components.InspectorErrorView : Gtk.Grid {
                 "Message: %s", this.error.thrown.message
             );
             details.append(line_sep);
-
-            details.append_c('\n');
-            details.append("Back trace:");
-            details.append(line_sep);
-            foreach (Geary.ErrorContext.StackFrame frame in
-                     this.error.backtrace) {
-                details.append_printf(" * %s", frame.to_string());
-                details.append(line_sep);
-            }
         }
         return details.str;
     }
