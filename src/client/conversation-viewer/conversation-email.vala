@@ -486,35 +486,18 @@ public class ConversationEmail : Gtk.Box, Geary.BaseInterface {
         if (main != null) {
             Geary.Email email = this.email;
             try {
+                string source = "";
                 yield Geary.Nonblocking.Concurrent.global.schedule_async(
                     () => {
-                        string source = (
+                        source = (
                             email.header.buffer.to_string() +
                             email.body.buffer.to_string()
                         );
-                        string temporary_filename;
-                        int temporary_handle = GLib.FileUtils.open_tmp(
-                            "geary-message-XXXXXX.txt",
-                            out temporary_filename
-                        );
-                        GLib.FileUtils.set_contents(temporary_filename, source);
-                        GLib.FileUtils.close(temporary_handle);
-
-                        // ensure this file is only readable by the
-                        // user ... this needs to be done after the
-                        // file is closed
-                        GLib.FileUtils.chmod(
-                            temporary_filename,
-                            (int) (Posix.S_IRUSR | Posix.S_IWUSR)
-                        );
-
-                        string temporary_uri = GLib.Filename.to_uri(
-                            temporary_filename, null
-                        );
-                        main.application.show_uri.begin(temporary_uri);
                     },
                     null
                 );
+                var dialog = new Dialogs.MessageSourceDialog(main, source);
+                dialog.present();
             } catch (GLib.Error error) {
                 main.application.controller.report_problem(
                     new Geary.ProblemReport(error)
