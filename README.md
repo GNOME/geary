@@ -29,7 +29,7 @@ Getting in Touch
 
  * Geary wiki: https://gitlab.gnome.org/GNOME/geary/-/wikis
  * Support and discussion: See the `geary` tag on [GNOME Discourse](https://discourse.gnome.org/tags/c/applications/7/geary)
- * Matrix channel: [#geary:gnome.org](https://gnome.element.io/#/room/#geary:gnome.org)
+ * Matrix channel: [#geary:gnome.org](https://matrix.to/#/%23geary:gnome.org)
 
 Code Of Conduct
 ---------------
