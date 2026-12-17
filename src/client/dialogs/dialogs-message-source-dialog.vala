@@ -24,7 +24,7 @@ public class Dialogs.MessageSourceDialog : Gtk.Dialog {
         );
 
         this.source = source;
-        this.source_view.buffer.text = source;
+        this.source_view.buffer.text = source.make_valid();
     }
 
     public override bool key_press_event(Gdk.EventKey event) {

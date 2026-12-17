@@ -481,28 +481,15 @@ public class ConversationEmail : Gtk.Box, Geary.BaseInterface {
     }
 
     /** Displays the raw RFC 822 source for this email. */
-    public async void view_source() {
+    public void view_source() {
         var main = get_toplevel() as Application.MainWindow;
         if (main != null) {
-            Geary.Email email = this.email;
-            try {
-                string source = "";
-                yield Geary.Nonblocking.Concurrent.global.schedule_async(
-                    () => {
-                        source = (
-                            email.header.buffer.to_string() +
-                            email.body.buffer.to_string()
-                        );
-                    },
-                    null
-                );
-                var dialog = new Dialogs.MessageSourceDialog(main, source);
-                dialog.present();
-            } catch (GLib.Error error) {
-                main.application.controller.report_problem(
-                    new Geary.ProblemReport(error)
-                );
-            }
+            string source = (
+                this.email.header.buffer.to_string() +
+                this.email.body.buffer.to_string()
+            );
+            var dialog = new Dialogs.MessageSourceDialog(main, source);
+            dialog.present();
         }
     }
 
