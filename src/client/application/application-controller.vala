@@ -177,9 +177,6 @@ internal class Application.Controller :
             // fine
         }
 
-        // Migrate configuration if necessary.
-        Util.Migrate.xdg_config_dir(config_dir, data_dir);
-
         // Hook up cert, accounts and credentials machinery
 
         this.certificate_manager = yield new Application.CertificateManager(
