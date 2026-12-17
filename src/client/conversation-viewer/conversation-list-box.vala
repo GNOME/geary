@@ -1577,7 +1577,7 @@ public class ConversationListBox : Gtk.ListBox, Geary.BaseInterface {
                                       GLib.Variant? param) {
         ConversationEmail? view = action_target_to_view(param);
         if (view != null) {
-            view.view_source.begin();
+            view.view_source();
         }
     }
 
