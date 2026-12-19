@@ -52,9 +52,7 @@
             <child>
               <object class="GtkActionBar">
                 <child>
-                  <!-- XXX GTK4 -->
                   <object class="AdwWrapBox" id="toolbar_box">
-                  <!-- <object class="ComponentsReflowBox" id="toolbar_box"> -->
                     <property name="child-spacing">6</property>
                     <property name="line-spacing">6</property>
                     <property name="hexpand">True</property>
