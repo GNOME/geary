@@ -396,8 +396,6 @@ public class Composer.Widget : Adw.Bin, Geary.BaseInterface {
                     Application.Configuration config,
                     Application.AccountContext initial_account,
                     Geary.Folder? save_to = null) {
-        //XXX GTK4
-        // components_reflow_box_get_type();
         base_ref();
         this.application = application;
         this.config = config;

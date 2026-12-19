@@ -6,10 +6,6 @@
  * (version 2.1 or later). See the COPYING file in this distribution.
  */
 
-//XXX GTK4
-// [CCode (cname = "components_reflow_box_get_type")]
-// private extern Type components_reflow_box_get_type();
-
 /**
  * A widget for editing the body of an email message.
  */
@@ -154,8 +150,6 @@ public class Composer.Editor : Gtk.Grid, Geary.BaseInterface {
 
     internal Editor(Application.Configuration config, GLib.File cache_dir) {
         base_ref();
-        //XXX GTK4
-        // components_reflow_box_get_type();
         this.config = config;
 
         Gtk.Builder builder = new Gtk.Builder.from_resource(
