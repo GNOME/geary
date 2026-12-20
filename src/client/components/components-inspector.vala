@@ -100,6 +100,10 @@ public class Components.Inspector : Adw.ApplicationWindow {
                                 Gdk.ModifierType state) {
         bool ret = Gdk.EVENT_PROPAGATE;
 
+        if (this.stack.visible_child != this.log_pane) {
+            return Gdk.EVENT_PROPAGATE;
+        }
+
         if (this.log_pane.search_mode_enabled &&
             keyval == Gdk.Key.Escape) {
             // Manually deactivate search so the button stays in sync
@@ -114,9 +118,6 @@ public class Components.Inspector : Adw.ApplicationWindow {
             ret = controller.forward(this.log_pane);
         }
 
-        return ret;
-
-        //XXX GTK4 - not sure how to handle this
         if (ret == Gdk.EVENT_PROPAGATE &&
             !this.log_pane.search_mode_enabled) {
             // Nothing has handled the event yet, and search is not
@@ -230,6 +231,8 @@ public class Components.Inspector : Adw.ApplicationWindow {
             File? file = yield dialog.save(this, null);
             if (file != null)
                 yield this.save(file, null);
+        } catch (Gtk.DialogError.DISMISSED err) {
+            // User cancelled
         } catch (Error err) {
             warning("Failed to save inspector data: %s", err.message);
         }
