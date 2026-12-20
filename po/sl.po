@@ -9,18 +9,18 @@ msgid ""
 msgstr ""
 "Project-Id-Version: geary master\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/geary/issues/\n"
-"POT-Creation-Date: 2025-12-12 00:25+0000\n"
-"PO-Revision-Date: 2025-12-12 08:33+0100\n"
+"POT-Creation-Date: 2026-12-19 16:01+0000\n"
+"PO-Revision-Date: 2026-12-20 09:22+0100\n"
 "Last-Translator: Martin Srebotnjak <miles@filmsi.net>\n"
 "Language-Team: Slovenian GNOME Translation Team <gnome-si@googlegroups.com>\n"
 "Language: sl_SI\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=4; plural=(n%100==1 ? 1 : n%100==2 ? 2 : n%100==3 || n"
-"%100==4 ? 3 : 0);\n"
+"Plural-Forms: nplurals=4; plural=(n%100==1 ? 1 : n%100==2 ? 2 : n%100==3 || "
+"n%100==4 ? 3 : 0);\n"
 "X-Poedit-SourceCharset: utf-8\n"
-"X-Generator: Poedit 2.2.1\n"
+"X-Generator: Poedit 3.8\n"
 
 #: desktop/geary-attach.contract.desktop.in:2
 msgid "Send by email"
@@ -130,6 +130,7 @@ msgid "Override colors in HTML emails"
 msgstr "Preglasi barve v e-poštnih sporočilih HTML"
 
 #: desktop/org.gnome.Geary.gschema.xml:45
+#: src/client/components/components-preferences-window.vala:184
 msgid ""
 "Overrides the original colors in HTML messages to integrate better with the "
 "app theme."
@@ -486,7 +487,7 @@ msgstr "smtp.domena.si"
 
 #: src/client/accounts/accounts-editor-edit-pane.vala:163
 #: src/client/accounts/accounts-editor-list-pane.vala:234
-#: src/client/application/application-main-window.vala:2326
+#: src/client/application/application-main-window.vala:2329
 #: ui/accounts_editor_edit_pane.ui:42
 msgid "Undo"
 msgstr "Razveljavi"
@@ -652,7 +653,7 @@ msgstr[2] "%d dneva nazaj"
 msgstr[3] "%d dneve nazaj"
 
 #: src/client/accounts/accounts-editor-list-pane.vala:243
-#: src/client/application/application-main-window.vala:2309
+#: src/client/application/application-main-window.vala:2312
 msgid "Redo"
 msgstr "Ponovno uveljavi"
 
@@ -980,24 +981,24 @@ msgstr "Matej Urbančič <mateju@src.gnome.org>"
 
 #. / Command line warning, string substitution
 #. / is the given argument
-#: src/client/application/application-client.vala:1078
+#: src/client/application/application-client.vala:1050
 #, c-format
 msgid "Unrecognised program argument: “%s”"
 msgstr "Neprepoznan argument programa »%s«"
 
 #. / Notification title.
-#: src/client/application/application-controller.vala:498
+#: src/client/application/application-controller.vala:492
 #, c-format
 msgid "A problem occurred sending email for %s"
 msgstr "Prišlo je do napake med pošiljanjem sporočila za %s"
 
 #. / Notification body
-#: src/client/application/application-controller.vala:502
+#: src/client/application/application-controller.vala:496
 msgid "Email will not be sent until re-connected"
 msgstr "Elektronsko sporočilo bo poslano, ko bo povezava spet vzpostavljena."
 
 #. / Translators: Label for in-app notification
-#: src/client/application/application-controller.vala:601
+#: src/client/application/application-controller.vala:595
 msgid "Conversation marked"
 msgid_plural "Conversations marked"
 msgstr[0] "Pogovori so označeni"
@@ -1006,7 +1007,7 @@ msgstr[2] "Pogovora sta označena"
 msgstr[3] "Pogovori so označeni"
 
 #. / Translators: Label for in-app notification
-#: src/client/application/application-controller.vala:607
+#: src/client/application/application-controller.vala:601
 msgid "Conversation un-marked"
 msgid_plural "Conversations un-marked"
 msgstr[0] "Oznaka pogovorov je odstranjena"
@@ -1017,8 +1018,8 @@ msgstr[3] "Oznaka pogovorov je odstranjena"
 #. / Translators: Label for in-app
 #. / notification. String substitution is the name
 #. / of the destination folder.
-#: src/client/application/application-controller.vala:633
-#: src/client/application/application-controller.vala:717
+#: src/client/application/application-controller.vala:627
+#: src/client/application/application-controller.vala:711
 #, c-format
 msgid "Conversation moved to %s"
 msgid_plural "Conversations moved to %s"
@@ -1032,8 +1033,8 @@ msgstr[3] "Pogovori so premaknjeni v %s"
 #. / of the source folder.
 #. / Translators: Label for in-app notification. String
 #. / substitution is the name of the destination folder.
-#: src/client/application/application-controller.vala:641
-#: src/client/application/application-controller.vala:663
+#: src/client/application/application-controller.vala:635
+#: src/client/application/application-controller.vala:657
 #, c-format
 msgid "Conversation restored to %s"
 msgid_plural "Conversations restored to %s"
@@ -1043,7 +1044,7 @@ msgstr[2] "Pogovora sta obnovljena v %s"
 msgstr[3] "Pogovori so obnovljeni v %s"
 
 #. / Translators: Label for in-app notification.
-#: src/client/application/application-controller.vala:684
+#: src/client/application/application-controller.vala:678
 msgid "Conversation archived"
 msgid_plural "Conversations archived"
 msgstr[0] "Pogovori so arhivirani"
@@ -1053,7 +1054,7 @@ msgstr[3] "Pogovori so arhivirani"
 
 #. / Translators: Label for in-app notification. String
 #. / substitution is the name of the destination folder.
-#: src/client/application/application-controller.vala:740
+#: src/client/application/application-controller.vala:734
 #, c-format
 msgid "Message restored to %s"
 msgid_plural "Messages restored to %s"
@@ -1063,7 +1064,7 @@ msgstr[2] "Sporočili sta obnovljeni v %s"
 msgstr[3] "Sporočila so obnovljena v %s"
 
 #. / Translators: Label for in-app notification.
-#: src/client/application/application-controller.vala:761
+#: src/client/application/application-controller.vala:755
 msgid "Message archived"
 msgid_plural "Messages archived"
 msgstr[0] "Sporočila so arhivirana"
@@ -1074,7 +1075,7 @@ msgstr[3] "Sporočila so arhivirana"
 #. / Translators: Label for in-app
 #. / notification. String substitution is the name
 #. / of the destination folder.
-#: src/client/application/application-controller.vala:796
+#: src/client/application/application-controller.vala:790
 #, c-format
 msgid "Message moved to %s"
 msgid_plural "Messages moved to %s"
@@ -1086,7 +1087,7 @@ msgstr[3] "Sporočila so premaknjena v %s"
 #. / Translators: Label for in-app
 #. / notification. String substitution is the name
 #. / of the destination folder.
-#: src/client/application/application-controller.vala:824
+#: src/client/application/application-controller.vala:818
 #, c-format
 msgid "Conversation labelled as %s"
 msgid_plural "Conversations labelled as %s"
@@ -1098,7 +1099,7 @@ msgstr[3] "Pogovori so označeni kot %s"
 #. / Translators: Label for in-app
 #. / notification. String substitution is the name
 #. / of the destination folder.
-#: src/client/application/application-controller.vala:832
+#: src/client/application/application-controller.vala:826
 #, c-format
 msgid "Conversation un-labelled as %s"
 msgid_plural "Conversations un-labelled as %s"
@@ -1107,12 +1108,12 @@ msgstr[1] "Odstranjena je oznaka pogovora %s"
 msgstr[2] "Odstranjena je oznaka pogovorov %s"
 msgstr[3] "Odstranjena je oznaka pogovorov %s"
 
-#: src/client/application/application-controller.vala:1311
+#: src/client/application/application-controller.vala:1305
 #, c-format
 msgid "Unable to open the database for %s"
 msgstr "Podatkovne zbirke za %s ni mogoče odpreti"
 
-#: src/client/application/application-controller.vala:1312
+#: src/client/application/application-controller.vala:1306
 #, c-format
 msgid ""
 "There was an error opening the local mail database for this account. This is "
@@ -1136,20 +1137,20 @@ msgstr ""
 "S ponovno izgradnjo podatkovne zbirke so uničeni vsi krajevni podatki "
 "sporočil in prilog. <b>Sporočila na strežniku ostanejo nespremenjena.</b>"
 
-#: src/client/application/application-controller.vala:1314
+#: src/client/application/application-controller.vala:1308
 msgid "_Rebuild"
 msgstr "Ponovno _izgradi"
 
-#: src/client/application/application-controller.vala:1314
+#: src/client/application/application-controller.vala:1308
 msgid "E_xit"
 msgstr "_Končaj"
 
-#: src/client/application/application-controller.vala:1324
+#: src/client/application/application-controller.vala:1318
 #, c-format
 msgid "Unable to rebuild database for “%s”"
 msgstr "Ponovna izgradnja mape za »%s« ni mogoča."
 
-#: src/client/application/application-controller.vala:1325
+#: src/client/application/application-controller.vala:1319
 #, c-format
 msgid ""
 "Error during rebuild:\n"
@@ -1161,31 +1162,31 @@ msgstr ""
 "%s"
 
 #. / Translators: The label for an in-app notification.
-#: src/client/application/application-controller.vala:1490
+#: src/client/application/application-controller.vala:1484
 msgid "Email sent"
 msgstr "E-sporočilo je poslano"
 
 #. / Translators: The label for an in-app notification. The
 #. / string substitution is a list of recipients of the email.
-#: src/client/application/application-controller.vala:2495
+#: src/client/application/application-controller.vala:2489
 #, c-format
 msgid "Email to %s queued for delivery"
 msgstr "Elektronsko sporočilo za %s je uvrščeno v vrsto za pošiljanje"
 
 #. / Translators: The label for an in-app notification.
-#: src/client/application/application-controller.vala:2556
+#: src/client/application/application-controller.vala:2550
 msgid "Email saved as draft"
 msgstr "E-sporočilo je shranjeno kot osnutek"
 
 #. / Translators: A label for an in-app notification.
-#: src/client/application/application-controller.vala:2570
-#: src/client/application/application-controller.vala:2625
+#: src/client/application/application-controller.vala:2564
+#: src/client/application/application-controller.vala:2619
 msgid "Composer could not be restored"
 msgstr "Okna skladalnika ni mogoče obnoviti"
 
 #. / Translators: The label for an in-app notification. The
 #. / string substitution is a list of recipients of the email.
-#: src/client/application/application-controller.vala:2611
+#: src/client/application/application-controller.vala:2605
 msgid "Email discarded"
 msgstr "E-sporočilo je opuščeno"
 
@@ -1302,7 +1303,7 @@ msgstr[1] "Ali res želite trajno izbrisati to sporočilo?"
 msgstr[2] "Ali res želite trajno izbrisati ti sporočili?"
 msgstr[3] "Ali res želite trajno izbrisati ta sporočila?"
 
-#: src/client/application/application-main-window.vala:1836
+#: src/client/application/application-main-window.vala:1829
 #, c-format
 msgid "%s (%d)"
 msgstr "%s (%d)"
@@ -1317,7 +1318,7 @@ msgstr "Program zahteva zagon delovanje ozadju"
 #. Document (100.9MB)
 #. / In the composer, the filename followed by its filesize, i.e. "notes.txt (1.12KB)"
 #: src/client/components/components-attachment-pane.vala:104
-#: src/client/composer/composer-widget.vala:1870
+#: src/client/composer/composer-widget.vala:1873
 #, c-format
 msgid "%s (%s)"
 msgstr "%s (%s)"
@@ -1476,7 +1477,7 @@ msgstr "_Vedno naloži slike"
 
 #. Translators: Info bar description
 #: src/client/components/components-preferences-window.vala:173
-#: src/client/conversation-viewer/conversation-message.vala:1424
+#: src/client/conversation-viewer/conversation-message.vala:1443
 msgid "Showing remote images allows the sender to track you"
 msgstr "Prikaz oddaljenih slik omogoča pošiljatelju, da vam sledi"
 
@@ -1484,14 +1485,6 @@ msgstr "Prikaz oddaljenih slik omogoča pošiljatelju, da vam sledi"
 #: src/client/components/components-preferences-window.vala:183
 msgid "_Override the original colors in HTML emails"
 msgstr "_Preglasi izvirne barve v e-poštnih sporočilih HTML"
-
-#: src/client/components/components-preferences-window.vala:184
-msgid ""
-"Overrides the original colors in HTML messages to integrate better with the "
-"app theme. Requires restart."
-msgstr ""
-"Preglasi izvirne barve v sporočilih HTML, da se bolje integrira s temo "
-"programa. Zahteva vnovični zagon."
 
 #. / Translators: Preferences page title
 #: src/client/components/components-preferences-window.vala:203
@@ -1681,8 +1674,8 @@ msgstr "Izbor barve"
 #: src/client/composer/composer-link-popover.vala:139
 msgid "Link URL is not correctly formatted, e.g. http://example.com"
 msgstr ""
-"Naslov URL povezave ni pravilno oblikovan; biti mora v zapisu http://primer."
-"si"
+"Naslov URL povezave ni pravilno oblikovan; biti mora v zapisu http://"
+"primer.si"
 
 #: src/client/composer/composer-link-popover.vala:146
 msgid "Invalid link URL"
@@ -1759,92 +1752,92 @@ msgstr "Z_adeva"
 #. Translators: This dialog text is displayed to the
 #. user when closing a composer where the options are
 #. Keep, Discard or Cancel.
-#: src/client/composer/composer-widget.vala:904
+#: src/client/composer/composer-widget.vala:905
 msgid "Do you want to keep or discard this draft message?"
 msgstr "Ali želite ohraniti ali zavreči ta osnutek sporočila?"
 
 #. Translators: This dialog text is displayed to the
 #. user when closing a composer where the options are
 #. only Discard or Cancel.
-#: src/client/composer/composer-widget.vala:930
+#: src/client/composer/composer-widget.vala:931
 msgid "Do you want to discard this draft message?"
 msgstr "Ali želite zavreči ta osnutek sporočila?"
 
-#: src/client/composer/composer-widget.vala:1503
+#: src/client/composer/composer-widget.vala:1506
 msgid "Send message with an empty subject and body?"
 msgstr "Ali želite poslati sporočilo brez zadeve in vsebine?"
 
-#: src/client/composer/composer-widget.vala:1505
+#: src/client/composer/composer-widget.vala:1508
 msgid "Send message with an empty subject?"
 msgstr "Ali želite poslati sporočilo brez vpisane zadeve?"
 
-#: src/client/composer/composer-widget.vala:1507
+#: src/client/composer/composer-widget.vala:1510
 msgid "Send message with an empty body?"
 msgstr "Ali želite poslati sporočilo brez vsebine?"
 
-#: src/client/composer/composer-widget.vala:1516
+#: src/client/composer/composer-widget.vala:1519
 msgid "Send message without an attachment?"
 msgstr "Ali želite poslati sporočilo brez priloge?"
 
-#: src/client/composer/composer-widget.vala:1858
+#: src/client/composer/composer-widget.vala:1861
 #, c-format
 msgid "“%s” already attached for delivery."
 msgstr "Datoteka »%s« je že priložena za pošiljanje."
 
-#: src/client/composer/composer-widget.vala:1893
-#: src/client/composer/composer-widget.vala:1943
+#: src/client/composer/composer-widget.vala:1896
+#: src/client/composer/composer-widget.vala:1946
 #, c-format
 msgid "“%s” is an empty file."
 msgstr "Datoteka »%s« je prazna datoteka."
 
-#: src/client/composer/composer-widget.vala:1931
+#: src/client/composer/composer-widget.vala:1934
 #, c-format
 msgid "“%s” could not be found."
 msgstr "Predmeta »%s« ni mogoče najti."
 
-#: src/client/composer/composer-widget.vala:1937
+#: src/client/composer/composer-widget.vala:1940
 #, c-format
 msgid "“%s” is a folder."
 msgstr "Predmet »%s« je mapa."
 
-#: src/client/composer/composer-widget.vala:1956
+#: src/client/composer/composer-widget.vala:1959
 #, c-format
 msgid "“%s” could not be opened for reading."
 msgstr "Datoteke »%s« ni mogoče odpreti za branje."
 
-#: src/client/composer/composer-widget.vala:1964
+#: src/client/composer/composer-widget.vala:1967
 msgid "Cannot add attachment"
 msgstr "Priloge ni mogoče dodati"
 
 #. Translators: This is the name of the file chooser filter
 #. when inserting an image in the composer.
-#: src/client/composer/composer-widget.vala:2035
+#: src/client/composer/composer-widget.vala:2038
 msgid "Images"
 msgstr "Slike"
 
 #. Translators: Human-readable version of the RFC 822 To header
-#: src/client/composer/composer-widget.vala:2099
-#: src/client/conversation-viewer/conversation-email.vala:536
-#: src/client/util/util-email.vala:267 ui/conversation-message.ui:283
+#: src/client/composer/composer-widget.vala:2102
+#: src/client/conversation-viewer/conversation-email.vala:506
+#: src/client/util/util-email.vala:252 ui/conversation-message.ui:283
 msgid "To:"
 msgstr "Za:"
 
 #. Translators: Human-readable version of the RFC 822 CC header
-#: src/client/composer/composer-widget.vala:2105
-#: src/client/conversation-viewer/conversation-email.vala:541
-#: src/client/util/util-email.vala:272 ui/conversation-message.ui:324
+#: src/client/composer/composer-widget.vala:2108
+#: src/client/conversation-viewer/conversation-email.vala:511
+#: src/client/util/util-email.vala:257 ui/conversation-message.ui:324
 msgid "Cc:"
 msgstr "Kp:"
 
 #. Translators: Human-readable version of the RFC 822 BCC header
-#: src/client/composer/composer-widget.vala:2111
-#: src/client/conversation-viewer/conversation-email.vala:546
+#: src/client/composer/composer-widget.vala:2114
+#: src/client/conversation-viewer/conversation-email.vala:516
 #: ui/conversation-message.ui:365
 msgid "Bcc:"
 msgstr "Skp:"
 
 #. Translators: Human-readable version of the RFC 822 Reply-To header
-#: src/client/composer/composer-widget.vala:2117
+#: src/client/composer/composer-widget.vala:2120
 msgid "Reply-To: "
 msgstr "Odgovori _na: "
 
@@ -1853,7 +1846,7 @@ msgstr "Odgovori _na: "
 #. printf argument will be the alternate email address,
 #. and the second will be the account's primary email
 #. address.
-#: src/client/composer/composer-widget.vala:2235
+#: src/client/composer/composer-widget.vala:2234
 #, c-format
 msgid "%1$s via %2$s"
 msgstr "%1$s prek %2$s"
@@ -1871,7 +1864,7 @@ msgid "Search for more languages"
 msgstr "Poišči dodatne jezike"
 
 #. / Translators: Context menu item
-#: src/client/conversation-list/conversation-list-view.vala:214
+#: src/client/conversation-list/conversation-list-view.vala:219
 msgid "Move conversation to _Trash"
 msgid_plural "Move conversations to _Trash"
 msgstr[0] "Premakni pogovore v _smeti"
@@ -1880,7 +1873,7 @@ msgstr[2] "Premakni pogovora v _smeti"
 msgstr[3] "Premakni pogovore v _smeti"
 
 #. / Translators: Context menu item
-#: src/client/conversation-list/conversation-list-view.vala:226
+#: src/client/conversation-list/conversation-list-view.vala:231
 msgid "_Delete conversation"
 msgid_plural "_Delete conversations"
 msgstr[0] "_Izbriši pogovore"
@@ -1888,27 +1881,27 @@ msgstr[1] "_Izbriši pogovor"
 msgstr[2] "_Izbriši pogovora"
 msgstr[3] "_Izbriši pogovore"
 
-#: src/client/conversation-list/conversation-list-view.vala:239
+#: src/client/conversation-list/conversation-list-view.vala:244
 #: ui/components-menu-conversation.ui:5
 msgid "Mark as _Read"
 msgstr "Označi kot _prebrano"
 
-#: src/client/conversation-list/conversation-list-view.vala:248
+#: src/client/conversation-list/conversation-list-view.vala:253
 #: ui/components-menu-conversation.ui:10
 msgid "Mark as _Unread"
 msgstr "Označi kot _neprebrano"
 
-#: src/client/conversation-list/conversation-list-view.vala:257
+#: src/client/conversation-list/conversation-list-view.vala:262
 #: ui/components-menu-conversation.ui:20
 msgid "U_nstar"
 msgstr "_Odstrani zvezdico"
 
-#: src/client/conversation-list/conversation-list-view.vala:264
+#: src/client/conversation-list/conversation-list-view.vala:269
 #: ui/components-menu-conversation.ui:15
 msgid "_Star"
 msgstr "Dodaj _zvezdico"
 
-#: src/client/conversation-list/conversation-list-view.vala:275
+#: src/client/conversation-list/conversation-list-view.vala:280
 msgid "_Archive conversation"
 msgid_plural "_Archive conversations"
 msgstr[0] "_Arhiviraj pogovore"
@@ -1917,36 +1910,36 @@ msgstr[2] "_Arhiviraj pogovora"
 msgstr[3] "_Arhiviraj pogovore"
 
 #. Translators: Menu item to reply to a specific message.
-#: src/client/conversation-list/conversation-list-view.vala:287
+#: src/client/conversation-list/conversation-list-view.vala:292
 #: ui/conversation-email-menus.ui:9
 msgid "_Reply"
 msgstr "_Odgovori"
 
-#: src/client/conversation-list/conversation-list-view.vala:293
+#: src/client/conversation-list/conversation-list-view.vala:298
 msgid "R_eply All"
 msgstr "O_dgovori vsem"
 
 #. Translators: Menu item to forward a specific message.
-#: src/client/conversation-list/conversation-list-view.vala:299
+#: src/client/conversation-list/conversation-list-view.vala:304
 #: ui/conversation-email-menus.ui:21
 msgid "_Forward"
 msgstr "_Posreduj"
 
 #. Translators: Human-readable version of the RFC 822 From header
-#: src/client/conversation-viewer/conversation-email.vala:531
-#: src/client/util/util-email.vala:258
+#: src/client/conversation-viewer/conversation-email.vala:501
+#: src/client/util/util-email.vala:243
 msgid "From:"
 msgstr "Od:"
 
 #. Translators: Human-readable version of the RFC 822 Date header
-#: src/client/conversation-viewer/conversation-email.vala:551
-#: src/client/util/util-email.vala:263
+#: src/client/conversation-viewer/conversation-email.vala:521
+#: src/client/util/util-email.vala:248
 msgid "Date:"
 msgstr "Datum:"
 
 #. Translators: Human-readable version of the RFC 822 Subject header
-#: src/client/conversation-viewer/conversation-email.vala:561
-#: src/client/util/util-email.vala:261
+#: src/client/conversation-viewer/conversation-email.vala:531
+#: src/client/util/util-email.vala:246
 msgid "Subject:"
 msgstr "Zadeva:"
 
@@ -1984,35 +1977,35 @@ msgstr "Ni pošiljatelja"
 
 #. Translators: This separates multiple 'from'
 #. addresses in the compact header for a message.
-#: src/client/conversation-viewer/conversation-message.vala:1032
+#: src/client/conversation-viewer/conversation-message.vala:1051
 msgid ", "
 msgstr ", "
 
 #. Translators: This string is used as the HTML IMG ALT
 #. attribute value when displaying an inline image in an email
 #. that did not specify a file name. E.g. <IMG ALT="Image" ...
-#: src/client/conversation-viewer/conversation-message.vala:1154
+#: src/client/conversation-viewer/conversation-message.vala:1173
 msgid "Image"
 msgstr "Slika"
 
-#: src/client/conversation-viewer/conversation-message.vala:1363
-#: src/client/conversation-viewer/conversation-message.vala:1369
+#: src/client/conversation-viewer/conversation-message.vala:1382
+#: src/client/conversation-viewer/conversation-message.vala:1388
 msgid "(unknown)"
 msgstr "(neznano)"
 
 #. Translators: Info bar status message
-#: src/client/conversation-viewer/conversation-message.vala:1422
-#: src/client/conversation-viewer/conversation-message.vala:1442
+#: src/client/conversation-viewer/conversation-message.vala:1441
+#: src/client/conversation-viewer/conversation-message.vala:1461
 msgid "Remote images not shown"
 msgstr "Slike na oddaljenih strežnikih niso prikazane"
 
 #. Translators: Info bar description
-#: src/client/conversation-viewer/conversation-message.vala:1444
+#: src/client/conversation-viewer/conversation-message.vala:1463
 msgid "This message can't be trusted."
 msgstr "Sporočilu ni mogoče zaupati!"
 
 #. Translators: Info bar button label
-#: src/client/conversation-viewer/conversation-message.vala:1448
+#: src/client/conversation-viewer/conversation-message.vala:1467
 msgid "Show"
 msgstr "Pokaži"
 
@@ -2144,6 +2137,10 @@ msgstr "Potrdilo strežnika je obravnavan kot ne-varen"
 #: src/client/dialogs/certificate-warning-dialog.vala:94
 msgid "An error has occurred processing the server’s certificate"
 msgstr "Prišlo je do napake med preverjanjem potrdila strežnika"
+
+#: src/client/dialogs/dialogs-message-source-dialog.vala:46
+msgid "Save Message Source"
+msgstr "Shrani izvorno kodo sporočila"
 
 #. / Translators: Title for problem report dialog error
 #. / information pane
@@ -2528,7 +2525,7 @@ msgstr "(brez zadeve)"
 #. / Translators: This is shown for displaying a list of email
 #. / recipients that happens to be empty, i.e. contains no
 #. / email addresses.
-#: src/client/util/util-email.vala:150
+#: src/client/util/util-email.vala:135
 msgid "(No recipients)"
 msgstr "(ni navedenih prejemnikov)"
 
@@ -2537,7 +2534,7 @@ msgstr "(ni navedenih prejemnikov)"
 #. / addresses. The first (string) substitution is
 #. / address of the first, the second substitution is
 #. / the number of n - 1 remaining recipients.
-#: src/client/util/util-email.vala:162
+#: src/client/util/util-email.vala:147
 #, c-format
 msgid "%s and %d other"
 msgid_plural "%s and %d others"
@@ -2555,14 +2552,14 @@ msgstr[3] "%s in %d drugi"
 #. / sender, so should be unambiguous (for example, do not
 #. / use mm/dd/yyyy since it could be confused with
 #. / dd/mm/yyyy) and must include the time zone.
-#: src/client/util/util-email.vala:194
+#: src/client/util/util-email.vala:179
 msgid "%a, %b %-e %Y at %X %Z"
 msgstr "%a, %e. %b %Y ob %X"
 
 #. / The quoted header for a message being replied to.
 #. / %1$s will be substituted for the date, and %2$s
 #. / will be substituted for the original sender.
-#: src/client/util/util-email.vala:200
+#: src/client/util/util-email.vala:185
 #, c-format
 msgid "On %1$s, %2$s wrote:"
 msgstr "%1$s %2$s:"
@@ -2570,7 +2567,7 @@ msgstr "%1$s %2$s:"
 #. / The quoted header for a message being replied to
 #. / (in case the date is not known).  %s will be
 #. / replaced by the original sender.
-#: src/client/util/util-email.vala:211
+#: src/client/util/util-email.vala:196
 #, c-format
 msgid "%s wrote:"
 msgstr "%s sporoča:"
@@ -2578,12 +2575,12 @@ msgstr "%s sporoča:"
 #. / The quoted header for a message being replied to
 #. / (in case the sender is not known).  %s will be
 #. / replaced by the original date
-#: src/client/util/util-email.vala:221
+#: src/client/util/util-email.vala:206
 #, c-format
 msgid "On %s:"
 msgstr "Na %s:"
 
-#: src/client/util/util-email.vala:253
+#: src/client/util/util-email.vala:238
 msgid "---------- Forwarded message ----------"
 msgstr "---------- Posredovano sporočilo ----------"
 
@@ -2595,7 +2592,7 @@ msgstr "---------- Posredovano sporočilo ----------"
 #. / or similar to combine words into one), should be short,
 #. / and also match the translation in "search.page" of the
 #. / Geary User Guide.
-#: src/client/util/util-email.vala:605
+#: src/client/util/util-email.vala:590
 msgctxt "Search operator"
 msgid "attachment"
 msgstr "priloga"
@@ -2608,7 +2605,7 @@ msgstr "priloga"
 #. / or similar to combine words into one), should be short,
 #. / and also match the translation in "search.page" of the
 #. / Geary User Guide.
-#: src/client/util/util-email.vala:618
+#: src/client/util/util-email.vala:603
 msgctxt "Search operator"
 msgid "bcc"
 msgstr "skp"
@@ -2621,7 +2618,7 @@ msgstr "skp"
 #. / or similar to combine words into one), should be short,
 #. / and also match the translation in "search.page" of the
 #. / Geary User Guide.
-#: src/client/util/util-email.vala:630
+#: src/client/util/util-email.vala:615
 msgctxt "Search operator"
 msgid "body"
 msgstr "vsebina"
@@ -2634,7 +2631,7 @@ msgstr "vsebina"
 #. / or similar to combine words into one), should be short,
 #. / and also match the translation in "search.page" of the
 #. / Geary User Guide.
-#: src/client/util/util-email.vala:642
+#: src/client/util/util-email.vala:627
 msgctxt "Search operator"
 msgid "cc"
 msgstr "kp"
@@ -2647,7 +2644,7 @@ msgstr "kp"
 #. / or similar to combine words into one), should be short,
 #. / and also match the translation in "search.page" of the
 #. / Geary User Guide.
-#: src/client/util/util-email.vala:654
+#: src/client/util/util-email.vala:639
 msgctxt "Search operator"
 msgid "from"
 msgstr "od"
@@ -2660,7 +2657,7 @@ msgstr "od"
 #. / or similar to combine words into one), should be short,
 #. / and also match the translation in "search.page" of the
 #. / Geary User Guide.
-#: src/client/util/util-email.vala:668
+#: src/client/util/util-email.vala:653
 msgctxt "Search operator"
 msgid "subject"
 msgstr "zadeva"
@@ -2673,7 +2670,7 @@ msgstr "zadeva"
 #. / or similar to combine words into one), should be short,
 #. / and also match the translation in "search.page" of the
 #. / Geary User Guide.
-#: src/client/util/util-email.vala:680
+#: src/client/util/util-email.vala:665
 msgctxt "Search operator"
 msgid "to"
 msgstr "za"
@@ -2686,7 +2683,7 @@ msgstr "za"
 #. / or similar to combine words into one), should be short,
 #. / and also match the translation in "search.page" of the
 #. / Geary User Guide.
-#: src/client/util/util-email.vala:691
+#: src/client/util/util-email.vala:676
 msgctxt "Search operator value - mail addressed to the user"
 msgid "me"
 msgstr "zame"
@@ -2699,7 +2696,7 @@ msgstr "zame"
 #. / or similar to combine words into one), should be short,
 #. / and also match the translation in "search.page" of the
 #. / Geary User Guide.
-#: src/client/util/util-email.vala:704
+#: src/client/util/util-email.vala:689
 msgctxt "Search operator value - mail sent by the user"
 msgid "me"
 msgstr "od mene"
@@ -2714,7 +2711,7 @@ msgstr "od mene"
 #. / or similar to combine words into one), should be short,
 #. / and also match the translation in "search.page" of the
 #. / Geary User Guide.
-#: src/client/util/util-email.vala:719
+#: src/client/util/util-email.vala:704
 msgctxt "Search operator"
 msgid "is"
 msgstr "je"
@@ -2727,7 +2724,7 @@ msgstr "je"
 #. / or similar to combine words into one), should be short,
 #. / and also match the translation in "search.page" of the
 #. / Geary User Guide.
-#: src/client/util/util-email.vala:729
+#: src/client/util/util-email.vala:714
 msgctxt "'is:' search operator value"
 msgid "unread"
 msgstr "neprebrano"
@@ -2740,7 +2737,7 @@ msgstr "neprebrano"
 #. / or similar to combine words into one), should be short,
 #. / and also match the translation in "search.page" of the
 #. / Geary User Guide.
-#: src/client/util/util-email.vala:739
+#: src/client/util/util-email.vala:724
 msgctxt "'is:' search operator value"
 msgid "read"
 msgstr "prebrano"
@@ -2753,7 +2750,7 @@ msgstr "prebrano"
 #. / or similar to combine words into one), should be short,
 #. / and also match the translation in "search.page" of the
 #. / Geary User Guide.
-#: src/client/util/util-email.vala:749
+#: src/client/util/util-email.vala:734
 msgctxt "'is:' search operator value"
 msgid "starred"
 msgstr "zvezdica"
@@ -3243,16 +3240,16 @@ msgstr "Preklopi vrstico iskanja"
 #: ui/components-inspector-error-view.ui:27
 msgid ""
 "If the problem is serious or persists, please save and send these details to "
-"one of the <a href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis/Contact"
-"\">contact channels</a> or attach to a <a href=\"https://gitlab.gnome.org/"
-"GNOME/geary/-/wikis/Reporting-Bugs-and-Requesting-Features\">new bug report</"
-"a>."
+"one of the <a href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis/"
+"Contact\">contact channels</a> or attach to a <a href=\"https://"
+"gitlab.gnome.org/GNOME/geary/-/wikis/Reporting-Bugs-and-Requesting-"
+"Features\">new bug report</a>."
 msgstr ""
 "Če je težava resna in se stalno ponavlja, shranite podrobnosti napake in jih "
-"pošljite po enem izmed <a href=\"https://wiki.gnome.org/Apps/Geary/Contact"
-"\">možnih stikov</a> oziroma pripnite podatke k <a href=\"https://gitlab."
-"gnome.org/GNOME/geary/-/wikis/Reporting-Bugs-and-Requesting-Features"
-"\">poročilu o hrošču</a>."
+"pošljite po enem izmed <a href=\"https://wiki.gnome.org/Apps/Geary/"
+"Contact\">možnih stikov</a> oziroma pripnite podatke k <a href=\"https://"
+"gitlab.gnome.org/GNOME/geary/-/wikis/Reporting-Bugs-and-Requesting-"
+"Features\">poročilu o hrošču</a>."
 
 #: ui/components-inspector-error-view.ui:42
 msgid "Details:"
@@ -3281,8 +3278,10 @@ msgid "Save logs entries and details"
 msgstr "Shrani vnose dnevnika in podrobnosti izpisa"
 
 #. Tooltip for inspector button
+#. Tooltip for copying the raw email message source to the clipboard.
 #. Tooltip for problem report button
-#: ui/components-inspector.ui:89 ui/problem-details-dialog.ui:60
+#: ui/components-inspector.ui:89 ui/message-source-dialog.ui:31
+#: ui/problem-details-dialog.ui:60
 msgid "Copy to clipboard"
 msgstr "Kopiraj v odložišče"
 
@@ -3816,6 +3815,21 @@ msgstr "Začne odgovor pošiljatelju "
 msgctxt "shortcut window"
 msgid "Select next/previous conversations"
 msgstr "Izbere naslednje/predhodne pogovore"
+
+#. Dialog title for displaying the raw RFC 822 source of an email message.
+#: ui/message-source-dialog.ui:13
+msgid "Message Source"
+msgstr "Izvorna koda sporočila"
+
+#. Button label for saving the raw email message source to a file.
+#: ui/message-source-dialog.ui:17
+msgid "Save As…"
+msgstr "Shrani kot …"
+
+#. Tooltip for saving the raw email message source to a file.
+#: ui/message-source-dialog.ui:20
+msgid "Save message source to a file"
+msgstr "Shrani izvorno besedilo sporočila v datoteko"
 
 #: ui/password-dialog.glade:66
 msgid "SMTP Credentials"
