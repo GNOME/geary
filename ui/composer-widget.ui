@@ -7,11 +7,11 @@
       </object>
     </child>
     <child>
-      <object class="GtkDropTarget">
+      <object class="GtkDropTarget" id="attachment_drop_target">
+        <property name="actions">copy</property>
         <signal name="enter" handler="on_drop_target_enter"/>
         <signal name="leave" handler="on_drop_target_leave"/>
         <signal name="drop" handler="on_drop_target_drop"/>
-        <signal name="accept" handler="on_drop_target_accept"/>
       </object>
     </child>
 

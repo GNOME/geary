@@ -177,7 +177,6 @@ public class Composer.Widget : Adw.Bin, Geary.BaseInterface {
     private const string DRAFT_ERROR_TEXT = _("Error saving");
     private const string BACKSPACE_TEXT = _("Press Backspace to delete quote");
 
-    private const string URI_LIST_MIME_TYPE = "text/uri-list";
     private const string FILE_URI_PREFIX = "file://";
 
     private const string MAILTO_URI_PREFIX = "mailto:";
@@ -303,6 +302,7 @@ public class Composer.Widget : Adw.Bin, Geary.BaseInterface {
         }
     }
 
+    [GtkChild] private unowned Gtk.DropTarget attachment_drop_target;
     [GtkChild] private unowned Gtk.Box header_container;
     [GtkChild] private unowned Adw.Bin editor_bin;
 
@@ -401,6 +401,11 @@ public class Composer.Widget : Adw.Bin, Geary.BaseInterface {
         this.config = config;
         this.sender_context = initial_account;
         this.save_to = save_to;
+
+        this.attachment_drop_target.set_gtypes({
+            typeof(Gdk.FileList),
+            typeof(GLib.File)
+        });
 
         this.header = new Header(config);
         this.header.expand_composer.connect(on_expand_compact_headers);
@@ -1117,9 +1122,25 @@ public class Composer.Widget : Adw.Bin, Geary.BaseInterface {
 
     [GtkCallback]
     private bool on_drop_target_drop(Gtk.DropTarget drop_target, Value val, double x, double y) {
-        //XXX GTK4 - I'm not sure if this is 100% correct, so best to check
-        if (val.holds(typeof(GLib.File))) {
-            var file = val as GLib.File;
+        show_attachment_overlay(false);
+
+        if (val.holds(typeof(Gdk.FileList))) {
+            var file_list = (Gdk.FileList) val.get_boxed();
+            bool added = false;
+            foreach (GLib.File file in file_list.get_files()) {
+                try {
+                    add_attachment_part(file);
+                    added = true;
+                } catch (Error err) {
+                    attachment_failed(err.message);
+                }
+            }
+            if (added) {
+                draft_changed();
+            }
+            return added;
+        } else if (val.holds(typeof(GLib.File))) {
+            var file = (GLib.File) val.get_object();
             try {
                 add_attachment_part(file);
                 draft_changed();
@@ -1130,12 +1151,6 @@ public class Composer.Widget : Adw.Bin, Geary.BaseInterface {
         }
 
         return false;
-    }
-
-    [GtkCallback]
-    private bool on_drop_target_accept(Gtk.DropTarget drop_target, Gdk.Drop drop) {
-        //XXX GTK4 I'm not sure if this is 100% correct
-        return drop.formats.contain_mime_type(URI_LIST_MIME_TYPE);
     }
 
     /** Returns a representation of the current message. */
