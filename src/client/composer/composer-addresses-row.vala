@@ -452,7 +452,6 @@ private class AddressSuggestionRow : Gtk.Box {
             return;
         }
 
-        //XXX GTK4
         if (Geary.String.is_empty(contact_addr.contact.display_name)) {
             this.avatar.text = null;
             this.name_label.label = "";
