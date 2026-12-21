@@ -54,6 +54,7 @@ internal class Accounts.EditorEditPane : EditorPane, AccountPane, CommandPane {
         this.account = account;
 
         update_display_name();
+        this.account.notify["label"].connect(update_display_name);
 
         foreach (Geary.RFC822.MailboxAddress sender in
                  account.sender_mailboxes) {
@@ -105,12 +106,40 @@ internal class Accounts.EditorEditPane : EditorPane, AccountPane, CommandPane {
     }
 
     ~EditorEditPane() {
+        this.account.notify["label"].disconnect(update_display_name);
         disconnect_account_signals();
         disconnect_command_signals();
     }
 
     private void update_display_name() {
-        this.display_name_row.text = this.account.display_name;
+        if (this.display_name_row.text != this.account.display_name) {
+            this.display_name_row.text = this.account.display_name;
+        }
+    }
+
+    [GtkCallback]
+    private void on_display_name_applied() {
+        string value = this.display_name_row.text.strip();
+        if (value == "") {
+            value = this.account.primary_mailbox.address;
+            this.display_name_row.text = value;
+        }
+
+        if (value != this.account.display_name) {
+            this.commands.execute.begin(
+                new Application.PropertyCommand<string?>(
+                    this.account,
+                    "label",
+                    value,
+                    // Translators: Tooltip used to undo changing
+                    // the name of an account. The string
+                    // substitution is the old name of the
+                    // account.
+                    _("Change account name back to “%s”")
+                ),
+                this.op_cancellable
+            );
+        }
     }
 
     internal string? get_default_name() {
@@ -260,80 +289,6 @@ public enum Accounts.PrefetchPeriod {
     }
 }
 
-private class Accounts.DisplayNameRow : AccountRow<EditorEditPane,Gtk.Entry> {
-
-
-    private Components.EntryUndo value_undo;
-    private Application.CommandStack commands;
-    private GLib.Cancellable? cancellable;
-
-
-    public DisplayNameRow(Geary.AccountInformation account,
-                          Application.CommandStack commands,
-                          GLib.Cancellable? cancellable) {
-        base(
-            account,
-            // Translators: Label in the account editor for the user's
-            // custom name for an account.
-            _("Account name"),
-            new Gtk.Entry()
-        );
-        this.activatable = false;
-        this.commands = commands;
-        this.cancellable = cancellable;
-
-        update();
-
-        // Hook up after updating the value so the default value isn't
-        // undoable
-        this.value_undo = new Components.EntryUndo(this.value);
-
-        var focus_controller = new Gtk.EventControllerFocus();
-        focus_controller.leave.connect(on_focus_out);
-        this.value.add_controller(focus_controller);
-    }
-
-    public override void update() {
-        this.value.placeholder_text = this.account.primary_mailbox.address;
-        // Only update if changed to avoid adding more undo edits
-        if (this.value.text != this.account.display_name) {
-            this.value.text = this.account.display_name;
-        }
-    }
-
-    private void commit() {
-        string value = this.value.text.strip();
-        if (value == "") {
-            value = this.account.primary_mailbox.address;
-            this.value.text = this.account.primary_mailbox.address;
-        }
-
-        if (value != this.account.display_name) {
-            this.commands.execute.begin(
-                new Application.PropertyCommand<string?>(
-                    this.account,
-                    "label",
-                    value,
-                    // Translators: Tooltip used to undo changing
-                    // the name of an account. The string
-                    // substitution is the old name of the
-                    // account.
-                    _("Change account name back to “%s”")
-                ),
-                this.cancellable
-            );
-        }
-
-        if (Geary.String.is_empty(value)) {
-        }
-    }
-
-    private void on_focus_out() {
-        commit();
-    }
-
-}
-
 
 private class Accounts.MailboxRow : Adw.ActionRow {
 
@@ -357,7 +312,7 @@ private class Accounts.MailboxRow : Adw.ActionRow {
         //XXX GTK4 do this again
         // enable_drag();
 
-        //XXX GTK4 also on notify
+        this.notify["mailbox"].connect(update);
         update();
     }
 

@@ -31,6 +31,8 @@
                   <object class="AdwEntryRow" id="display_name_row">
                     <!-- Translators: Label in the account editor for the user's custom name for an account -->
                     <property name="title" translatable="yes">Account Name</property>
+                    <property name="show-apply-button">True</property>
+                    <signal name="apply" handler="on_display_name_applied"/>
                   </object>
                 </child>
               </object>

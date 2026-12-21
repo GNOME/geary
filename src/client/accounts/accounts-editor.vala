@@ -271,7 +271,6 @@ internal interface Accounts.AccountPane : EditorPane {
     }
 
     private inline void update_header() {
-        // XXX GTK4 - this was subtitle before, will need to make the title subtitle
         this.title = this.account.display_name;
     }
 
