@@ -314,6 +314,7 @@ public class Composer.Widget : Adw.Bin, Geary.BaseInterface {
 
     [GtkChild] private unowned Adw.ComboRow from_row;
     [GtkChild] private unowned GLib.ListStore from_model;
+    private bool updating_from_field = false;
 
     [GtkChild] private unowned AddressesRow to_row;
     [GtkChild] private unowned AddressesRow cc_row;
@@ -417,7 +418,12 @@ public class Composer.Widget : Adw.Bin, Geary.BaseInterface {
             this.visible_on_attachment_drag_over_child
         );
 
-        this.from_row.notify["selected"].connect(on_envelope_changed);
+        this.from_row.notify["selected"].connect(() => {
+            if (!this.updating_from_field) {
+                on_from_changed();
+                on_envelope_changed();
+            }
+        });
 
         this.to_row.changed.connect(on_envelope_changed);
         this.cc_row.changed.connect(on_envelope_changed);
@@ -2083,7 +2089,6 @@ public class Composer.Widget : Adw.Bin, Geary.BaseInterface {
         Application.AccountContext other_account,
         bool set_active = false
     ) {
-        bool is_primary = true;
         Geary.AccountInformation info = other_account.account.information;
         foreach (Geary.RFC822.MailboxAddress mailbox in info.sender_mailboxes) {
             var addresses = new Geary.RFC822.MailboxAddresses.single(mailbox);
@@ -2115,15 +2120,25 @@ public class Composer.Widget : Adw.Bin, Geary.BaseInterface {
 
         unowned var label = (Gtk.Label) item.child;
 
-        string display = addr_map.from.to_full_display();
-        if (!addr_map.is_primary()) {
+        var info = addr_map.account.account.information;
+        string display;
+        if (addr_map.is_primary()) {
+            string address = addr_map.from[0].address;
+            if (!Geary.String.is_empty_or_whitespace(info.label) &&
+                info.label != address) {
+                display = "%s <%s>".printf(info.label, address);
+            } else {
+                display = addr_map.from.to_full_display();
+            }
+        } else {
             // Displayed in the From dropdown to indicate an
             // "alternate email address" for an account.  The first
             // printf argument will be the alternate email address,
             // and the second will be the account's primary email
             // address.
-            var info = addr_map.account.account.information;
-            display = _("%1$s via %2$s").printf(display, info.display_name);
+            display = _("%1$s via %2$s").printf(
+                addr_map.from.to_full_display(), info.display_name
+            );
         }
         label.label = display;
     }
@@ -2166,6 +2181,9 @@ public class Composer.Widget : Adw.Bin, Geary.BaseInterface {
 
         this.from_row.visible = true;
 
+        this.updating_from_field = true;
+        this.from_model.remove_all();
+
         // Always add at least the current account. The var set_active
         // is set to true if the current message's from address has
         // been set in the ComboBox.
@@ -2185,7 +2203,7 @@ public class Composer.Widget : Adw.Bin, Geary.BaseInterface {
             this.from_row.selected = 0;
         }
 
-        this.from_row.notify["selected"].connect((obj, pspec) => { on_from_changed(); });
+        this.updating_from_field = false;
         return !set_active;
     }
 
