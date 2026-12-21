@@ -294,6 +294,10 @@ geary-composer-box > border {
   border-width: 0px;
 }
 
+geary-composer-editor > frame {
+  background-color: #ffffff;
+}
+
 geary-composer-editor > frame > border {
   border-left-width: 0;
   border-right-width: 0;
@@ -305,12 +309,15 @@ geary-composer-embed headerbar {
   border-top-right-radius: 8px;
 }
 
-geary-composer-widget-header-row {
-  margin: 0 6px 6px 6px;
+list.boxed-list > row.geary-composer-revealer-row {
+  padding: 0;
+  min-height: 0;
 }
 
-geary-composer-widget-header-row label {
-  margin: 0 6px;
+list.geary-composer-revealer-list,
+list.geary-composer-revealer-list > row {
+  background: transparent;
+  box-shadow: none;
 }
 
 geary-composer-widget .geary-attachments-box > box > box {
@@ -320,11 +327,6 @@ geary-composer-widget .geary-attachments-box > box > box {
 geary-composer-widget .geary-attachments-box > box > box > label {
   margin: 0px 4px;
 }
-
-geary-composer-widget-header-row label {
-
-}
-
 
 /* AttachmentPane  */
 
