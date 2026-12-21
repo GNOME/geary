@@ -42,6 +42,14 @@ public class GoaMediator : Geary.CredentialsMediator, Object {
         // supported.
         get_auth_method();
 
+        string? presentation_identity =
+            this.handle.get_account().presentation_identity;
+        if (!Geary.String.is_empty_or_whitespace(presentation_identity) &&
+            geary_account.label != presentation_identity) {
+            geary_account.label = presentation_identity;
+            geary_account.changed();
+        }
+
         update_imap_config(geary_account.incoming);
         update_smtp_config(geary_account.outgoing);
     }
