@@ -488,8 +488,8 @@ public class ConversationEmail : Gtk.Box, Geary.BaseInterface {
                 this.email.header.buffer.to_string() +
                 this.email.body.buffer.to_string()
             );
-            var dialog = new Dialogs.MessageSourceDialog(main, source);
-            dialog.present();
+            var dialog = new Dialogs.MessageSourceDialog(source);
+            dialog.present(main);
         }
     }
 

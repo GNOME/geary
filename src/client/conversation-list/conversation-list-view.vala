@@ -408,7 +408,7 @@ public class ConversationList.View : Adw.Bin, Geary.BaseInterface {
         GLib.Timeout.add(100, () => {
             if (this.to_restore_row != null &&
                 this.to_restore_row.get_parent() == this.list) {
-                var main = get_toplevel() as Application.MainWindow;
+                var main = get_root() as Application.MainWindow;
                 if (main != null && main.is_conversation_viewer_shown) {
                     this.to_restore_row.activate();
                 } else {

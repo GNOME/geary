@@ -9,7 +9,7 @@
  * Displays the raw RFC 822 source of an email message in-app.
  */
 [GtkTemplate (ui = "/org/gnome/Geary/message-source-dialog.ui")]
-public class Dialogs.MessageSourceDialog : Gtk.Dialog {
+public class Dialogs.MessageSourceDialog : Adw.Dialog {
 
 
     [GtkChild] private unowned Gtk.TextView source_view;
@@ -17,61 +17,42 @@ public class Dialogs.MessageSourceDialog : Gtk.Dialog {
     private string source;
 
 
-    public MessageSourceDialog(Gtk.Window? parent, string source) {
-        Object(
-            transient_for: parent,
-            use_header_bar: 1
-        );
-
+    public MessageSourceDialog(string source) {
         this.source = source;
         this.source_view.buffer.text = source.make_valid();
     }
 
-    public override bool key_press_event(Gdk.EventKey event) {
-        if (event.keyval == Gdk.Key.Escape) {
-            destroy();
-            return Gdk.EVENT_STOP;
-        }
-        return base.key_press_event(event);
-    }
-
     [GtkCallback]
     private void on_copy_clicked() {
-        get_clipboard(Gdk.SELECTION_CLIPBOARD).set_text(this.source, -1);
+        get_clipboard().set_text(this.source);
     }
 
     [GtkCallback]
     private void on_save_as_clicked() {
-        Gtk.FileChooserNative chooser = new Gtk.FileChooserNative(
-            _("Save Message Source"),
-            this,
-            Gtk.FileChooserAction.SAVE,
-            Stock._SAVE,
-            Stock._CANCEL
-        );
-        chooser.set_current_name("message.eml");
-        chooser.set_do_overwrite_confirmation(true);
-
-        if (chooser.run() == Gtk.ResponseType.ACCEPT) {
-            GLib.File? dest = chooser.get_file();
-            if (dest != null) {
-                save_async.begin(dest);
-            }
-        }
-        chooser.destroy();
+        save_as.begin();
     }
 
-    private async void save_async(GLib.File dest) {
+    private async void save_as() {
+        var dialog = new Gtk.FileDialog();
+        dialog.title = _("Save Message Source");
+        dialog.accept_label = _("Save");
+        dialog.initial_name = "message.eml";
+
         try {
-            string? new_etag = null;
-            yield dest.replace_contents_async(
-                this.source.data,
-                null,
-                false,
-                GLib.FileCreateFlags.PRIVATE | GLib.FileCreateFlags.REPLACE_DESTINATION,
-                null,
-                out new_etag
-            );
+            GLib.File? dest = yield dialog.save(get_root() as Gtk.Window, null);
+            if (dest != null) {
+                string? new_etag = null;
+                yield dest.replace_contents_async(
+                    this.source.data,
+                    null,
+                    false,
+                    GLib.FileCreateFlags.PRIVATE | GLib.FileCreateFlags.REPLACE_DESTINATION,
+                    null,
+                    out new_etag
+                );
+            }
+        } catch (Gtk.DialogError.DISMISSED err) {
+            // User cancelled
         } catch (GLib.Error err) {
             warning("Failed to save message source: %s", err.message);
         }
