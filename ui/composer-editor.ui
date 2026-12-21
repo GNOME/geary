@@ -5,13 +5,15 @@
     <child>
       <object class="GtkFrame">
         <property name="label_xalign">0</property>
+        <property name="overflow">hidden</property>
         <child>
           <object class="GtkBox" id="message_area">
             <child>
               <object class="GtkOverlay" id="message_overlay">
                 <child>
                   <object class="AdwBin" id="body_bin">
-                    <property name="height_request">250</property>
+                    <property name="height_request">150</property>
+                    <property name="overflow">hidden</property>
                   </object>
                 </child>
                 <child type="overlay">

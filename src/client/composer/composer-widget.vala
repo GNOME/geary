@@ -307,9 +307,6 @@ public class Composer.Widget : Adw.Bin, Geary.BaseInterface {
     [GtkChild] private unowned Adw.Bin editor_bin;
 
     [GtkChild] private unowned Gtk.Box email_headers;
-    [GtkChild] private unowned Gtk.ListBox filled_headers;
-    [GtkChild] private unowned Gtk.Revealer extended_headers_revealer;
-    [GtkChild] private unowned Gtk.ListBox extended_headers;
     [GtkChild] private unowned Gtk.ToggleButton show_extended_headers;
 
     [GtkChild] private unowned Adw.ComboRow from_row;
@@ -317,6 +314,8 @@ public class Composer.Widget : Adw.Bin, Geary.BaseInterface {
     private bool updating_from_field = false;
 
     [GtkChild] private unowned AddressesRow to_row;
+    [GtkChild] private unowned Gtk.ListBoxRow extended_headers_row;
+    [GtkChild] private unowned Gtk.Revealer extended_headers_revealer;
     [GtkChild] private unowned AddressesRow cc_row;
     [GtkChild] private unowned AddressesRow bcc_row;
     [GtkChild] private unowned AddressesRow reply_to_row;
@@ -429,6 +428,13 @@ public class Composer.Widget : Adw.Bin, Geary.BaseInterface {
         this.cc_row.changed.connect(on_envelope_changed);
         this.bcc_row.changed.connect(on_envelope_changed);
         this.reply_to_row.changed.connect(on_envelope_changed);
+
+        this.extended_headers_revealer.notify["child-revealed"].connect(() => {
+            if (!this.extended_headers_revealer.child_revealed &&
+                !this.extended_headers_revealer.reveal_child) {
+                this.extended_headers_row.visible = false;
+            }
+        });
 
         //XXX GTK4
         // this.subject_spell_entry = Gspell.Entry.get_from_gtk_entry(
@@ -2013,36 +2019,26 @@ public class Composer.Widget : Adw.Bin, Geary.BaseInterface {
         action.change_state(!action.state.get_boolean());
     }
 
-    private void reparent_box_child(Gtk.Widget child, Gtk.ListBox new_parent) {
-        // Explicitly take a ref here so it doesn't get accidentally destroyed
-        Gtk.Widget child_copy = child;
-        ((Gtk.ListBox) child.parent).remove(child);
-        new_parent.append(child);
-    }
-
     private void update_extended_headers(bool reorder=true) {
+        var action = get_action(ACTION_SHOW_EXTENDED_HEADERS);
+        bool show_extended = (action != null && action.get_state().get_boolean());
         bool cc = !this.cc_row.is_empty;
         bool bcc = !this.bcc_row.is_empty;
         bool reply_to = !this.reply_to_row.is_empty;
+        bool any_visible = cc || bcc || reply_to || show_extended;
 
-        if (reorder) {
-            if (cc) {
-                reparent_box_child(this.cc_row, this.filled_headers);
-            } else {
-                reparent_box_child(this.cc_row, this.extended_headers);
-            }
-            if (bcc) {
-                reparent_box_child(this.bcc_row, this.filled_headers);
-            } else {
-                reparent_box_child(this.bcc_row, this.extended_headers);
-            }
-            if (reply_to) {
-                reparent_box_child(this.reply_to_row, this.filled_headers);
-            } else {
-                reparent_box_child(this.reply_to_row, this.extended_headers);
+        if (any_visible) {
+            this.cc_row.visible = cc || show_extended;
+            this.bcc_row.visible = bcc || show_extended;
+            this.reply_to_row.visible = reply_to || show_extended;
+            this.extended_headers_row.visible = true;
+            this.extended_headers_revealer.reveal_child = true;
+        } else {
+            this.extended_headers_revealer.reveal_child = false;
+            if (!this.extended_headers_revealer.child_revealed) {
+                this.extended_headers_row.visible = false;
             }
         }
-
         this.show_extended_headers.visible = !(cc && bcc && reply_to);
     }
 
@@ -2052,8 +2048,6 @@ public class Composer.Widget : Adw.Bin, Geary.BaseInterface {
         action.set_state(show_extended);
 
         update_extended_headers();
-
-        this.extended_headers_revealer.reveal_child = show_extended;
 
         if (show_extended && this.current_mode == INLINE_COMPACT) {
             set_mode(INLINE);

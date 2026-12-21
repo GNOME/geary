@@ -66,6 +66,13 @@ public class Composer.Window : Adw.ApplicationWindow, Container {
         });
         ((Gtk.Widget) this).add_controller(focus_controller);
 
+        int[] size = this.application.config.get_composer_window_size();
+        if (size.length == 2 && size[0] > 0 && size[1] > 0) {
+            set_default_size(size[0], size[1]);
+        } else {
+            set_default_size(680, 600);
+        }
+
         this.present();
     }
 
@@ -79,39 +86,21 @@ public class Composer.Window : Adw.ApplicationWindow, Container {
         destroy();
     }
 
-    public override void show() {
-        Gdk.Display? display = Gdk.Display.get_default();
-        if (display != null) {
-            Gdk.Surface? surface = get_surface();
-            Gdk.Monitor? monitor = (
-                surface != null ? display.get_monitor_at_surface(surface) : null
-            );
-            int[] size = this.application.config.get_composer_window_size();
-            //check if stored values are reasonable
-            if (monitor != null &&
-                size[0] >= 0 && size[0] <= monitor.geometry.width &&
-                size[1] >= 0 && size[1] <= monitor.geometry.height) {
-                set_default_size(size[0], size[1]);
-            } else {
-                set_default_size(680, 600);
-            }
-        }
-
-        base.show();
-    }
-
     private void save_window_geometry () {
         if (!this.maximized) {
+            int width = get_width();
+            int height = get_height();
             Gdk.Display? display = get_display();
             Gdk.Surface? surface = get_surface();
             if (display != null && surface != null) {
-                Gdk.Monitor monitor = display.get_monitor_at_surface(surface);
+                Gdk.Monitor? monitor = display.get_monitor_at_surface(surface);
 
                 // Only store if the values are reasonable-looking.
-                if (this.default_width > 0 && this.default_width <= monitor.geometry.width &&
-                    this.default_height > 0 && this.default_height <= monitor.geometry.height) {
+                if (monitor != null &&
+                    width > 0 && width <= monitor.geometry.width &&
+                    height > 0 && height <= monitor.geometry.height) {
                     this.application.config.set_composer_window_size({
-                            this.default_width, this.default_height
+                            width, height
                         });
                 }
             }

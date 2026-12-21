@@ -41,7 +41,6 @@
                     <child>
                       <object class="GtkListBox" id="filled_headers">
                         <property name="selection-mode">none</property>
-                        <property name="margin-bottom">12</property>
                         <style>
                           <class name="boxed-list"/>
                         </style>
@@ -81,48 +80,52 @@
                             </child>
                           </object>
                         </child>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkRevealer" id="extended_headers_revealer">
                         <child>
-                          <object class="GtkListBox" id="extended_headers">
-                            <property name="selection-mode">none</property>
-                            <property name="margin-bottom">12</property>
+                          <object class="GtkListBoxRow" id="extended_headers_row">
+                            <property name="visible">False</property>
+                            <property name="activatable">False</property>
+                            <property name="selectable">False</property>
+                            <property name="focusable">False</property>
                             <style>
-                              <class name="boxed-list"/>
+                              <class name="geary-composer-revealer-row"/>
                             </style>
                             <child>
-                              <object class="ComposerAddressesRow" id="cc_row">
-                                <!-- Translators: Label for composer CC address entry -->
-                                <property name="title" translatable="yes">_Cc</property>
-                                <property name="use-underline">True</property>
-                              </object>
-                            </child>
-                            <child>
-                              <object class="ComposerAddressesRow" id="bcc_row">
-                                <!-- Translators: Label for composer BCC address entry -->
-                                <property name="title" translatable="yes">_Bcc</property>
-                                <property name="use-underline">True</property>
-                              </object>
-                            </child>
-                            <child>
-                              <object class="ComposerAddressesRow" id="reply_to_row">
-                                <!-- Translators: Label for composer Reply-To address entry -->
-                                <property name="title" translatable="yes">_Reply To</property>
-                                <property name="use-underline">True</property>
+                              <object class="GtkRevealer" id="extended_headers_revealer">
+                                <property name="transition-type">slide-down</property>
+                                <child>
+                                  <object class="GtkListBox" id="extended_headers">
+                                    <property name="selection-mode">none</property>
+                                    <property name="show-separators">True</property>
+                                    <style>
+                                      <class name="geary-composer-revealer-list"/>
+                                    </style>
+                                    <child>
+                                      <object class="ComposerAddressesRow" id="cc_row">
+                                        <!-- Translators: Label for composer CC address entry -->
+                                        <property name="title" translatable="yes">_Cc</property>
+                                        <property name="use-underline">True</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="ComposerAddressesRow" id="bcc_row">
+                                        <!-- Translators: Label for composer BCC address entry -->
+                                        <property name="title" translatable="yes">_Bcc</property>
+                                        <property name="use-underline">True</property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="ComposerAddressesRow" id="reply_to_row">
+                                        <!-- Translators: Label for composer Reply-To address entry -->
+                                        <property name="title" translatable="yes">_Reply To</property>
+                                        <property name="use-underline">True</property>
+                                      </object>
+                                    </child>
+                                  </object>
+                                </child>
                               </object>
                             </child>
                           </object>
                         </child>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkListBox">
-                        <property name="selection-mode">none</property>
-                        <style>
-                          <class name="boxed-list"/>
-                        </style>
                         <child>
                           <object class="AdwEntryRow" id="subject_row">
                             <!-- Translators: Label for composer Subject line entry -->
