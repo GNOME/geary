@@ -1170,7 +1170,8 @@ public class ConversationListBox : Adw.Bin, Geary.BaseInterface {
         // - we just received a previously sent message
         // - we received same message from a different mailing list
         if (email.message_id != null) {
-            this.foreach((child) => {
+            for (Gtk.Widget? child = get_first_child(); child != null; ) {
+                Gtk.Widget? next = child.get_next_sibling();
                 var row = child as EmailRow;
                 if (row != null &&
                     !row.is_expanded &&
@@ -1178,7 +1179,8 @@ public class ConversationListBox : Adw.Bin, Geary.BaseInterface {
                     row.email.message_id.equal_to(email.message_id)) {
                     remove_email(row.email);
                 }
-            });
+                child = next;
+            }
         }
 
         bool is_sent = false;
