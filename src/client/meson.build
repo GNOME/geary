@@ -223,7 +223,10 @@ client_internal_header_fixup = custom_target(
     's/@0@.h/geary-client-internal.h/g'.format(client_package),
     '@OUTDIR@/geary-client-internal.vapi',
   ],
-  depends: client_lib
+  depends: [
+    client_lib.get_shared_lib(),
+    client_lib.get_static_lib(),
+  ],
 )
 
 client_dep = declare_dependency(
@@ -236,9 +239,10 @@ client_dep = declare_dependency(
 client_internal_dep = declare_dependency(
   # Can't just include client_lib in link_with since that will
   # pull in the public header and we get duplicate symbol errors.
+  # Link directly against the static library so internal symbols
+  # remain accessible even with --hide-internal enabled.
   link_args: [
-    '-L' + client_build_dir,
-    '-l' + client_package
+    client_lib.get_static_lib().full_path(),
   ],
   include_directories: include_directories('.'),
   sources: client_internal_header_fixup
