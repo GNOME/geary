@@ -250,15 +250,13 @@ if codespell.found()
   test(
     'codespell',
     codespell,
+    workdir: meson.project_source_root(),
     protocol: 'exitcode',
     args: [
-      '-f',
-      '-q', '4',
-      '-s',
-      '-S', 'build,_build,\*.xz,\*.png,src/sqlite3-unicodesn',
+      'BUILDING.md',
       'CONTRIBUTING.md',
       'NEWS',
-      'INSTALL',
+      'README.md',
       'THANKS',
       'desktop',
       'help/C',
@@ -267,7 +265,7 @@ if codespell.found()
       'src',
       'subprojects/vala-unit',
       'test',
-      'ui'
+      'ui',
     ]
   )
 endif

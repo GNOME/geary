@@ -1,0 +1,6 @@
+[codespell]
+check-filenames =
+quiet-level = 4
+summary =
+skip = build,_build,*.xz,*.png,ui/darkreader.js,test/engine/rfc822/rfc822-message-data-test.vala
+ignore-words-list = crasher,iTerm,sav,ser,te,trough,unsecure
