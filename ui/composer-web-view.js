@@ -103,7 +103,7 @@ ComposerPageState.prototype = {
             }
         }, true);
 
-        // Handle input (keydown/up and accessiblity)
+        // Handle input (keydown/up and accessibility)
         document.body.addEventListener("input", function(e) {
             state.handleInput(e);
         }, true);

@@ -416,7 +416,7 @@ internal class Application.Controller :
                 }
             }
 
-            // Can't re-use an existing composer, so need to create a
+            // Can't reuse an existing composer, so need to create a
             // new one. Replies must open inline in the main window,
             // so we need to ensure there are no composers open there
             // first.

@@ -5,7 +5,7 @@
  */
 
 /**
- * The base respresentation of an complete IMAP message.
+ * The base representation of an complete IMAP message.
  *
  * By definition, a top-level {@link ListParameter}.  A RootParameters object should never be
  * added to another list.

@@ -335,24 +335,24 @@ public abstract class Components.WebView : WebKit.WebView, Geary.BaseInterface {
     protected WebView(Application.Configuration config,
                       WebKit.UserContentManager? custom_manager = null,
                       WebView? related = null) {
-        WebKit.Settings setts = new WebKit.Settings();
-        setts.allow_modal_dialogs = false;
-        setts.default_charset = "UTF-8";
-        setts.enable_developer_extras = config.enable_inspector;
-        setts.enable_fullscreen = false;
-        setts.enable_html5_database = false;
-        setts.enable_html5_local_storage = false;
-        setts.enable_javascript = true;
-        setts.enable_javascript_markup = false;
-        setts.enable_media_stream = false;
-        setts.enable_offline_web_application_cache = false;
-        setts.enable_page_cache = false;
+        WebKit.Settings web_settings = new WebKit.Settings();
+        web_settings.allow_modal_dialogs = false;
+        web_settings.default_charset = "UTF-8";
+        web_settings.enable_developer_extras = config.enable_inspector;
+        web_settings.enable_fullscreen = false;
+        web_settings.enable_html5_database = false;
+        web_settings.enable_html5_local_storage = false;
+        web_settings.enable_javascript = true;
+        web_settings.enable_javascript_markup = false;
+        web_settings.enable_media_stream = false;
+        web_settings.enable_offline_web_application_cache = false;
+        web_settings.enable_page_cache = false;
 #if WEBKIT_PLUGINS_SUPPORTED
-        setts.enable_plugins = false;
+        web_settings.enable_plugins = false;
 #endif
-        setts.hardware_acceleration_policy =
+        web_settings.hardware_acceleration_policy =
             WebKit.HardwareAccelerationPolicy.NEVER;
-        setts.javascript_can_access_clipboard = true;
+        web_settings.javascript_can_access_clipboard = true;
 
         WebKit.UserContentManager content_manager =
              custom_manager ?? new WebKit.UserContentManager();
@@ -365,7 +365,7 @@ public abstract class Components.WebView : WebKit.WebView, Geary.BaseInterface {
         }
 
         Object(
-            settings: setts,
+            settings: web_settings,
             user_content_manager: content_manager,
             web_context: WebView.default_context
         );
@@ -465,7 +465,7 @@ public abstract class Components.WebView : WebKit.WebView, Geary.BaseInterface {
      *
      * Calling this before calling {@link load_html} will enable any
      * remote resources to be loaded as the HTML is loaded. Calling it
-     * afterwards wil ensure any remote resources that were blocked
+     * afterwards will ensure any remote resources that were blocked
      * during initial HTML page load are now loaded.
      *
      * @see is_load_remote_resources_enabled

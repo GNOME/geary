@@ -1,8 +1,8 @@
 subdir('data')
 
 # Mock classes should be compiled into a stand-alone test lib for
-# re-use by both client and engine test suites, but we can't since
-# that would depend on geary-engine.vapi, and the engine test sute
+# reuse by both client and engine test suites, but we can't since
+# that would depend on geary-engine.vapi, and the engine test suite
 # needs to depend geary-engine_internal.vapi, which leads to duplicate
 # symbols when linking. So just duplicate the sources in both.
 libmock_sources = [

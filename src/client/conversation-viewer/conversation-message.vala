@@ -311,7 +311,7 @@ public class ConversationMessage : Gtk.Grid, Geary.BaseInterface {
     /** Container for message body components.  */
     [GtkChild] internal unowned Gtk.Grid body_container { get; }
 
-    /** Conainer for message InfoBar widgets. */
+    /** Container for message InfoBar widgets. */
     [GtkChild] internal unowned Components.InfoBarStack info_bars  { get; }
 
     /**

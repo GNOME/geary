@@ -288,7 +288,7 @@ private abstract class Geary.ImapEngine.GenericAccount : Geary.Account {
     }
 
     /**
-     * Returns an IMAP account session to the pool for re-use.
+     * Returns an IMAP account session to the pool for reuse.
      */
     public void release_account_session(Imap.AccountSession session) {
         debug("Releasing account session");
@@ -374,7 +374,7 @@ private abstract class Geary.ImapEngine.GenericAccount : Geary.Account {
     }
 
     /**
-     * Returns an IMAP folder session to the pool for cleanup and re-use.
+     * Returns an IMAP folder session to the pool for cleanup and reuse.
      */
     public async void release_folder_session(Imap.FolderSession session) {
         debug("Releasing folder session");

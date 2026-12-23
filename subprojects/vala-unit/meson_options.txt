@@ -8,5 +8,5 @@ option(
   'valadoc',
   type: 'boolean',
   value: true,
-  description: 'Whether to build the documentaton (requires valadoc).'
+  description: 'Whether to build the documentation (requires valadoc).'
 )

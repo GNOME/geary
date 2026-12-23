@@ -11,7 +11,7 @@
  * This class aggregates contact information from Folks, the Engine,
  * and the source mailbox. It allows contacts for a specific account
  * to be obtained, and uses caches to minimise performance impact of
- * re-using recently used contacts.
+ * reusing recently used contacts.
  */
 public class Application.ContactStore : Geary.BaseObject {
 

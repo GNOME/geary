@@ -240,7 +240,7 @@ internal class Geary.Smtp.ClientConnection : BaseObject, Logging.Source {
     public async Response establish_connection_async(Cancellable? cancellable = null) throws Error {
         check_connected();
 
-        // issue first HELO/EHLO, which will generate a set of capabiltiies
+        // issue first HELO/EHLO, which will generate a set of capabilities
         Smtp.Response response = yield say_hello_async(cancellable);
 
         // STARTTLS, if required

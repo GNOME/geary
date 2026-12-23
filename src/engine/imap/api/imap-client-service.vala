@@ -81,7 +81,7 @@ public class Geary.Imap.ClientService : Geary.ClientService {
      *
      * If there are already this number of free sessions available,
      * the manager will close any additional sessions that are
-     * released, instead of keeping them for re-use. However it will
+     * released, instead of keeping them for reuse. However it will
      * not close sessions if doing so would reduce the size of the
      * pool below {@link min_pool_size}.
      *

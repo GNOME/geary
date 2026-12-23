@@ -11,7 +11,7 @@
  *
  * The properties of this class such as {@link name} and {@link
  * address} are stores decoded UTF-8, thus they must be re-encoded
- * using methods such as {@link to_rfc822_string} before being re-used
+ * using methods such as {@link to_rfc822_string} before being reused
  * in a message envelope.
  *
  * See [[https://tools.ietf.org/html/rfc5322#section-3.4]]

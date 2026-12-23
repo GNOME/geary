@@ -250,7 +250,7 @@ public class Application.Client : Gtk.Application {
                         Gtk.get_minor_version(),
                         Gtk.get_micro_version()
                     )});
-        /// Applciation runtime information label
+        /// Application runtime information label
         info.add({ _("GLib version"),
                     "%u.%u.%u".printf(
                         GLib.Version.major,

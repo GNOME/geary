@@ -15,7 +15,7 @@ namespace GioUtil {
      * Creates a GTK builder given the name of a GResource.
      *
      * The given `name` will automatically have
-     * `GEARY_RESOURCE_PREFIX` pre-pended to it.
+     * `GEARY_RESOURCE_PREFIX` prepended to it.
      */
     public Gtk.Builder create_builder(string name) {
         Gtk.Builder builder = new Gtk.Builder();
@@ -33,7 +33,7 @@ namespace GioUtil {
      * Loads a GResource file as a string.
      *
      * The given `name` will automatically have
-     * `GEARY_RESOURCE_PREFIX` pre-pended to it.
+     * `GEARY_RESOURCE_PREFIX` prepended to it.
      */
     public string read_resource(string name) throws Error {
         InputStream input_stream = resources_open_stream(

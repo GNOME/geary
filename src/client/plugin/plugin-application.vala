@@ -39,7 +39,7 @@ public interface Plugin.Application : Geary.BaseObject {
      * given account. This may be changed via the UI before the email
      * is sent, however.
      *
-     * Existing composer instances are re-used where possible, thus if
+     * Existing composer instances are reused where possible, thus if
      * a blank composer is already open, the same instance may be
      * returned if this method is called multiple times.
      */
@@ -57,7 +57,7 @@ public interface Plugin.Application : Geary.BaseObject {
      * If a quote is given, this added as a quote in the composer's
      * body.
      *
-     * Existing composer instances are re-used where possible, thus if
+     * Existing composer instances are reused where possible, thus if
      * a composer with a given context and email is already open, the
      * same instance may be returned if this method is called multiple
      * times with the same arguments.

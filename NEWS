@@ -432,7 +432,7 @@ Notable changes included in this release:
  * Use info bars for emptying Trash and Junk folders
  * Allow enabling/disabling logging domains from the Inspector
  * Improvements to IMAP stack reliability
- * Prefer IMAP SPECIAL USE extenion over XLIST
+ * Prefer IMAP SPECIAL USE extension over XLIST
  * Numerous client and engine bug fixes and code clean up
  * Added a build dependency for the GSOund library
 

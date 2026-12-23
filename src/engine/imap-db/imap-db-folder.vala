@@ -1005,7 +1005,7 @@ private class Geary.ImapDB.Folder : BaseObject, Geary.ReferenceSemantics {
         }, cancellable);
 
         if (deleted_email_ids != null) {
-            // Delete in batches to avoid hiting SQLite maximum query
+            // Delete in batches to avoid hitting SQLite maximum query
             // length (although quite unlikely)
             int delete_index = 0;
             while (delete_index < deleted_primary_keys.size) {
