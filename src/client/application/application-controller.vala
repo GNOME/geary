@@ -636,7 +636,7 @@ internal class Application.Controller :
                                          Gee.Collection<Geary.App.Conversation> conversations)
         throws GLib.Error {
         AccountContext? context = this.accounts.get(source.account.information);
-        if (context != null) {
+        if (context != null && !(destination is Geary.Outbox.Folder)) {
             yield context.commands.execute(
                 new MoveEmailCommand(
                     source,
@@ -830,7 +830,7 @@ internal class Application.Controller :
                                          Gee.Collection<Geary.App.Conversation> conversations)
         throws GLib.Error {
         AccountContext? context = this.accounts.get(source.account.information);
-        if (context != null) {
+        if (context != null && !(destination is Geary.Outbox.Folder)) {
             yield context.commands.execute(
                 new CopyEmailCommand(
                     source,
