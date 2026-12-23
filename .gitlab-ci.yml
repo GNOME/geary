@@ -27,6 +27,7 @@ variables:
 
 stages:
   - prepare
+  - qa
   - build
   - deploy
 
@@ -34,7 +35,7 @@ stages:
 ##
 # Stage: Prepare
 #
-# This mostly consists of preparing Docker iamges for re-use the CI
+# This mostly consists of preparing Docker images for reuse in CI
 ##
 
 # See also https://gitlab.gnome.org/Infrastructure/freedesktop-ci-templates
@@ -51,6 +52,7 @@ build.container.fedora@x86_64:
     # Geary build dependencies (Fedora packages)
     FDO_DISTRIBUTION_PACKAGES: >-
       appstream
+      codespell
       dbus-daemon
       dconf
       desktop-file-utils
@@ -93,13 +95,41 @@ build.container.fedora@x86_64:
     # release branch name to ensure that a new image will
     # be created, tailored for the stable branch.
     BRANCH_NAME: 'main'
-    CONTAINER_TAG: '2026-12-21.0'
+    CONTAINER_TAG: '2026-12-22.0'
     FEDORA_VERSION: latest
     # Derive FDO variables from this automatically.
     # DO NOT edit, instead change the variables above
     FDO_REPO_SUFFIX: '${BRANCH_NAME}'
     FDO_DISTRIBUTION_TAG: '${CONTAINER_TAG}-fedora-${FEDORA_VERSION}'
     FDO_DISTRIBUTION_VERSION: '${FEDORA_VERSION}'
+
+##
+# Stage: QA
+#
+# Fast static checks run before actual builds
+##
+
+codespell:
+  extends:
+    - '.fdo.suffixed-image@fedora'
+    - '.fedora.container.common'
+  stage: qa
+  script:
+    - >-
+      codespell
+      BUILDING.md
+      CONTRIBUTING.md
+      NEWS
+      README.md
+      THANKS
+      desktop
+      help/C
+      icons
+      sql
+      src
+      subprojects/vala-unit
+      test
+      ui
 
 ##
 # Stage: Build
@@ -141,7 +171,7 @@ flatpak:
 ##
 # Stage: Deploy
 #
-# This stage is meant for deplying any nightly (Flatpak) builds, docs, etc
+# This stage is meant for deploying any nightly (Flatpak) builds, docs, etc
 ##
 
 nightly:
