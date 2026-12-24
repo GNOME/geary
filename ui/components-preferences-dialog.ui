@@ -10,6 +10,23 @@
         <child>
           <object class="AdwPreferencesGroup">
             <child>
+              <object class="AdwComboRow" id="automark_read_row">
+                <!-- Translators: Preferences label -->
+                <property name="title" translatable="yes">Automatically Mark Message as _Read</property>
+                <property name="use-underline">True</property>
+                <property name="model">
+                  <object class="GtkStringList">
+                    <items>
+                      <item translatable="yes">Never</item>
+                      <item translatable="yes">When viewed</item>
+                      <item translatable="yes">When replying, archiving, etc.</item>
+                      <item translatable="yes">When read</item>
+                    </items>
+                  </object>
+                </property>
+              </object>
+            </child>
+            <child>
               <object class="AdwSwitchRow" id="autoselect_row">
                 <!-- Translators: Preferences label -->
                 <property name="title" translatable="yes">_Automatically Select Next Message</property>

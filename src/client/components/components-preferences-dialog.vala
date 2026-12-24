@@ -9,6 +9,7 @@
 [GtkTemplate (ui = "/org/gnome/Geary/components-preferences-dialog.ui")]
 public class Components.PreferencesDialog : Adw.PreferencesDialog {
 
+    [GtkChild] private unowned Adw.ComboRow automark_read_row;
     [GtkChild] private unowned Adw.SwitchRow autoselect_row;
     [GtkChild] private unowned Adw.SwitchRow display_preview_row;
     [GtkChild] private unowned Adw.SwitchRow single_key_shortcuts_row;
@@ -107,6 +108,13 @@ public class Components.PreferencesDialog : Adw.PreferencesDialog {
 
     private void setup_general_pane() {
         Application.Configuration config = this.application.config;
+        config.bind_with_mapping(
+            Application.Configuration.AUTOMARK_READ_KEY,
+            this.automark_read_row,
+            "selected",
+            (GLib.SettingsBindGetMappingShared) settings_automark_read_getter,
+            (GLib.SettingsBindSetMappingShared) settings_automark_read_setter
+        );
         config.bind(
             Application.Configuration.AUTOSELECT_KEY,
             this.autoselect_row,
@@ -140,6 +148,46 @@ public class Components.PreferencesDialog : Adw.PreferencesDialog {
         foreach (Peas.PluginInfo plugin in
                  this.plugins.get_optional_plugins()) {
             this.plugins_group.add(new PluginRow(plugin, this.plugins));
+        }
+    }
+
+    private static bool settings_automark_read_getter(GLib.Value value,
+                                                      GLib.Variant variant,
+                                                      void* user_data) {
+        switch (variant.get_string()) {
+        case "never":
+            value.set_uint(0);
+            break;
+        case "when-viewed":
+            value.set_uint(1);
+            break;
+        case "when-replying":
+            value.set_uint(2);
+            break;
+        case "when-read":
+            value.set_uint(3);
+            break;
+        default:
+            value.set_uint(1);
+            break;
+        }
+        return true;
+    }
+
+    private static GLib.Variant settings_automark_read_setter(GLib.Value value,
+                                                              GLib.VariantType expected_type,
+                                                              void* user_data) {
+        switch (value.get_uint()) {
+        case 0:
+            return new GLib.Variant.string("never");
+        case 1:
+            return new GLib.Variant.string("when-viewed");
+        case 2:
+            return new GLib.Variant.string("when-replying");
+        case 3:
+            return new GLib.Variant.string("when-read");
+        default:
+            return new GLib.Variant.string("when-viewed");
         }
     }
 
