@@ -3,6 +3,16 @@
   <template class="ConversationMessage" parent="GtkBox">
     <property name="orientation">vertical</property>
     <child>
+      <object class="GtkImage" id="unread">
+        <property name="halign">start</property>
+        <property name="valign">start</property>
+        <property name="pixel-size">8</property>
+        <style>
+          <class name="geary-unread-indicator"/>
+        </style>
+      </object>
+    </child>
+    <child>
       <object class="GtkBox" id="summary">
         <property name="orientation">horizontal</property>
         <property name="hexpand">True</property>
