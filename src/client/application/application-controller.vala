@@ -2333,6 +2333,8 @@ private class Application.CreateEmailCommand : EmailCommand {
     private Gee.List<Geary.EmailIdentifier> created_emails;
     // Emails removed from the source folder (retained for undo)
     private Gee.List<Geary.Email> removed_emails;
+    // Target email IDs in source (updated if restored on undo so redo works)
+    private Gee.List<Geary.EmailIdentifier> source_ids;
 
     public override bool can_undo {
         get {
@@ -2355,6 +2357,8 @@ private class Application.CreateEmailCommand : EmailCommand {
 
         this.created_emails = new Gee.ArrayList<Geary.EmailIdentifier>();
         this.removed_emails = new Gee.ArrayList<Geary.Email>();
+        this.source_ids = new Gee.ArrayList<Geary.EmailIdentifier>();
+        this.source_ids.add_all(messages);
 
         this.executed_label = executed_label;
         this.undone_label = undone_label;
@@ -2371,7 +2375,7 @@ private class Application.CreateEmailCommand : EmailCommand {
         Gee.List<Geary.Email>? to_create = null;
         try {
             to_create = yield this.source.list_email_by_sparse_id_async(
-                this.email,
+                this.source_ids,
                 Geary.Email.Field.ALL,
                 Geary.Folder.ListFlags.NONE,
                 cancellable
@@ -2449,6 +2453,16 @@ private class Application.CreateEmailCommand : EmailCommand {
         yield this.execute(cancellable);
     }
 
+    internal override EmailCommand.StateChangePolicy folders_removed(
+        Gee.Collection<Geary.Folder> removed
+    ) {
+        return (
+            this.destination in removed
+            ? EmailCommand.StateChangePolicy.REMOVE
+            : base.folders_removed(removed)
+        );
+    }
+
     private async bool open_folder(Geary.Folder folder, GLib.Cancellable? cancellable) {
         try {
             yield folder.open_async(Geary.Folder.OpenFlags.NO_DELAY, cancellable);
@@ -2518,6 +2532,7 @@ private class Application.CreateEmailCommand : EmailCommand {
         }
 
         try {
+            var restored_ids = new Gee.ArrayList<Geary.EmailIdentifier>();
             var remaining = new Gee.ArrayList<Geary.Email>();
             foreach (Geary.Email mail in this.removed_emails) {
                 debug(
@@ -2526,12 +2541,15 @@ private class Application.CreateEmailCommand : EmailCommand {
                     this.source.account.information.display_name
                 );
                 try {
-                    yield src.create_email_async(
+                    Geary.EmailIdentifier? restored_id = yield src.create_email_async(
                         mail.get_message(),
                         mail.email_flags,
                         mail.properties.date_received,
                         cancellable
                     );
+                    if (restored_id != null) {
+                        restored_ids.add(restored_id);
+                    }
                 } catch (GLib.Error err) {
                     warning(
                         "Error while restoring email to %s: %s",
@@ -2542,6 +2560,9 @@ private class Application.CreateEmailCommand : EmailCommand {
                 }
             }
             this.removed_emails = remaining;
+            if (restored_ids.size > 0) {
+                this.source_ids = restored_ids;
+            }
         } finally {
             yield close_folder(src, cancellable);
         }
