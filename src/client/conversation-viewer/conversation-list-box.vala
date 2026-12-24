@@ -1028,6 +1028,13 @@ public class ConversationListBox : Adw.Bin, Geary.BaseInterface {
     }
 
     /**
+     * Returns true if a visible message has blocked remote images.
+     */
+    public bool has_remote_images_to_show() {
+        return get_remote_images_target() != null;
+    }
+
+    /**
      * Shows the remote images for the newest visible message that has
      * blocked remote images.
      */

@@ -13,6 +13,7 @@ public class Application.Configuration : Geary.BaseObject {
 
 
     public const string ASK_OPEN_ATTACHMENT_KEY = "ask-open-attachment";
+    public const string ASK_SHOW_REMOTE_IMAGES_KEY = "ask-show-remote-images";
     public const string AUTOMARK_READ_KEY = "automark-read";
     public const string AUTOSELECT_KEY = "autoselect";
     public const string BRIEF_NOTIFICATION_DURATION = "brief-notification-duration";
@@ -136,6 +137,11 @@ public class Application.Configuration : Geary.BaseObject {
     public bool ask_open_attachment {
         get { return settings.get_boolean(ASK_OPEN_ATTACHMENT_KEY); }
         set { set_boolean(ASK_OPEN_ATTACHMENT_KEY, value); }
+    }
+
+    public bool ask_show_remote_images {
+        get { return settings.get_boolean(ASK_SHOW_REMOTE_IMAGES_KEY); }
+        set { set_boolean(ASK_SHOW_REMOTE_IMAGES_KEY, value); }
     }
 
     public bool compose_as_html {

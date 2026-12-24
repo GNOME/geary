@@ -98,6 +98,12 @@
         <description>True to ask when opening an attachment.</description>
     </key>
 
+    <key name="ask-show-remote-images" type="b">
+        <default>true</default>
+        <summary>Ask when showing remote images via shortcut</summary>
+        <description>True to ask for confirmation when showing remote images via keyboard shortcut.</description>
+    </key>
+
     <key name="compose-as-html" type="b">
         <default>true</default>
         <summary>Whether to compose emails in HTML</summary>

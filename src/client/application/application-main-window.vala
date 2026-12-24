@@ -2483,9 +2483,41 @@ public class Application.MainWindow :
     }
 
     private void on_show_remote_images() {
-        ConversationListBox? view = this.conversation_viewer.current_list;
-        if (view != null) {
-            view.show_remote_images();
+        this.show_remote_images_async.begin();
+    }
+
+    private async void show_remote_images_async() {
+        if (this.selected_folder == null ||
+            this.selected_folder.used_as == JUNK) {
+            return;
         }
+
+        ConversationListBox? view = this.conversation_viewer.current_list;
+        if (view == null || !view.has_remote_images_to_show()) {
+            return;
+        }
+
+        if (this.application.config.ask_show_remote_images) {
+            var dialog = new Adw.AlertDialog(
+                _("Show remote images in this message?"),
+                _("Remote images may track you or compromise your privacy. Only load images from trusted senders.")
+            );
+            dialog.add_response("cancel", _("_Cancel"));
+            dialog.add_response("show", _("_Show Images"));
+            dialog.set_response_appearance("show", Adw.ResponseAppearance.SUGGESTED);
+            dialog.default_response = "cancel";
+            dialog.close_response = "cancel";
+
+            var check = new Gtk.CheckButton.with_mnemonic(_("Don’t _ask me again"));
+            dialog.extra_child = check;
+
+            string response = yield dialog.choose(this, null);
+            if (response != "show") {
+                return;
+            }
+            this.application.config.ask_show_remote_images = !check.active;
+        }
+
+        view.show_remote_images();
     }
 }
