@@ -67,7 +67,6 @@ build.container.fedora@x86_64:
       gnome-online-accounts-devel
       gnutls-utils
       gsettings-desktop-schemas
-      gsound-devel
       gtk4-devel
       iso-codes-devel
       itstool

@@ -123,8 +123,6 @@ src/client/plugin/messaging-menu/messaging-menu.plugin.desktop.in
 src/client/plugin/messaging-menu/messaging-menu.vala
 src/client/plugin/notification-badge/notification-badge.vala
 src/client/plugin/notification-badge/unity-launcher-entry.vala
-src/client/plugin/sent-sound/sent-sound.plugin.desktop.in
-src/client/plugin/sent-sound/sent-sound.vala
 src/client/plugin/special-folders/special-folders.vala
 src/client/sidebar/sidebar-branch.vala
 src/client/sidebar/sidebar-common.vala

@@ -90,7 +90,7 @@ Install them by running this command:
 ```
 sudo dnf install meson vala desktop-file-utils enchant2-devel \
     folks-devel gcr3-devel glib2-devel gmime30-devel \
-    gnome-online-accounts-devel gspell-devel gsound-devel \
+    gnome-online-accounts-devel gspell-devel \
     gtk3-devel iso-codes-devel itstool json-glib-devel \
     libgee-devel libhandy1-devel \
     libpeas-devel libsecret-devel libicu-devel libstemmer-devel \
@@ -108,7 +108,7 @@ sudo apt-get install meson build-essential valac \
     desktop-file-utils iso-codes gettext itstool \
     libenchant-2-dev libfolks-dev \
     libgcr-3-dev libgee-0.8-dev libglib2.0-dev libgmime-3.0-dev \
-    libgoa-1.0-dev libgspell-1-dev libgsound-dev libgtk-3-dev \
+    libgoa-1.0-dev libgspell-1-dev libgtk-3-dev \
     libjson-glib-dev libhandy-1-dev libicu-dev libpeas-dev \
     libsecret-1-dev libsqlite3-dev libstemmer-dev \
     libwebkit2gtk-4.1-dev libxml2-dev libytnef0-dev
