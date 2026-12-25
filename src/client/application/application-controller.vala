@@ -479,6 +479,23 @@ internal class Application.Controller :
         Geary.ServiceProblemReport? service_report =
             report as Geary.ServiceProblemReport;
         if (service_report != null && service_report.service.protocol == SMTP) {
+            foreach (MainWindow window in this.application.get_main_windows()) {
+                /// Translators: The label for an in-app notification when
+                /// sending an email fails.
+                var toast = new Adw.Toast(_("Failed to send email"));
+                toast.priority = Adw.ToastPriority.HIGH;
+                toast.timeout = application.config.brief_notification_duration;
+                /// Translators: Toast button label to view error details.
+                toast.button_label = _("Details");
+                toast.button_clicked.connect(() => {
+                    var dialog = new Dialogs.ProblemDetailsDialog(
+                        this.application, report
+                    );
+                    dialog.present(window);
+                });
+                window.add_toast(toast);
+            }
+
             this.application.send_error_notification(
                 /// Notification title.
                 _("A problem occurred sending email for %s").printf(
