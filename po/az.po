@@ -1,0 +1,3572 @@
+# Azerbaijani translation for geary.
+# Copyright (C) 2026 geary's COPYRIGHT HOLDER
+# This file is distributed under the same license as the geary package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+# Ramal Rahimov <jhonaluman@gmail.com>, 2026.
+#
+# NOTE: This file was translated with the help of Claude Opus 5.6 (AI).
+# The translation is based on the terminology glossary written by Ramal Rahimov;
+# the translation rules were written by Claude.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: geary main\n"
+"Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/geary/issues/\n"
+"POT-Creation-Date: 2026-12-19 16:01+0000\n"
+"PO-Revision-Date: 2026-12-26 20:37+0300\n"
+"Last-Translator: Ramal Rahimov <jhonaluman@gmail.com>\n"
+"Language-Team: Azerbaijan Linux Community <https://azelinux.com>\n"
+"Language: az\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: desktop/geary-attach.contract.desktop.in:2
+msgid "Send by email"
+msgstr "E-poçtla göndər"
+
+#: desktop/geary-attach.contract.desktop.in:5
+msgid "Send files using Geary"
+msgstr "Geary ilə fayl göndərin"
+
+#. Translators: The application name
+#: desktop/geary-autostart.desktop.in.in:2 desktop/org.gnome.Geary.desktop.in.in:2 desktop/org.gnome.Geary.metainfo.xml.in.in:11 src/client/accounts/accounts-editor-servers-pane.vala:551 src/client/application/application-main-window.vala:710
+msgid "Geary"
+msgstr "Geary"
+
+#: desktop/geary-autostart.desktop.in.in:3 desktop/org.gnome.Geary.desktop.in.in:3
+msgid "Email"
+msgstr "E-poçt"
+
+#. Translators: The application's summary / tagline
+#: desktop/geary-autostart.desktop.in.in:4 desktop/org.gnome.Geary.desktop.in.in:4 desktop/org.gnome.Geary.metainfo.xml.in.in:15 src/client/application/application-client.vala:18
+msgid "Send and receive email"
+msgstr "E-poçt göndərin və qəbul edin"
+
+#. Translators: These are desktop search terms. Do not translate semicolons, end line with a semicolon.
+#: desktop/geary-autostart.desktop.in.in:6
+msgid "Email;E-mail;Mail;"
+msgstr "E-poçt;Məktub;Email;E-mail;Mail;"
+
+#. Translators: These are desktop search terms. Do not translate semicolons, end line with a semicolon.
+#: desktop/org.gnome.Geary.desktop.in.in:6
+msgid "Mail;E-mail;email;IMAP;GMail;Yahoo;Hotmail;Outlook;"
+msgstr "Məktub;E-poçt;Mail;E-mail;email;IMAP;GMail;Yahoo;Hotmail;Outlook;"
+
+#: desktop/org.gnome.Geary.desktop.in.in:23
+msgid "Compose Message"
+msgstr "Mesaj yaz"
+
+#: desktop/org.gnome.Geary.desktop.in.in:27
+msgid "New Window"
+msgstr "Yeni pəncərə"
+
+#: desktop/org.gnome.Geary.gschema.xml:8
+msgid "Maximize window"
+msgstr "Pəncərəni böyüt"
+
+#: desktop/org.gnome.Geary.gschema.xml:9
+msgid "True if the application window is maximized, false otherwise."
+msgstr "Tətbiqin pəncərəsi böyüdülübsə doğru, əks halda yanlış."
+
+#: desktop/org.gnome.Geary.gschema.xml:14
+msgid "Width of window"
+msgstr "Pəncərənin eni"
+
+#: desktop/org.gnome.Geary.gschema.xml:15
+msgid "The last recorded width of the application window."
+msgstr "Tətbiq pəncərəsinin son yazılmış eni."
+
+#: desktop/org.gnome.Geary.gschema.xml:20
+msgid "Height of window"
+msgstr "Pəncərənin hündürlüyü"
+
+#: desktop/org.gnome.Geary.gschema.xml:21
+msgid "The last recorded height of the application window."
+msgstr "Tətbiq pəncərəsinin son yazılmış hündürlüyü."
+
+#: desktop/org.gnome.Geary.gschema.xml:26
+msgid "Show/hide formatting toolbar"
+msgstr "Formatlama alətlər zolağını göstər/gizlət"
+
+#: desktop/org.gnome.Geary.gschema.xml:27
+msgid "True if the formatting toolbar in the composer is shown."
+msgstr "Yazma pəncərəsində formatlama alətlər zolağı göstərilirsə doğru."
+
+#: desktop/org.gnome.Geary.gschema.xml:32
+msgid "Autoselect next message"
+msgstr "Növbəti mesajı avtomatik seç"
+
+#: desktop/org.gnome.Geary.gschema.xml:33
+msgid "True if we should autoselect the next available conversation."
+msgstr "Növbəti əlçatan yazışma avtomatik seçilməlidirsə doğru."
+
+#: desktop/org.gnome.Geary.gschema.xml:38
+msgid "Display message previews"
+msgstr "Mesaj önbaxışlarını göstər"
+
+#: desktop/org.gnome.Geary.gschema.xml:39
+msgid "True if we should display a short preview of each message."
+msgstr "Hər mesajın qısa önbaxışı göstərilməlidirsə doğru."
+
+#: desktop/org.gnome.Geary.gschema.xml:44
+msgid "Override colors in HTML emails"
+msgstr "HTML e-poçtlarında rəngləri dəyiş"
+
+#: desktop/org.gnome.Geary.gschema.xml:45 src/client/components/components-preferences-window.vala:184
+msgid "Overrides the original colors in HTML messages to integrate better with the app theme."
+msgstr "Tətbiqin mövzusuna daha yaxşı uyğunlaşması üçün HTML mesajlarındakı ilkin rəngləri dəyişir."
+
+#: desktop/org.gnome.Geary.gschema.xml:50
+msgid "Move messages by default"
+msgstr "Standart olaraq mesajları köçür"
+
+#: desktop/org.gnome.Geary.gschema.xml:51
+msgid "When tagging a message, move it to destination folder."
+msgstr "Mesaja teq qoyanda onu hədəf qovluğa köçür."
+
+#: desktop/org.gnome.Geary.gschema.xml:56
+msgid "Use single key shortcuts"
+msgstr "Tək düyməli qısayollardan istifadə et"
+
+#: desktop/org.gnome.Geary.gschema.xml:57
+msgid "Enables shortcuts for email actions that do not require pressing <Ctrl> to emulate those used by Gmail."
+msgstr "Gmail-dəkiləri təqlid edən, <Ctrl> basmağı tələb etməyən e-poçt gedişatı qısayollarını aktivləşdirir."
+
+#: desktop/org.gnome.Geary.gschema.xml:64
+msgid "Languages that shall be used in the spell checker"
+msgstr "Orfoqrafiya yoxlayıcısında istifadə olunacaq dillər"
+
+#: desktop/org.gnome.Geary.gschema.xml:65
+msgid "A list of POSIX locales, with the empty list disabling spell checking and the null list using desktop languages by default."
+msgstr "POSIX lokallarının siyahısı; boş siyahı orfoqrafiya yoxlamasını söndürür, null siyahı isə standart olaraq iş masasının dillərindən istifadə edir."
+
+#: desktop/org.gnome.Geary.gschema.xml:72
+msgid "Languages that are displayed in the spell checker popover"
+msgstr "Orfoqrafiya yoxlayıcısının açılan pəncərəsində göstərilən dillər"
+
+#: desktop/org.gnome.Geary.gschema.xml:73
+msgid "List of languages that are always displayed in the popover of the spell checker."
+msgstr "Orfoqrafiya yoxlayıcısının açılan pəncərəsində həmişə göstərilən dillərin siyahısı."
+
+#: desktop/org.gnome.Geary.gschema.xml:78
+msgid "Run application in background on logon and when closed"
+msgstr "Sistemə daxil olanda və bağlananda tətbiqi arxa planda işlət"
+
+#: desktop/org.gnome.Geary.gschema.xml:79
+msgid "True to run application in background."
+msgstr "Tətbiqi arxa planda işlətmək üçün doğru."
+
+#: desktop/org.gnome.Geary.gschema.xml:84
+msgid "Ask when opening an attachment"
+msgstr "Qoşma açılanda soruş"
+
+#: desktop/org.gnome.Geary.gschema.xml:85
+msgid "True to ask when opening an attachment."
+msgstr "Qoşma açılanda soruşmaq üçün doğru."
+
+#: desktop/org.gnome.Geary.gschema.xml:90
+msgid "Whether to compose emails in HTML"
+msgstr "E-poçtların HTML-də yazılıb-yazılmayacağı"
+
+#: desktop/org.gnome.Geary.gschema.xml:91
+msgid "True to compose emails in HTML; false for plain text."
+msgstr "E-poçtları HTML-də yazmaq üçün doğru, sadə mətn üçün yanlış."
+
+#: desktop/org.gnome.Geary.gschema.xml:96
+msgid "Advisory strategy for full-text searching"
+msgstr "Tam mətn axtarışı üçün tövsiyə olunan strategiya"
+
+#: desktop/org.gnome.Geary.gschema.xml:97
+msgid "Acceptable values are “exact”, “conservative”, “aggressive”, and “horizon”."
+msgstr "Mümkün qiymətlər: “exact”, “conservative”, “aggressive” və “horizon”."
+
+#: desktop/org.gnome.Geary.gschema.xml:102
+msgid "Zoom of conversation viewer"
+msgstr "Yazışma baxıcısının miqyası"
+
+#: desktop/org.gnome.Geary.gschema.xml:103
+msgid "The zoom to apply on the conservation view."
+msgstr "Yazışma görünüşünə tətbiq olunacaq miqyas."
+
+#: desktop/org.gnome.Geary.gschema.xml:108
+msgid "Size of detached composer window"
+msgstr "Ayrılmış yazma pəncərəsinin ölçüsü"
+
+#: desktop/org.gnome.Geary.gschema.xml:109
+msgid "The last recorded size of the detached composer window."
+msgstr "Ayrılmış yazma pəncərəsinin son yazılmış ölçüsü."
+
+#: desktop/org.gnome.Geary.gschema.xml:114
+msgid "Allow images for these domains"
+msgstr "Bu domenlər üçün şəkillərə icazə ver"
+
+#: desktop/org.gnome.Geary.gschema.xml:115
+msgid "Images from these domains will be trusted"
+msgstr "Bu domenlərin şəkillərinə etibar ediləcək"
+
+#: desktop/org.gnome.Geary.gschema.xml:120
+msgid "Undo sending email delay"
+msgstr "Göndərməni geri qaytarma gecikməsi"
+
+#: desktop/org.gnome.Geary.gschema.xml:121
+msgid "The number of seconds to wait before sending an email. Set to zero or less to disable."
+msgstr "E-poçt göndərilməzdən əvvəl gözləniləcək saniyələrin sayı. Söndürmək üçün sıfır və ya daha az təyin edin."
+
+#: desktop/org.gnome.Geary.gschema.xml:127
+msgid "Brief notification display time"
+msgstr "Qısa bildirişin göstərilmə vaxtı"
+
+#: desktop/org.gnome.Geary.gschema.xml:128
+msgid "The length of time in seconds for which brief notifications should be displayed."
+msgstr "Qısa bildirişlərin göstəriləcəyi saniyə ilə müddət."
+
+#: desktop/org.gnome.Geary.gschema.xml:134
+msgid "List of optional plugins"
+msgstr "Əlavə plaginlərin siyahısı"
+
+#: desktop/org.gnome.Geary.gschema.xml:135
+msgid "Plugins listed here will be loaded on startup."
+msgstr "Buradakı plaginlər başlanğıcda yüklənəcək."
+
+#: desktop/org.gnome.Geary.gschema.xml:140
+msgid "Whether we migrated the old settings"
+msgstr "Köhnə tənzimləmələrin köçürülüb-köçürülmədiyi"
+
+#: desktop/org.gnome.Geary.gschema.xml:141
+msgid "False to check for the old “org.yorba.geary”-schema and copy its values."
+msgstr "Köhnə “org.yorba.geary” sxemini yoxlayıb qiymətlərini kopyalamaq üçün yanlış."
+
+#. Translators: The development team's name
+#: desktop/org.gnome.Geary.metainfo.xml.in.in:13
+msgid "Geary Development Team"
+msgstr "Geary tərtibatçı komandası"
+
+#: desktop/org.gnome.Geary.metainfo.xml.in.in:17
+msgid "Geary is an email application built around conversations, for the GNOME desktop. It allows you to read, find and send email with a straightforward, modern interface."
+msgstr "Geary GNOME iş masası üçün yazışmalar ətrafında qurulmuş e-poçt tətbiqidir. O, sadə, müasir interfeyslə e-poçtları oxumağa, tapmağa və göndərməyə imkan verir."
+
+#: desktop/org.gnome.Geary.metainfo.xml.in.in:22
+msgid "Conversations allow you to read a complete discussion without having to find and click from message to message."
+msgstr "Yazışmalar mesajdan mesaja keçib axtarmadan bütün müzakirəni oxumağa imkan verir."
+
+#: desktop/org.gnome.Geary.metainfo.xml.in.in:26
+msgid "Geary’s features include:"
+msgstr "Geary-nin imkanları:"
+
+#: desktop/org.gnome.Geary.metainfo.xml.in.in:28
+msgid "Quick email account setup"
+msgstr "E-poçt hesabının sürətli qurulması"
+
+#: desktop/org.gnome.Geary.metainfo.xml.in.in:29
+msgid "Shows related messages together in conversations"
+msgstr "Əlaqəli mesajları yazışmalarda birlikdə göstərir"
+
+#: desktop/org.gnome.Geary.metainfo.xml.in.in:30
+msgid "Fast, full text and keyword search"
+msgstr "Sürətli tam mətn və açar söz axtarışı"
+
+#: desktop/org.gnome.Geary.metainfo.xml.in.in:31
+msgid "Full-featured HTML and plain text message composer"
+msgstr "HTML və sadə mətn mesajları üçün tam imkanlı yazma pəncərəsi"
+
+#: desktop/org.gnome.Geary.metainfo.xml.in.in:32
+msgid "Desktop notification of new mail"
+msgstr "Yeni məktublar haqqında iş masası bildirişi"
+
+#: desktop/org.gnome.Geary.metainfo.xml.in.in:33
+msgid "Compatible with GMail, Yahoo! Mail, Outlook.com and other IMAP servers"
+msgstr "GMail, Yahoo! Mail, Outlook.com və digər IMAP serverləri ilə uyğundur"
+
+#. Translators: A screenshot description.
+#: desktop/org.gnome.Geary.metainfo.xml.in.in:50
+msgid "Geary displaying a conversation"
+msgstr "Geary yazışmanı göstərir"
+
+#. Translators: A screenshot description.
+#: desktop/org.gnome.Geary.metainfo.xml.in.in:55
+msgid "Geary showing the rich text composer"
+msgstr "Geary zəngin mətn yazma pəncərəsini göstərir"
+
+#. Translators: In-app notification label, when
+#. the app had a problem pinning an otherwise
+#. untrusted TLS certificate
+#: src/client/accounts/accounts-editor.vala:216
+msgid "Failed to store certificate"
+msgstr "Sertifikatı saxlamaq mümkün olmadı"
+
+#. Translators: In-app notification label
+#: src/client/accounts/accounts-editor-add-pane.vala:167 src/client/accounts/accounts-editor-servers-pane.vala:312
+msgid "Check your receiving login and password"
+msgstr "Qəbul üçün giriş adınızı və şifrənizi yoxlayın"
+
+#. Translators: In-app notification label
+#: src/client/accounts/accounts-editor-add-pane.vala:182 src/client/accounts/accounts-editor-servers-pane.vala:325
+msgid "Check your receiving server details"
+msgstr "Qəbul serverinizin təfərrüatlarını yoxlayın"
+
+#. Translators: In-app notification label
+#. There was an SMTP auth error, but IMAP already
+#. succeeded, so the user probably needs to
+#. specify custom creds here
+#. Translators: In-app notification label
+#: src/client/accounts/accounts-editor-add-pane.vala:204 src/client/accounts/accounts-editor-servers-pane.vala:346
+msgid "Check your sending login and password"
+msgstr "Göndərmə üçün giriş adınızı və şifrənizi yoxlayın"
+
+#. Translators: In-app notification label
+#: src/client/accounts/accounts-editor-add-pane.vala:218 src/client/accounts/accounts-editor-servers-pane.vala:359
+msgid "Check your sending server details"
+msgstr "Göndərmə serverinizin təfərrüatlarını yoxlayın"
+
+#. Translators: In-app notification label
+#: src/client/accounts/accounts-editor-add-pane.vala:233
+msgid "Check your email address and password"
+msgstr "E-poçt ünvanınızı və şifrənizi yoxlayın"
+
+#. Translators: In-app notification label
+#: src/client/accounts/accounts-editor-add-pane.vala:244
+msgid "Could not connect, check your network"
+msgstr "Qoşulmaq mümkün olmadı, şəbəkənizi yoxlayın"
+
+#. Translators: In-app notification label for a
+#. generic error creating an account
+#: src/client/accounts/accounts-editor-add-pane.vala:257
+msgid "An unexpected problem occurred"
+msgstr "Gözlənilməz problem baş verdi"
+
+#. Translators: In-app notification label, the
+#. string substitution is a more detailed reason.
+#: src/client/accounts/accounts-editor-add-pane.vala:275
+#, c-format
+msgid "Account not created: %s"
+msgstr "Hesab yaradılmadı: %s"
+
+#: src/client/accounts/accounts-editor-add-pane.vala:372 ui/accounts_editor_add_pane.ui:43 ui/find_bar.glade:97
+msgid "_Next"
+msgstr "_Növbəti"
+
+#: src/client/accounts/accounts-editor-add-pane.vala:379
+msgid "_Create"
+msgstr "_Yarat"
+
+#. Translators: Label for the person's actual name when adding
+#. an account
+#: src/client/accounts/accounts-editor-add-pane.vala:664
+msgid "Your name"
+msgstr "Adınız"
+
+#. Translators: Label used for the address part of an
+#. email address when editing a user's sender address
+#. preferences for an account.
+#: src/client/accounts/accounts-editor-add-pane.vala:681 src/client/accounts/accounts-editor-edit-pane.vala:528
+msgid "Email address"
+msgstr "E-poçt ünvanı"
+
+#. Translators: Placeholder for the default sender address
+#. when adding an account
+#. Translators: This is used as a placeholder for the
+#. address part of an email address when editing a user's
+#. sender address preferences for an account.
+#: src/client/accounts/accounts-editor-add-pane.vala:685 src/client/accounts/accounts-editor-edit-pane.vala:494
+msgid "person@example.com"
+msgstr "person@example.com"
+
+#. Translators: Label for an IMAP/SMTP service login/user name
+#. when adding an account
+#. Translators: Label for the user's login name for an
+#. IMAP, SMTP, etc service
+#: src/client/accounts/accounts-editor-add-pane.vala:699 src/client/accounts/accounts-editor-servers-pane.vala:880
+msgid "Login name"
+msgstr "Giriş adı"
+
+#. Translators: Label for the user's password for an IMAP,
+#. SMTP, etc service
+#: src/client/accounts/accounts-editor-add-pane.vala:713 src/client/accounts/accounts-editor-servers-pane.vala:1002 ui/password-dialog.glade:98
+msgid "Password"
+msgstr "Şifrə"
+
+#. Translators: Label for the IMAP server hostname when
+#. adding an account.
+#. Translators: This label describes the host name or IP
+#. address and port used by an account's IMAP service.
+#: src/client/accounts/accounts-editor-add-pane.vala:735 src/client/accounts/accounts-editor-servers-pane.vala:724
+msgid "IMAP server"
+msgstr "IMAP serveri"
+
+#. Translators: Placeholder for the IMAP server hostname
+#. when adding an account.
+#: src/client/accounts/accounts-editor-add-pane.vala:738
+msgid "imap.example.com"
+msgstr "imap.example.com"
+
+#. Translators: Label for the SMTP server hostname when
+#. adding an account.
+#. Translators: This label describes the host name or IP
+#. address and port used by an account's SMTP service.
+#: src/client/accounts/accounts-editor-add-pane.vala:744 src/client/accounts/accounts-editor-servers-pane.vala:730
+msgid "SMTP server"
+msgstr "SMTP serveri"
+
+#. Translators: Placeholder for the SMTP server hostname
+#. when adding an account.
+#: src/client/accounts/accounts-editor-add-pane.vala:747
+msgid "smtp.example.com"
+msgstr "smtp.example.com"
+
+#: src/client/accounts/accounts-editor-edit-pane.vala:163 src/client/accounts/accounts-editor-list-pane.vala:234 src/client/application/application-main-window.vala:2329 ui/accounts_editor_edit_pane.ui:42
+msgid "Undo"
+msgstr "Geri qaytar"
+
+#: src/client/accounts/accounts-editor-edit-pane.vala:211
+msgid "Remove Account"
+msgstr "Hesabı sil"
+
+#: src/client/accounts/accounts-editor-edit-pane.vala:219
+#, c-format
+msgid "Remove Account: %s"
+msgstr "Hesabı sil: %s"
+
+#: src/client/accounts/accounts-editor-edit-pane.vala:221
+msgid "This will remove it from Geary and delete locally cached email data from your computer. Nothing will be deleted from your service provider."
+msgstr "Bu, hesabı Geary-dən siləcək və yerli keşlənmiş e-poçt verilənlərini kompüterinizdən siləcək. Xidmət təminatçınızdan heç nə silinməyəcək."
+
+#: src/client/accounts/accounts-editor-edit-pane.vala:223 src/client/components/stock.vala:19 src/client/plugin/mail-merge/mail-merge.vala:398 ui/password-dialog.glade:182
+msgid "_Cancel"
+msgstr "İ_mtina et"
+
+#. Translators: Label in the account editor for the user's
+#. custom name for an account.
+#: src/client/accounts/accounts-editor-edit-pane.vala:289
+msgid "Account name"
+msgstr "Hesabın adı"
+
+#. Translators: Tooltip used to undo changing
+#. the name of an account. The string
+#. substitution is the old name of the
+#. account.
+#: src/client/accounts/accounts-editor-edit-pane.vala:330
+#, c-format
+msgid "Change account name back to “%s”"
+msgstr "Hesabın adını yenidən “%s” et"
+
+#. Translators: Tooltip for adding a new email sender/from
+#. address's address to an account
+#: src/client/accounts/accounts-editor-edit-pane.vala:354
+msgid "Add a new sender email address"
+msgstr "Yeni göndərən e-poçt ünvanı əlavə et"
+
+#. Translators: Label used to indicate the user has
+#. provided no display name for one of their sender
+#. email addresses in their account settings.
+#: src/client/accounts/accounts-editor-edit-pane.vala:438
+msgid "Name not set"
+msgstr "Ad təyin edilməyib"
+
+#. Translators: This is used as a placeholder for the
+#. display name for an email address when editing a user's
+#. sender address preferences for an account.
+#: src/client/accounts/accounts-editor-edit-pane.vala:479
+msgid "Sender Name"
+msgstr "Göndərənin adı"
+
+#: src/client/accounts/accounts-editor-edit-pane.vala:506
+msgid "Remove"
+msgstr "Sil"
+
+#. Translators: Label used for the display name part of an
+#. email address when editing a user's sender address
+#. preferences for an account.
+#: src/client/accounts/accounts-editor-edit-pane.vala:521
+msgid "Sender name"
+msgstr "Göndərənin adı"
+
+#. Translators: Label used as the undo tooltip after adding an
+#. new sender email address to an account. The string
+#. substitution is the email address added.
+#: src/client/accounts/accounts-editor-edit-pane.vala:588
+#, c-format
+msgid "Remove “%s”"
+msgstr "“%s” sil"
+
+#. Translators: Label used as the undo tooltip after editing a
+#. sender address for an account. The string substitution is
+#. the email address edited.
+#: src/client/accounts/accounts-editor-edit-pane.vala:628
+#, c-format
+msgid "Undo changes to “%s”"
+msgstr "“%s” dəyişikliklərini geri qaytar"
+
+#. Translators: Label used as the undo tooltip after removing
+#. a sender address from an account. The string substitution
+#. is the email address edited.
+#: src/client/accounts/accounts-editor-edit-pane.vala:715
+#, c-format
+msgid "Add “%s” back"
+msgstr "“%s” yenidən əlavə et"
+
+#. Translators: Label used as the undo tooltip after removing
+#. a sender address from an account. The string substitution
+#. is the email address edited.
+#: src/client/accounts/accounts-editor-edit-pane.vala:757
+msgid "Undo signature changes"
+msgstr "İmza dəyişikliklərini geri qaytar"
+
+#. Translators: This label describes the account
+#. preference for the length of time (weeks, months or
+#. years) that past email should be downloaded.
+#: src/client/accounts/accounts-editor-edit-pane.vala:805
+msgid "Download mail"
+msgstr "Məktubları endir"
+
+#. Translators: Tooltip for undoing a change
+#. to the length of time that past email
+#. should be downloaded for an account. The
+#. string substitution is the duration,
+#. e.g. "1 month back".
+#: src/client/accounts/accounts-editor-edit-pane.vala:837
+#, c-format
+msgid "Change download period back to: %s"
+msgstr "Endirmə dövrünü yenidən belə et: %s"
+
+#: src/client/accounts/accounts-editor-edit-pane.vala:858
+msgid "Everything"
+msgstr "Hamısı"
+
+#: src/client/accounts/accounts-editor-edit-pane.vala:862
+msgid "2 weeks back"
+msgstr "2 həftə əvvələdək"
+
+#: src/client/accounts/accounts-editor-edit-pane.vala:866
+msgid "1 month back"
+msgstr "1 ay əvvələdək"
+
+#: src/client/accounts/accounts-editor-edit-pane.vala:870
+msgid "3 months back"
+msgstr "3 ay əvvələdək"
+
+#: src/client/accounts/accounts-editor-edit-pane.vala:874
+msgid "6 months back"
+msgstr "6 ay əvvələdək"
+
+#: src/client/accounts/accounts-editor-edit-pane.vala:878
+msgid "1 year back"
+msgstr "1 il əvvələdək"
+
+#: src/client/accounts/accounts-editor-edit-pane.vala:882
+msgid "2 years back"
+msgstr "2 il əvvələdək"
+
+#: src/client/accounts/accounts-editor-edit-pane.vala:886
+msgid "4 years back"
+msgstr "4 il əvvələdək"
+
+#: src/client/accounts/accounts-editor-edit-pane.vala:892
+#, c-format
+msgid "%d day back"
+msgid_plural "%d days back"
+msgstr[0] "%d gün əvvələdək"
+msgstr[1] "%d gün əvvələdək"
+
+#: src/client/accounts/accounts-editor-list-pane.vala:243 src/client/application/application-main-window.vala:2312
+msgid "Redo"
+msgstr "Təkrarla"
+
+#: src/client/accounts/accounts-editor-list-pane.vala:327 src/client/accounts/accounts-editor-row.vala:303
+msgid "Gmail"
+msgstr "Gmail"
+
+#: src/client/accounts/accounts-editor-list-pane.vala:331 src/client/accounts/accounts-editor-row.vala:307
+msgid "Outlook.com"
+msgstr "Outlook.com"
+
+#. Translators: Tooltip for accounts that have been
+#. loaded but disabled by the user.
+#: src/client/accounts/accounts-editor-list-pane.vala:353
+msgid "This account has been disabled"
+msgstr "Bu hesab deaktiv edilib"
+
+#. Translators: Tooltip for accounts that have been
+#. loaded but because of some error are not able to be
+#. used.
+#: src/client/accounts/accounts-editor-list-pane.vala:362
+msgid "This account has encountered a problem and is unavailable"
+msgstr "Bu hesabda problem yaranıb və o, əlçatan deyil"
+
+#. Translators: Notification shown after removing an
+#. account. The string substitution is the name of the
+#. account.
+#: src/client/accounts/accounts-editor-list-pane.vala:468
+#, c-format
+msgid "Account “%s” removed"
+msgstr "“%s” hesabı silindi"
+
+#. Translators: Notification shown after removing an account
+#. is undone. The string substitution is the name of the
+#. account.
+#: src/client/accounts/accounts-editor-list-pane.vala:475
+#, c-format
+msgid "Account “%s” restored"
+msgstr "“%s” hesabı bərpa edildi"
+
+#. Translators: Tooltip for dragging list items
+#: src/client/accounts/accounts-editor-row.vala:50
+msgid "Drag to move this item"
+msgstr "Bu elementi köçürmək üçün sürüşdürün"
+
+#. Translators: Label describes the service provider
+#. hosting the email account, e.g. Gmail, Yahoo, or some
+#. other generic IMAP service.
+#: src/client/accounts/accounts-editor-row.vala:319
+msgid "Service provider"
+msgstr "Xidmət təminatçısı"
+
+#. Translators: This label describes what form of transport
+#. security (TLS, StartTLS, etc) used by an account's IMAP or SMTP
+#. service.
+#: src/client/accounts/accounts-editor-row.vala:493
+msgid "Connection security"
+msgstr "Bağlantının təhlükəsizliyi"
+
+#. Translators: Label used when no auth scheme is used
+#. by an account's IMAP or SMTP service.
+#: src/client/accounts/accounts-editor-row.vala:504 src/client/accounts/accounts-editor-servers-pane.vala:751 src/client/accounts/accounts-editor-servers-pane.vala:966
+msgid "None"
+msgstr "Heç biri"
+
+#: src/client/accounts/accounts-editor-row.vala:511
+msgid "StartTLS"
+msgstr "StartTLS"
+
+#: src/client/accounts/accounts-editor-row.vala:518
+msgid "TLS"
+msgstr "TLS"
+
+#. Translators: Label for source of SMTP authentication
+#. credentials (none, use IMAP, custom) when adding a new
+#. account
+#. Translators: An info bar button label
+#: src/client/accounts/accounts-editor-row.vala:560 src/client/application/application-main-window.vala:642
+msgid "Login"
+msgstr "Giriş"
+
+#. Translators: ComboBox value for source of SMTP
+#. authentication credentials (none) when adding a new
+#. account
+#: src/client/accounts/accounts-editor-row.vala:576
+msgid "No login needed"
+msgstr "Giriş lazım deyil"
+
+#. Translators: ComboBox value for source of SMTP
+#. authentication credentials (use IMAP) when adding a new
+#. account
+#: src/client/accounts/accounts-editor-row.vala:588
+msgid "Use same login as receiving"
+msgstr "Qəbul üçün olan girişdən istifadə et"
+
+#. Translators: ComboBox value for source of SMTP
+#. authentication credentials (custom) when adding a new
+#. account
+#: src/client/accounts/accounts-editor-row.vala:600
+msgid "Use a different login"
+msgstr "Başqa girişdən istifadə et"
+
+#. Translators: In-app notification label, the
+#. string substitution is a more detailed reason.
+#: src/client/accounts/accounts-editor-servers-pane.vala:373
+#, c-format
+msgid "Account not updated: %s"
+msgstr "Hesab yenilənmədi: %s"
+
+#. Translators: This label describes the program that
+#. created the account, e.g. an SSO service like GOA, or
+#. locally by Geary.
+#: src/client/accounts/accounts-editor-servers-pane.vala:536
+msgid "Account source"
+msgstr "Hesabın mənbəyi"
+
+#: src/client/accounts/accounts-editor-servers-pane.vala:548
+msgid "GNOME Online Accounts"
+msgstr "GNOME Onlayn hesablar"
+
+#. Translators: This label describes an account
+#. preference.
+#: src/client/accounts/accounts-editor-servers-pane.vala:607
+msgid "Save draft email on server"
+msgstr "Qaralama e-poçtu serverdə saxla"
+
+#. Translators: This label describes an account
+#. preference.
+#: src/client/accounts/accounts-editor-servers-pane.vala:662
+msgid "Save sent email on server"
+msgstr "Göndərilmiş e-poçtu serverdə saxla"
+
+#. Add a suffix for OAuth2 auth so people know they
+#. shouldn't expect to be prompted for a password
+#. Translators: Label used when an account's IMAP or
+#. SMTP service uses OAuth2. The string replacement is
+#. the service's login name.
+#: src/client/accounts/accounts-editor-servers-pane.vala:952
+#, c-format
+msgid "%s using OAuth2"
+msgstr "%s, OAuth2 ilə"
+
+#: src/client/accounts/accounts-editor-servers-pane.vala:962
+msgid "Use receiving server login"
+msgstr "Qəbul serverinin girişindən istifadə et"
+
+#. Translators: File name used in save chooser when saving
+#. attachments that do not otherwise have a name.
+#: src/client/application/application-attachment-manager.vala:21
+msgid "Untitled"
+msgstr "Adsız"
+
+#. / Translators: Dialog primary label when prompting to
+#. / overwrite a file. The string substitution is the file'sx
+#. / name.
+#: src/client/application/application-attachment-manager.vala:222
+#, c-format
+msgid "A file named “%s” already exists.  Do you want to replace it?"
+msgstr "“%s” adlı fayl artıq mövcuddur.  Onu əvəz etmək istəyirsiniz?"
+
+#. / Translators: Dialog secondary label when prompting to
+#. / overwrite a file. The string substitution is the parent
+#. / folder's name.
+#: src/client/application/application-attachment-manager.vala:229
+#, c-format
+msgid "The file already exists in “%s”.  Replacing it will overwrite its contents."
+msgstr "Fayl “%s” içində artıq mövcuddur.  Onu əvəz etsəniz, məzmununun üzərinə yazılacaq."
+
+#: src/client/application/application-attachment-manager.vala:236
+msgid "_Replace"
+msgstr "_Əvəz et"
+
+#: src/client/application/application-client.vala:19
+msgid "Copyright © 2016 Software Freedom Conservancy Inc."
+msgstr "Müəllif hüququ © 2016 Software Freedom Conservancy Inc."
+
+#: src/client/application/application-client.vala:20
+msgid "Copyright © 2016-2021 Geary Development Team."
+msgstr "Müəllif hüququ © 2016-2021 Geary tərtibatçı komandası."
+
+#. / Command line option
+#: src/client/application/application-client.vala:77
+msgid "Print debug logging"
+msgstr "Sazlama jurnalını göstər"
+
+#. / Command line option
+#: src/client/application/application-client.vala:80
+msgid "Enable WebKitGTK Inspector in web views"
+msgstr "Veb görünüşlərdə WebKitGTK müfəttişini aktivləşdir"
+
+#. / Command line option
+#: src/client/application/application-client.vala:83
+msgid "Log conversation monitoring"
+msgstr "Yazışmaların izlənməsini jurnala yaz"
+
+#. / Command line option
+#: src/client/application/application-client.vala:86
+msgid "Log IMAP network deserialization"
+msgstr "IMAP şəbəkə deserializasiyasını jurnala yaz"
+
+#. / Command line option. "Normalization" can also be called
+#. / "synchronization".
+#: src/client/application/application-client.vala:90
+msgid "Log folder normalization"
+msgstr "Qovluqların normallaşdırılmasını jurnala yaz"
+
+#. / Command line option
+#: src/client/application/application-client.vala:93
+msgid "Log IMAP network activity"
+msgstr "IMAP şəbəkə fəaliyyətini jurnala yaz"
+
+#. / Command line option. The IMAP replay queue is how changes
+#. / on the server are replicated on the client.  It could
+#. / also be called the IMAP events queue.
+#: src/client/application/application-client.vala:98
+msgid "Log IMAP replay queue"
+msgstr "IMAP təkrar növbəsini jurnala yaz"
+
+#. / Command line option
+#: src/client/application/application-client.vala:101
+msgid "Log SMTP network activity"
+msgstr "SMTP şəbəkə fəaliyyətini jurnala yaz"
+
+#. / Command line option
+#: src/client/application/application-client.vala:104
+msgid "Log database queries (generates lots of messages)"
+msgstr "Verilənlər bazası sorğularını jurnala yaz (çoxlu mesaj yaradır)"
+
+#. / Command line option
+#: src/client/application/application-client.vala:107
+msgid "Perform a graceful quit"
+msgstr "Düzgün çıxış et"
+
+#: src/client/application/application-client.vala:109
+msgid "Open a new window"
+msgstr "Yeni pəncərə aç"
+
+#. / Command line option
+#: src/client/application/application-client.vala:112
+msgid "Revoke all pinned TLS server certificates"
+msgstr "Bütün bərkidilmiş TLS server sertifikatlarını geri çağır"
+
+#. / Command line option
+#: src/client/application/application-client.vala:115
+msgid "Display program version"
+msgstr "Proqramın versiyasını göstər"
+
+#. / Application runtime information label
+#: src/client/application/application-client.vala:243
+msgid "Geary version"
+msgstr "Geary versiyası"
+
+#. / Application runtime information label
+#: src/client/application/application-client.vala:245
+msgid "Geary revision"
+msgstr "Geary revizyası"
+
+#. / Application runtime information label
+#: src/client/application/application-client.vala:247
+msgid "GTK version"
+msgstr "GTK versiyası"
+
+#. / Applciation runtime information label
+#: src/client/application/application-client.vala:254
+msgid "GLib version"
+msgstr "GLib versiyası"
+
+#. / Application runtime information label
+#: src/client/application/application-client.vala:261
+msgid "WebKitGTK version"
+msgstr "WebKitGTK versiyası"
+
+#. / Application runtime information label
+#: src/client/application/application-client.vala:268
+msgid "Desktop environment"
+msgstr "İş masası mühiti"
+
+#. Translators: This is the file type displayed for
+#. attachments with unknown file types.
+#: src/client/application/application-client.vala:270 src/client/application/application-client.vala:276 src/client/application/application-client.vala:282 src/client/components/components-attachment-pane.vala:88
+msgid "Unknown"
+msgstr "Naməlum"
+
+#. / Application runtime information label
+#: src/client/application/application-client.vala:274
+msgid "Distribution name"
+msgstr "Distributivin adı"
+
+#. / Application runtime information label
+#: src/client/application/application-client.vala:280
+msgid "Distribution release"
+msgstr "Distributivin buraxılışı"
+
+#. / Application runtime information label
+#: src/client/application/application-client.vala:286
+msgid "Installation prefix"
+msgstr "Quraşdırma prefiksi"
+
+#: src/client/application/application-client.vala:544
+msgid "Visit the Geary web site"
+msgstr "Geary saytına keç"
+
+#: src/client/application/application-client.vala:545
+#, c-format
+msgid "About %s"
+msgstr "%s haqqında"
+
+#. Translators: add your name and email address to receive
+#. credit in the About dialog For example: Yamada Taro
+#. <yamada.taro@example.com>
+#: src/client/application/application-client.vala:549
+msgid "translator-credits"
+msgstr "Ramal Rahimov <jhonaluman@gmail.com>, 2026"
+
+#. / Command line warning, string substitution
+#. / is the given argument
+#: src/client/application/application-client.vala:1050
+#, c-format
+msgid "Unrecognised program argument: “%s”"
+msgstr "Tanınmayan proqram arqumenti: “%s”"
+
+#. / Notification title.
+#: src/client/application/application-controller.vala:492
+#, c-format
+msgid "A problem occurred sending email for %s"
+msgstr "%s üçün e-poçt göndərərkən problem yarandı"
+
+#. / Notification body
+#: src/client/application/application-controller.vala:496
+msgid "Email will not be sent until re-connected"
+msgstr "Yenidən qoşulana qədər e-poçt göndərilməyəcək"
+
+#. / Translators: Label for in-app notification
+#: src/client/application/application-controller.vala:595
+msgid "Conversation marked"
+msgid_plural "Conversations marked"
+msgstr[0] "Yazışma işarələndi"
+msgstr[1] "Yazışmalar işarələndi"
+
+#. / Translators: Label for in-app notification
+#: src/client/application/application-controller.vala:601
+msgid "Conversation un-marked"
+msgid_plural "Conversations un-marked"
+msgstr[0] "Yazışmanın işarəsi götürüldü"
+msgstr[1] "Yazışmaların işarəsi götürüldü"
+
+#. / Translators: Label for in-app
+#. / notification. String substitution is the name
+#. / of the destination folder.
+#: src/client/application/application-controller.vala:627 src/client/application/application-controller.vala:711
+#, c-format
+msgid "Conversation moved to %s"
+msgid_plural "Conversations moved to %s"
+msgstr[0] "Yazışma köçürüldü: %s"
+msgstr[1] "Yazışmalar köçürüldü: %s"
+
+#. / Translators: Label for in-app
+#. / notification. String substitution is the name
+#. / of the source folder.
+#. / Translators: Label for in-app notification. String
+#. / substitution is the name of the destination folder.
+#: src/client/application/application-controller.vala:635 src/client/application/application-controller.vala:657
+#, c-format
+msgid "Conversation restored to %s"
+msgid_plural "Conversations restored to %s"
+msgstr[0] "Yazışma bərpa edildi: %s"
+msgstr[1] "Yazışmalar bərpa edildi: %s"
+
+#. / Translators: Label for in-app notification.
+#: src/client/application/application-controller.vala:678
+msgid "Conversation archived"
+msgid_plural "Conversations archived"
+msgstr[0] "Yazışma arxivləndi"
+msgstr[1] "Yazışmalar arxivləndi"
+
+#. / Translators: Label for in-app notification. String
+#. / substitution is the name of the destination folder.
+#: src/client/application/application-controller.vala:734
+#, c-format
+msgid "Message restored to %s"
+msgid_plural "Messages restored to %s"
+msgstr[0] "Mesaj bərpa edildi: %s"
+msgstr[1] "Mesajlar bərpa edildi: %s"
+
+#. / Translators: Label for in-app notification.
+#: src/client/application/application-controller.vala:755
+msgid "Message archived"
+msgid_plural "Messages archived"
+msgstr[0] "Mesaj arxivləndi"
+msgstr[1] "Mesajlar arxivləndi"
+
+#. / Translators: Label for in-app
+#. / notification. String substitution is the name
+#. / of the destination folder.
+#: src/client/application/application-controller.vala:790
+#, c-format
+msgid "Message moved to %s"
+msgid_plural "Messages moved to %s"
+msgstr[0] "Mesaj köçürüldü: %s"
+msgstr[1] "Mesajlar köçürüldü: %s"
+
+#. / Translators: Label for in-app
+#. / notification. String substitution is the name
+#. / of the destination folder.
+#: src/client/application/application-controller.vala:818
+#, c-format
+msgid "Conversation labelled as %s"
+msgid_plural "Conversations labelled as %s"
+msgstr[0] "Yazışmaya %s etiketi qoyuldu"
+msgstr[1] "Yazışmalara %s etiketi qoyuldu"
+
+#. / Translators: Label for in-app
+#. / notification. String substitution is the name
+#. / of the destination folder.
+#: src/client/application/application-controller.vala:826
+#, c-format
+msgid "Conversation un-labelled as %s"
+msgid_plural "Conversations un-labelled as %s"
+msgstr[0] "Yazışmadan %s etiketi götürüldü"
+msgstr[1] "Yazışmalardan %s etiketi götürüldü"
+
+#: src/client/application/application-controller.vala:1305
+#, c-format
+msgid "Unable to open the database for %s"
+msgstr "%s üçün verilənlər bazasını açmaq mümkün olmadı"
+
+#: src/client/application/application-controller.vala:1306
+#, c-format
+msgid ""
+"There was an error opening the local mail database for this account. This is possibly due to corruption of the database file in this directory:\n"
+"\n"
+"%s\n"
+"\n"
+"Geary can rebuild the database and re-synchronize with the server or exit.\n"
+"\n"
+"Rebuilding the database will destroy all local email and its attachments. <b>The mail on the your server will not be affected.</b>"
+msgstr ""
+"Bu hesabın yerli poçt verilənlər bazasını açarkən xəta baş verdi. Bunun səbəbi bu kataloqdakı verilənlər bazası faylının zədələnməsi ola bilər:\n"
+"\n"
+"%s\n"
+"\n"
+"Geary verilənlər bazasını yenidən qurub serverlə eyniləşdirə və ya çıxa bilər.\n"
+"\n"
+"Verilənlər bazasının yenidən qurulması bütün yerli e-poçtları və qoşmalarını siləcək. <b>Serverinizdəki poçta təsir etməyəcək.</b>"
+
+#: src/client/application/application-controller.vala:1308
+msgid "_Rebuild"
+msgstr "_Yenidən qur"
+
+#: src/client/application/application-controller.vala:1308
+msgid "E_xit"
+msgstr "_Çıx"
+
+#: src/client/application/application-controller.vala:1318
+#, c-format
+msgid "Unable to rebuild database for “%s”"
+msgstr "“%s” üçün verilənlər bazasını yenidən qurmaq mümkün olmadı"
+
+#: src/client/application/application-controller.vala:1319
+#, c-format
+msgid ""
+"Error during rebuild:\n"
+"\n"
+"%s"
+msgstr ""
+"Yenidən qurma zamanı xəta:\n"
+"\n"
+"%s"
+
+#. / Translators: The label for an in-app notification.
+#: src/client/application/application-controller.vala:1484
+msgid "Email sent"
+msgstr "E-poçt göndərildi"
+
+#. / Translators: The label for an in-app notification. The
+#. / string substitution is a list of recipients of the email.
+#: src/client/application/application-controller.vala:2489
+#, c-format
+msgid "Email to %s queued for delivery"
+msgstr "%s üçün e-poçt göndərilmə növbəsinə qoyuldu"
+
+#. / Translators: The label for an in-app notification.
+#: src/client/application/application-controller.vala:2550
+msgid "Email saved as draft"
+msgstr "E-poçt qaralama kimi saxlanıldı"
+
+#. / Translators: A label for an in-app notification.
+#: src/client/application/application-controller.vala:2564 src/client/application/application-controller.vala:2619
+msgid "Composer could not be restored"
+msgstr "Yazma pəncərəsini bərpa etmək mümkün olmadı"
+
+#. / Translators: The label for an in-app notification. The
+#. / string substitution is a list of recipients of the email.
+#: src/client/application/application-controller.vala:2605
+msgid "Email discarded"
+msgstr "E-poçt ləğv edildi"
+
+#. / Translators: Label for account database upgrade dialog
+#: src/client/application/application-database-manager.vala:74
+msgid "Account update in progress"
+msgstr "Hesabın yenilənməsi davam edir"
+
+#. / Translators: Window title for account database upgrade
+#. / dialog
+#: src/client/application/application-database-manager.vala:80
+msgid "Account update"
+msgstr "Hesabın yenilənməsi"
+
+#. Translators: An info bar status label
+#: src/client/application/application-main-window.vala:628
+msgid "Working offline"
+msgstr "Oflayn iş"
+
+#. Translators: An info bar description label
+#: src/client/application/application-main-window.vala:630
+msgid "You will not be able to send or receive email until re-connected."
+msgstr "Yenidən qoşulana qədər e-poçt göndərə və ya qəbul edə bilməyəcəksiniz."
+
+#. Translators: An info bar status label
+#: src/client/application/application-main-window.vala:637
+msgid "Login problem"
+msgstr "Giriş problemi"
+
+#. Translators: An info bar description label
+#: src/client/application/application-main-window.vala:639
+msgid "An account has reported an incorrect login or password."
+msgstr "Hesablardan biri yanlış giriş adı və ya şifrə barədə bildirib."
+
+#. Translators: An info bar button tool-tip
+#: src/client/application/application-main-window.vala:646
+msgid "Retry login, you will be prompted for your password"
+msgstr "Girişi təkrarla, sizdən şifrəniz soruşulacaq"
+
+#. Translators: An info bar status label
+#: src/client/application/application-main-window.vala:653
+msgid "Security problem"
+msgstr "Təhlükəsizlik problemi"
+
+#. Translators: An info bar description label
+#: src/client/application/application-main-window.vala:655
+msgid "An account has reported an untrusted server."
+msgstr "Hesablardan biri etibarsız server barədə bildirib."
+
+#. Translators: An info bar button label
+#: src/client/application/application-main-window.vala:658
+msgid "Check"
+msgstr "Yoxla"
+
+#. Translators: An info bar button tool-tip
+#: src/client/application/application-main-window.vala:662
+msgid "Check the security details for the connection"
+msgstr "Bağlantının təhlükəsizlik təfərrüatlarını yoxla"
+
+#. / Translators: Main window title, first string
+#. / substitution being the currently selected folder name,
+#. / the second being the selected account name.
+#: src/client/application/application-main-window.vala:719
+#, c-format
+msgid "%s — %s"
+msgstr "%s — %s"
+
+#: src/client/application/application-main-window.vala:1095 src/client/folder-list/folder-list-account-branch.vala:49
+msgid "Labels"
+msgstr "Etiketlər"
+
+#: src/client/application/application-main-window.vala:1421
+#, c-format
+msgid "Empty all email from your %s folder?"
+msgstr "%s qovluğundakı bütün e-poçtlar silinsin?"
+
+#: src/client/application/application-main-window.vala:1422
+msgid "This removes the email from Geary and your email server."
+msgstr "Bu, e-poçtları Geary-dən və e-poçt serverinizdən silir."
+
+#: src/client/application/application-main-window.vala:1423
+msgid "This cannot be undone."
+msgstr "Bunu geri qaytarmaq olmur."
+
+#: src/client/application/application-main-window.vala:1424
+#, c-format
+msgid "Empty %s"
+msgstr "%s boşalt"
+
+#. / Translators: Primary text for a confirmation dialog
+#: src/client/application/application-main-window.vala:1481
+msgid "Do you want to permanently delete this conversation?"
+msgid_plural "Do you want to permanently delete these conversations?"
+msgstr[0] "Bu yazışmanı həmişəlik silmək istəyirsiniz?"
+msgstr[1] "Bu yazışmaları həmişəlik silmək istəyirsiniz?"
+
+#: src/client/application/application-main-window.vala:1486 src/client/application/application-main-window.vala:1501
+msgid "Delete"
+msgstr "Sil"
+
+#. / Translators: Primary text for a confirmation dialog
+#: src/client/application/application-main-window.vala:1496
+msgid "Do you want to permanently delete this message?"
+msgid_plural "Do you want to permanently delete these messages?"
+msgstr[0] "Bu mesajı həmişəlik silmək istəyirsiniz?"
+msgstr[1] "Bu mesajları həmişəlik silmək istəyirsiniz?"
+
+#: src/client/application/application-main-window.vala:1829
+#, c-format
+msgid "%s (%d)"
+msgstr "%s (%d)"
+
+#: src/client/application/application-startup-manager.vala:78
+msgid "Geary wants to run in background"
+msgstr "Geary arxa planda işləmək istəyir"
+
+#. Translators: The first argument will be a
+#. description of the document type, the second will
+#. be a human-friendly size string. For example:
+#. Document (100.9MB)
+#. / In the composer, the filename followed by its filesize, i.e. "notes.txt (1.12KB)"
+#: src/client/components/components-attachment-pane.vala:104 src/client/composer/composer-widget.vala:1873
+#, c-format
+msgid "%s (%s)"
+msgstr "%s (%s)"
+
+#: src/client/components/components-attachment-pane.vala:373
+msgid "Are you sure you want to open these attachments?"
+msgstr "Bu qoşmaları açmaq istədiyinizə əminsiniz?"
+
+#: src/client/components/components-attachment-pane.vala:374
+msgid "Attachments may cause damage to your system if opened.  Only open files from trusted sources."
+msgstr "Açılan qoşmalar sisteminizə zərər verə bilər.  Yalnız etibarlı mənbələrin fayllarını açın."
+
+#: src/client/components/components-attachment-pane.vala:375
+msgid "Don’t _ask me again"
+msgstr "Bir daha _soruşma"
+
+#: src/client/components/components-conversation-actions.vala:126
+msgid "Mark conversation"
+msgid_plural "Mark conversations"
+msgstr[0] "Yazışmanı işarələ"
+msgstr[1] "Yazışmaları işarələ"
+
+#: src/client/components/components-conversation-actions.vala:132
+msgid "Archive conversation"
+msgid_plural "Archive conversations"
+msgstr[0] "Yazışmanı arxivlə"
+msgstr[1] "Yazışmaları arxivlə"
+
+#: src/client/components/components-conversation-actions.vala:141
+msgid "Add label to conversation"
+msgid_plural "Add label to conversations"
+msgstr[0] "Yazışmaya etiket əlavə et"
+msgstr[1] "Yazışmalara etiket əlavə et"
+
+#: src/client/components/components-conversation-actions.vala:152
+msgid "Copy conversation"
+msgid_plural "Copy conversations"
+msgstr[0] "Yazışmanı kopyala"
+msgstr[1] "Yazışmaları kopyala"
+
+#: src/client/components/components-conversation-actions.vala:170
+msgid "Move conversation to Trash"
+msgid_plural "Move conversations to Trash"
+msgstr[0] "Yazışmanı zibil qutusuna at"
+msgstr[1] "Yazışmaları zibil qutusuna at"
+
+#: src/client/components/components-conversation-actions.vala:180
+msgid "Delete conversation"
+msgid_plural "Delete conversations"
+msgstr[0] "Yazışmanı sil"
+msgstr[1] "Yazışmaları sil"
+
+#: src/client/components/components-info-bar.vala:248
+msgid "Information"
+msgstr "Məlumat"
+
+#: src/client/components/components-info-bar.vala:252
+msgid "Question"
+msgstr "Sual"
+
+#: src/client/components/components-info-bar.vala:256
+msgid "Warning"
+msgstr "Xəbərdarlıq"
+
+#: src/client/components/components-info-bar.vala:260
+msgid "Error"
+msgstr "Xəta"
+
+#: src/client/components/components-inspector.vala:71
+msgid "Inspector"
+msgstr "Müfəttiş"
+
+#. / Translators: Title for Inspector logs pane
+#. / Translators: Title for problem report dialog logs pane
+#: src/client/components/components-inspector.vala:86 src/client/dialogs/dialogs-problem-details-dialog.vala:98
+msgid "Logs"
+msgstr "Jurnallar"
+
+#. / Translators: Title for Inspector system system information pane
+#. / Translators: Title for problem report system information
+#. / pane
+#: src/client/components/components-inspector.vala:90 src/client/dialogs/dialogs-problem-details-dialog.vala:101
+msgid "System"
+msgstr "Sistem"
+
+#. Button label for saving problem report information
+#: src/client/components/components-inspector.vala:219 src/client/components/components-inspector.vala:222 src/client/dialogs/dialogs-problem-details-dialog.vala:217 src/client/dialogs/dialogs-problem-details-dialog.vala:220 ui/problem-details-dialog.ui:42
+msgid "Save As"
+msgstr "Fərqli saxla"
+
+#: src/client/components/components-inspector.vala:223 src/client/dialogs/dialogs-problem-details-dialog.vala:221 ui/accounts_editor_servers_pane.ui:15 ui/composer-headerbar.ui:55
+msgid "Cancel"
+msgstr "İmtina et"
+
+#. / Translators: Preferences label
+#: src/client/components/components-preferences-window.vala:125
+msgid "_Automatically select next message"
+msgstr "Növbəti mesajı _avtomatik seç"
+
+#. / Translators: Preferences label
+#: src/client/components/components-preferences-window.vala:135
+msgid "_Display conversation preview"
+msgstr "Yazışmanın önbaxışını _göstər"
+
+#. / Translators: Preferences label
+#: src/client/components/components-preferences-window.vala:145
+msgid "Use _single key email shortcuts"
+msgstr "_Tək düyməli e-poçt qısayollarından istifadə et"
+
+#: src/client/components/components-preferences-window.vala:147
+msgid "Enable keyboard shortcuts for email actions that do not require pressing <Ctrl>"
+msgstr "E-poçt gedişatları üçün <Ctrl> basmağı tələb etməyən klaviatura qısayollarını aktivləşdir"
+
+#. / Translators: Preferences label
+#: src/client/components/components-preferences-window.vala:158
+msgid "_Watch for new mail when closed"
+msgstr "Bağlı olanda yeni məktubları _izlə"
+
+#. / Translators: Preferences tooltip
+#: src/client/components/components-preferences-window.vala:162
+msgid "Geary will keep running after all windows are closed"
+msgstr "Bütün pəncərələr bağlanandan sonra Geary işləməyə davam edəcək"
+
+#. / Translators: Preferences label
+#: src/client/components/components-preferences-window.vala:172
+msgid "_Always load images"
+msgstr "Şəkilləri _həmişə yüklə"
+
+#. Translators: Info bar description
+#: src/client/components/components-preferences-window.vala:173 src/client/conversation-viewer/conversation-message.vala:1443
+msgid "Showing remote images allows the sender to track you"
+msgstr "Uzaq şəkillərin göstərilməsi göndərənə sizi izləməyə imkan verir"
+
+#. / Translators: Preferences label
+#: src/client/components/components-preferences-window.vala:183
+msgid "_Override the original colors in HTML emails"
+msgstr "HTML e-poçtlarında ilkin rəngləri _dəyiş"
+
+#. / Translators: Preferences page title
+#: src/client/components/components-preferences-window.vala:203
+msgid "Preferences"
+msgstr "Seçimlər"
+
+#. / Translators: Preferences page title
+#: src/client/components/components-preferences-window.vala:269
+msgid "Plugins"
+msgstr "Plaginlər"
+
+#. Translators: Info bar title for a generic account
+#. problem.
+#: src/client/components/components-problem-report-info-bar.vala:36
+msgid "Account problem"
+msgstr "Hesab problemi"
+
+#. Translators: Info bar sub-title for a generic account
+#. problem. String substitution is the account name.
+#: src/client/components/components-problem-report-info-bar.vala:40
+#, c-format
+msgid "Geary has encountered a problem with %s."
+msgstr "Geary %s ilə bağlı problemə rast gəldi."
+
+#. Translators: Info bar sub-title for a generic
+#. account problem. String substitution is the
+#. account name.
+#: src/client/components/components-problem-report-info-bar.vala:53
+#, c-format
+msgid "Geary encountered a problem checking mail for %s."
+msgstr "Geary %s üçün poçtu yoxlayarkən problemə rast gəldi."
+
+#. Translators: Tooltip label for Retry button
+#: src/client/components/components-problem-report-info-bar.vala:57
+msgid "Try reconnecting"
+msgstr "Yenidən qoşulmağa çalış"
+
+#. Translators: Info bar title for an outgoing
+#. account problem. String substitution is the
+#. account name
+#: src/client/components/components-problem-report-info-bar.vala:65
+#, c-format
+msgid "Geary encountered a problem sending email for %s."
+msgstr "Geary %s üçün e-poçt göndərərkən problemə rast gəldi."
+
+#. Translators: Tooltip label for Retry button
+#: src/client/components/components-problem-report-info-bar.vala:69
+msgid "Retry sending queued messages"
+msgstr "Növbədəki mesajları yenidən göndərməyə çalış"
+
+#. Translators: Info bar title for a generic application
+#. problem.
+#: src/client/components/components-problem-report-info-bar.vala:76
+msgid "Geary has encountered a problem"
+msgstr "Geary problemə rast gəldi"
+
+#. Translators: Info bar sub-title for a generic
+#. application problem.
+#: src/client/components/components-problem-report-info-bar.vala:80
+msgid "Please report the details if it persists."
+msgstr "Davam edərsə, təfərrüatları bildirin."
+
+#. Translators: Button label for viewing technical details
+#. for a problem report.
+#: src/client/components/components-problem-report-info-bar.vala:94
+msgid "_Details"
+msgstr "_Təfərrüatlar"
+
+#. Translators: Tooltip for viewing technical details for
+#. a problem report.
+#: src/client/components/components-problem-report-info-bar.vala:97
+msgid "View technical details about the error"
+msgstr "Xəta haqqında texniki təfərrüatlara bax"
+
+#. Translators: Button label for retrying a server
+#. connection
+#: src/client/components/components-problem-report-info-bar.vala:103
+msgid "_Retry"
+msgstr "_Yenidən cəhd et"
+
+#. / Translators: Search entry placeholder text
+#: src/client/components/components-search-bar.vala:12 src/client/folder-list/folder-list-search-branch.vala:53 src/client/util/util-i18n.vala:294
+msgid "Search"
+msgstr "Axtar"
+
+#. / Translators: Search entry tooltip
+#: src/client/components/components-search-bar.vala:32
+msgid "Search all mail in account for keywords"
+msgstr "Hesabdakı bütün məktublarda açar söz axtar"
+
+#. / Translators: Search entry placeholder, string
+#. / replacement is the name of an account
+#: src/client/components/components-search-bar.vala:81 src/client/folder-list/folder-list-search-branch.vala:54
+#, c-format
+msgid "Search %s account"
+msgstr "%s hesabında axtar"
+
+#. Translators: Tooltip used when an entry requires a valid
+#. email address to be entered, but one is not provided.
+#: src/client/components/components-validator.vala:394
+msgid "An email address is required"
+msgstr "E-poçt ünvanı tələb olunur"
+
+#. Translators: Tooltip used when an entry requires a valid
+#. email address to be entered, but the address is invalid.
+#: src/client/components/components-validator.vala:398
+msgid "Not a valid email address"
+msgstr "Yararlı e-poçt ünvanı deyil"
+
+#. Translators: Tooltip used when an entry requires a valid,
+#. resolvable server name to be entered, but one is not
+#. provided.
+#: src/client/components/components-validator.vala:444
+msgid "A server name is required"
+msgstr "Serverin adı tələb olunur"
+
+#. Translators: Tooltip used when an entry requires a valid
+#. server name to be entered, but it was unable to be
+#. looked-up in the DNS.
+#: src/client/components/components-validator.vala:449
+msgid "Could not look up server name"
+msgstr "Serverin adını tapmaq mümkün olmadı"
+
+#: src/client/components/stock.vala:18
+msgid "_OK"
+msgstr "_OK"
+
+#: src/client/components/stock.vala:21
+msgid "_About"
+msgstr "_Haqqında"
+
+#: src/client/components/stock.vala:22 ui/accounts_editor_list_pane.ui:12
+msgid "_Add"
+msgstr "_Əlavə et"
+
+#: src/client/components/stock.vala:23
+msgid "_Close"
+msgstr "_Bağla"
+
+#: src/client/components/stock.vala:24
+msgid "_Discard"
+msgstr "_Ləğv et"
+
+#: src/client/components/stock.vala:25 ui/components-menu-application.ui:20
+msgid "_Help"
+msgstr "_Kömək"
+
+#: src/client/components/stock.vala:26 src/client/plugin/mail-merge/mail-merge.vala:397 ui/components-attachment-pane-menus.ui:7
+msgid "_Open"
+msgstr "_Aç"
+
+#: src/client/components/stock.vala:27 ui/components-menu-application.ui:10
+msgid "_Preferences"
+msgstr "_Seçimlər"
+
+#. Translators: Menu item to print a single, specific message
+#: src/client/components/stock.vala:28 ui/conversation-email-menus.ui:64
+msgid "_Print…"
+msgstr "_Çap et…"
+
+#: src/client/components/stock.vala:29
+msgid "_Quit"
+msgstr "_Çıx"
+
+#: src/client/components/stock.vala:30
+msgid "_Remove"
+msgstr "_Sil"
+
+#: src/client/components/stock.vala:31 ui/components-attachment-pane-menus.ui:11
+msgid "_Save"
+msgstr "_Saxla"
+
+#: src/client/components/stock.vala:32
+msgid "_Keep"
+msgstr "_Saxla"
+
+#: src/client/composer/composer-editor.vala:688
+msgid "Select Color"
+msgstr "Rəng seçin"
+
+#: src/client/composer/composer-link-popover.vala:139
+msgid "Link URL is not correctly formatted, e.g. http://example.com"
+msgstr "Keçidin URL-i düzgün formatda deyil, məs. http://example.com"
+
+#: src/client/composer/composer-link-popover.vala:146
+msgid "Invalid link URL"
+msgstr "Yararsız keçid URL-i"
+
+#: src/client/composer/composer-link-popover.vala:146
+msgid "Invalid email address"
+msgstr "Yararsız e-poçt ünvanı"
+
+#. / Translators: Title for an empty composer window
+#: src/client/composer/composer-widget.vala:32
+msgid "New Message"
+msgstr "Yeni mesaj"
+
+#: src/client/composer/composer-widget.vala:233
+msgid "Saved"
+msgstr "Saxlanılıb"
+
+#: src/client/composer/composer-widget.vala:234
+msgid "Saving"
+msgstr "Saxlanılır"
+
+#: src/client/composer/composer-widget.vala:235
+msgid "Error saving"
+msgstr "Saxlayarkən xəta"
+
+#: src/client/composer/composer-widget.vala:236
+msgid "Press Backspace to delete quote"
+msgstr "Sitatı silmək üçün Backspace basın"
+
+#. Translators: This is list of keywords, separated by pipe ("|")
+#. characters, that suggest an attachment; since this is full-word
+#. checking, include all variants of each word. No spaces are
+#. allowed. The words will be converted to lower case based on
+#. locale and English versions included automatically.
+#: src/client/composer/composer-widget.vala:252
+msgid "attach|attaching|attaches|attachment|attachments|attached|enclose|enclosed|enclosing|encloses|enclosure|enclosures"
+msgstr "qoşma|qoşmada|qoşmanı|qoşmalar|qoşdum|qoşuram|əlavə edilib|əlavədə|attach|attached|attachment|attachments"
+
+#. / Translators: Label for composer From address entry
+#: src/client/composer/composer-widget.vala:483
+msgid "_From"
+msgstr "_Kimdən"
+
+#. / Translators: Label for composer To address entry
+#: src/client/composer/composer-widget.vala:493
+msgid "_To"
+msgstr "_Kimə"
+
+#. / Translators: Label for composer CC address entry
+#: src/client/composer/composer-widget.vala:502
+msgid "_Cc"
+msgstr "S_urət"
+
+#. / Translators: Label for composer BCC address entry
+#: src/client/composer/composer-widget.vala:510
+msgid "_Bcc"
+msgstr "_Gizli surət"
+
+#. / Translators: Label for composer Reply-To address entry
+#: src/client/composer/composer-widget.vala:518
+msgid "_Reply to"
+msgstr "_Cavab ünvanı"
+
+#. / Translators: Label for composer Subject line entry
+#: src/client/composer/composer-widget.vala:526
+msgid "_Subject"
+msgstr "_Mövzu"
+
+#. Translators: This dialog text is displayed to the
+#. user when closing a composer where the options are
+#. Keep, Discard or Cancel.
+#: src/client/composer/composer-widget.vala:905
+msgid "Do you want to keep or discard this draft message?"
+msgstr "Bu qaralama mesajı saxlamaq, yoxsa ləğv etmək istəyirsiniz?"
+
+#. Translators: This dialog text is displayed to the
+#. user when closing a composer where the options are
+#. only Discard or Cancel.
+#: src/client/composer/composer-widget.vala:931
+msgid "Do you want to discard this draft message?"
+msgstr "Bu qaralama mesajı ləğv etmək istəyirsiniz?"
+
+#: src/client/composer/composer-widget.vala:1506
+msgid "Send message with an empty subject and body?"
+msgstr "Mövzusu və mətni boş mesaj göndərilsin?"
+
+#: src/client/composer/composer-widget.vala:1508
+msgid "Send message with an empty subject?"
+msgstr "Mövzusu boş mesaj göndərilsin?"
+
+#: src/client/composer/composer-widget.vala:1510
+msgid "Send message with an empty body?"
+msgstr "Mətni boş mesaj göndərilsin?"
+
+#: src/client/composer/composer-widget.vala:1519
+msgid "Send message without an attachment?"
+msgstr "Mesaj qoşmasız göndərilsin?"
+
+#: src/client/composer/composer-widget.vala:1861
+#, c-format
+msgid "“%s” already attached for delivery."
+msgstr "“%s” artıq göndərilmək üçün qoşulub."
+
+#: src/client/composer/composer-widget.vala:1896 src/client/composer/composer-widget.vala:1946
+#, c-format
+msgid "“%s” is an empty file."
+msgstr "“%s” boş fayldır."
+
+#: src/client/composer/composer-widget.vala:1934
+#, c-format
+msgid "“%s” could not be found."
+msgstr "“%s” tapılmadı."
+
+#: src/client/composer/composer-widget.vala:1940
+#, c-format
+msgid "“%s” is a folder."
+msgstr "“%s” qovluqdur."
+
+#: src/client/composer/composer-widget.vala:1959
+#, c-format
+msgid "“%s” could not be opened for reading."
+msgstr "“%s” oxumaq üçün açıla bilmədi."
+
+#: src/client/composer/composer-widget.vala:1967
+msgid "Cannot add attachment"
+msgstr "Qoşma əlavə etmək olmur"
+
+#. Translators: This is the name of the file chooser filter
+#. when inserting an image in the composer.
+#: src/client/composer/composer-widget.vala:2038
+msgid "Images"
+msgstr "Şəkillər"
+
+#. Translators: Human-readable version of the RFC 822 To header
+#: src/client/composer/composer-widget.vala:2102 src/client/conversation-viewer/conversation-email.vala:506 src/client/util/util-email.vala:252 ui/conversation-message.ui:283
+msgid "To:"
+msgstr "Kimə:"
+
+#. Translators: Human-readable version of the RFC 822 CC header
+#: src/client/composer/composer-widget.vala:2108 src/client/conversation-viewer/conversation-email.vala:511 src/client/util/util-email.vala:257 ui/conversation-message.ui:324
+msgid "Cc:"
+msgstr "Surət:"
+
+#. Translators: Human-readable version of the RFC 822 BCC header
+#: src/client/composer/composer-widget.vala:2114 src/client/conversation-viewer/conversation-email.vala:516 ui/conversation-message.ui:365
+msgid "Bcc:"
+msgstr "Gizli surət:"
+
+#. Translators: Human-readable version of the RFC 822 Reply-To header
+#: src/client/composer/composer-widget.vala:2120
+msgid "Reply-To: "
+msgstr "Cavab ünvanı: "
+
+#. Displayed in the From dropdown to indicate an
+#. "alternate email address" for an account.  The first
+#. printf argument will be the alternate email address,
+#. and the second will be the account's primary email
+#. address.
+#: src/client/composer/composer-widget.vala:2234
+#, c-format
+msgid "%1$s via %2$s"
+msgstr "%1$s (%2$s vasitəsilə)"
+
+#: src/client/composer/spell-check-popover.vala:125
+msgid "Remove this language from the preferred list"
+msgstr "Bu dili üstün siyahıdan sil"
+
+#: src/client/composer/spell-check-popover.vala:129
+msgid "Add this language to the preferred list"
+msgstr "Bu dili üstün siyahıya əlavə et"
+
+#: src/client/composer/spell-check-popover.vala:225
+msgid "Search for more languages"
+msgstr "Başqa dillər axtar"
+
+#. / Translators: Context menu item
+#: src/client/conversation-list/conversation-list-view.vala:219
+msgid "Move conversation to _Trash"
+msgid_plural "Move conversations to _Trash"
+msgstr[0] "Yazışmanı _zibil qutusuna at"
+msgstr[1] "Yazışmaları _zibil qutusuna at"
+
+#. / Translators: Context menu item
+#: src/client/conversation-list/conversation-list-view.vala:231
+msgid "_Delete conversation"
+msgid_plural "_Delete conversations"
+msgstr[0] "Yazışmanı _sil"
+msgstr[1] "Yazışmaları _sil"
+
+#: src/client/conversation-list/conversation-list-view.vala:244 ui/components-menu-conversation.ui:5
+msgid "Mark as _Read"
+msgstr "_Oxunmuş kimi işarələ"
+
+#: src/client/conversation-list/conversation-list-view.vala:253 ui/components-menu-conversation.ui:10
+msgid "Mark as _Unread"
+msgstr "O_xunmamış kimi işarələ"
+
+#: src/client/conversation-list/conversation-list-view.vala:262 ui/components-menu-conversation.ui:20
+msgid "U_nstar"
+msgstr "_Ulduzu götür"
+
+#: src/client/conversation-list/conversation-list-view.vala:269 ui/components-menu-conversation.ui:15
+msgid "_Star"
+msgstr "_Ulduzla"
+
+#: src/client/conversation-list/conversation-list-view.vala:280
+msgid "_Archive conversation"
+msgid_plural "_Archive conversations"
+msgstr[0] "Yazışmanı _arxivlə"
+msgstr[1] "Yazışmaları _arxivlə"
+
+#. Translators: Menu item to reply to a specific message.
+#: src/client/conversation-list/conversation-list-view.vala:292 ui/conversation-email-menus.ui:9
+msgid "_Reply"
+msgstr "_Cavab ver"
+
+#: src/client/conversation-list/conversation-list-view.vala:298
+msgid "R_eply All"
+msgstr "_Hamısına cavab ver"
+
+#. Translators: Menu item to forward a specific message.
+#: src/client/conversation-list/conversation-list-view.vala:304 ui/conversation-email-menus.ui:21
+msgid "_Forward"
+msgstr "_Yönləndir"
+
+#. Translators: Human-readable version of the RFC 822 From header
+#: src/client/conversation-viewer/conversation-email.vala:501 src/client/util/util-email.vala:243
+msgid "From:"
+msgstr "Kimdən:"
+
+#. Translators: Human-readable version of the RFC 822 Date header
+#: src/client/conversation-viewer/conversation-email.vala:521 src/client/util/util-email.vala:248
+msgid "Date:"
+msgstr "Tarix:"
+
+#. Translators: Human-readable version of the RFC 822 Subject header
+#: src/client/conversation-viewer/conversation-email.vala:531 src/client/util/util-email.vala:246
+msgid "Subject:"
+msgstr "Mövzu:"
+
+#: src/client/conversation-viewer/conversation-message.vala:131
+msgid "This email address may have been forged"
+msgstr "Bu e-poçt ünvanı saxta ola bilər"
+
+#. Translators: Label text displayed when there are too
+#. many email addresses to be shown by default in an
+#. email's header, but they are all being shown anyway.
+#: src/client/conversation-viewer/conversation-message.vala:237
+msgid "Show less"
+msgstr "Daha az göstər"
+
+#. Translators: Label text displayed when there are
+#. too many email addresses to be shown by default in
+#. an email's header. The string substitution is the
+#. number of extra email to be shown.
+#: src/client/conversation-viewer/conversation-message.vala:263
+#, c-format
+msgid "%d more…"
+msgid_plural "%d more…"
+msgstr[0] "daha %d…"
+msgstr[1] "daha %d…"
+
+#. Compact headers. These are partially done here and partially
+#. in load_contacts.
+#. Translators: This is displayed in place of the from address
+#. when the message has no from address.
+#: src/client/conversation-viewer/conversation-message.vala:550
+msgid "No sender"
+msgstr "Göndərən yoxdur"
+
+#. Translators: This separates multiple 'from'
+#. addresses in the compact header for a message.
+#: src/client/conversation-viewer/conversation-message.vala:1051
+msgid ", "
+msgstr ", "
+
+#. Translators: This string is used as the HTML IMG ALT
+#. attribute value when displaying an inline image in an email
+#. that did not specify a file name. E.g. <IMG ALT="Image" ...
+#: src/client/conversation-viewer/conversation-message.vala:1173
+msgid "Image"
+msgstr "Şəkil"
+
+#: src/client/conversation-viewer/conversation-message.vala:1382 src/client/conversation-viewer/conversation-message.vala:1388
+msgid "(unknown)"
+msgstr "(naməlum)"
+
+#. Translators: Info bar status message
+#: src/client/conversation-viewer/conversation-message.vala:1441 src/client/conversation-viewer/conversation-message.vala:1461
+msgid "Remote images not shown"
+msgstr "Uzaq şəkillər göstərilmir"
+
+#. Translators: Info bar description
+#: src/client/conversation-viewer/conversation-message.vala:1463
+msgid "This message can't be trusted."
+msgstr "Bu mesaja etibar etmək olmaz."
+
+#. Translators: Info bar button label
+#: src/client/conversation-viewer/conversation-message.vala:1467
+msgid "Show"
+msgstr "Göstər"
+
+#. Translators: Title label for placeholder when no
+#. conversations have been selected.
+#: src/client/conversation-viewer/conversation-viewer.vala:83
+msgid "No Conversations Selected"
+msgstr "Yazışma seçilməyib"
+
+#. Translators: Sub-title label for placeholder when no
+#. conversations have been selected.
+#: src/client/conversation-viewer/conversation-viewer.vala:87
+msgid "Selecting a conversation from the list will display it here."
+msgstr "Siyahıdan yazışma seçsəniz, o, burada göstəriləcək."
+
+#. Translators: Title label for placeholder when multiple
+#. conversations have been selected.
+#: src/client/conversation-viewer/conversation-viewer.vala:99
+msgid "Multiple Conversations Selected"
+msgstr "Bir neçə yazışma seçilib"
+
+#. Translators: Sub-title label for placeholder when multiple
+#. conversations have been selected.
+#: src/client/conversation-viewer/conversation-viewer.vala:103
+msgid "Choosing an action will apply to all selected conversations."
+msgstr "Seçdiyiniz gedişat bütün seçilmiş yazışmalara tətbiq ediləcək."
+
+#. Translators: Title label for placeholder when no
+#. conversations have exist in a folder.
+#. Translators: Title label for placeholder when no
+#. conversations have been found in a search.
+#: src/client/conversation-viewer/conversation-viewer.vala:115 src/client/conversation-viewer/conversation-viewer.vala:131
+msgid "No Conversations Found"
+msgstr "Yazışma tapılmadı"
+
+#. Translators: Sub-title label for placeholder when no
+#. conversations have exist in a folder.
+#: src/client/conversation-viewer/conversation-viewer.vala:119
+msgid "This folder does not contain any conversations."
+msgstr "Bu qovluqda yazışma yoxdur."
+
+#. Translators: Sub-title label for placeholder when no
+#. conversations have been found in a search.
+#: src/client/conversation-viewer/conversation-viewer.vala:135
+msgid "Your search returned no results, try refining your search terms."
+msgstr "Axtarışınız nəticə vermədi, axtarış sözlərinizi dəqiqləşdirməyə çalışın."
+
+#: src/client/dialogs/attachment-dialog.vala:25
+msgid "Choose a file"
+msgstr "Fayl seçin"
+
+#: src/client/dialogs/attachment-dialog.vala:25
+msgid "_Attach"
+msgstr "_Qoş"
+
+#: src/client/dialogs/certificate-warning-dialog.vala:36
+#, c-format
+msgid "Untrusted Connection: %s"
+msgstr "Etibarsız bağlantı: %s"
+
+#: src/client/dialogs/certificate-warning-dialog.vala:38
+#, c-format
+msgid "The identity of the %s mail server at %s:%u could not be verified."
+msgstr "%2$s:%3$u ünvanındakı %1$s poçt serverinin kimliyini yoxlamaq mümkün olmadı."
+
+#: src/client/dialogs/certificate-warning-dialog.vala:48
+msgid "Selecting “Trust This Server” or “Always Trust This Server” may cause your username and password to be transmitted insecurely."
+msgstr "“Bu serverə etibar et” və ya “Bu serverə həmişə etibar et” seçsəniz, istifadəçi adınız və şifrəniz təhlükəli şəkildə ötürülə bilər."
+
+#: src/client/dialogs/certificate-warning-dialog.vala:56
+msgid "Selecting “Don’t Trust This Server” will cause Geary not to access this server."
+msgstr "“Bu serverə etibar etmə” seçsəniz, Geary bu serverə qoşulmayacaq."
+
+#: src/client/dialogs/certificate-warning-dialog.vala:58
+msgid "Geary will not add or update this email account."
+msgstr "Geary bu e-poçt hesabını əlavə etməyəcək və ya yeniləməyəcək."
+
+#: src/client/dialogs/certificate-warning-dialog.vala:63
+msgid "Selecting “Don’t Trust This Server” will cause Geary to stop accessing this account."
+msgstr "“Bu serverə etibar etmə” seçsəniz, Geary bu hesaba qoşulmağı dayandıracaq."
+
+#: src/client/dialogs/certificate-warning-dialog.vala:69
+msgid "Contact your system administrator or email service provider if you have any question about these issues."
+msgstr "Bu məsələlərlə bağlı sualınız varsa, sistem inzibatçınıza və ya e-poçt xidməti təminatçınıza müraciət edin."
+
+#: src/client/dialogs/certificate-warning-dialog.vala:76
+msgid "The server’s certificate is not signed by a known authority"
+msgstr "Serverin sertifikatı tanınmış mərkəz tərəfindən imzalanmayıb"
+
+#: src/client/dialogs/certificate-warning-dialog.vala:79
+msgid "The server’s identity does not match the identity in the certificate"
+msgstr "Serverin kimliyi sertifikatdakı kimliyə uyğun gəlmir"
+
+#: src/client/dialogs/certificate-warning-dialog.vala:82
+msgid "The server’s certificate has expired"
+msgstr "Serverin sertifikatının müddəti bitib"
+
+#: src/client/dialogs/certificate-warning-dialog.vala:85
+msgid "The server’s certificate has not been activated"
+msgstr "Serverin sertifikatı hələ aktiv deyil"
+
+#: src/client/dialogs/certificate-warning-dialog.vala:88
+msgid "The server’s certificate has been revoked and is now invalid"
+msgstr "Serverin sertifikatı geri çağırılıb və artıq yararsızdır"
+
+#: src/client/dialogs/certificate-warning-dialog.vala:91
+msgid "The server’s certificate is considered insecure"
+msgstr "Serverin sertifikatı təhlükəli sayılır"
+
+#: src/client/dialogs/certificate-warning-dialog.vala:94
+msgid "An error has occurred processing the server’s certificate"
+msgstr "Serverin sertifikatını emal edərkən xəta baş verdi"
+
+#: src/client/dialogs/dialogs-message-source-dialog.vala:46
+msgid "Save Message Source"
+msgstr "Mesajın mənbəyini saxla"
+
+#. / Translators: Title for problem report dialog error
+#. / information pane
+#. Dialog title for displaying technical details of a problem. Same as the button that invokes it.
+#: src/client/dialogs/dialogs-problem-details-dialog.vala:96 ui/problem-details-dialog.ui:15
+msgid "Details"
+msgstr "Təfərrüatlar"
+
+#. We can't keep these in the glade file, because Gnome doesn't want markup in translatable
+#. strings, and Glade doesn't support the "larger" size attribute. See this bug report for
+#. details: https://bugzilla.gnome.org/show_bug.cgi?id=679006
+#: src/client/dialogs/password-dialog.vala:16
+msgid "Geary requires your email password to continue"
+msgstr "Davam etmək üçün Geary e-poçt şifrənizi tələb edir"
+
+#: src/client/folder-list/folder-list-account-branch.vala:53
+msgid "Folders"
+msgstr "Qovluqlar"
+
+#. Translators: Label displaying total number of email
+#. messages in a folder. String substitution is the actual
+#. number.
+#: src/client/folder-list/folder-list-folder-entry.vala:42
+#, c-format
+msgid "%d message"
+msgid_plural "%d messages"
+msgstr[0] "%d mesaj"
+msgstr[1] "%d mesaj"
+
+#. Translators: Label displaying number of unread email
+#. messages in a folder. String substitution is the actual
+#. number.
+#: src/client/folder-list/folder-list-folder-entry.vala:52
+#, c-format
+msgid "%d unread"
+msgid_plural "%d unread"
+msgstr[0] "%d oxunmamış"
+msgstr[1] "%d oxunmamış"
+
+#. Translators: This string represents the divider between two
+#. messages: "n messages" and "n unread", shown in the folder
+#. list as a tooltip.  Please use your languages conventions
+#. for combining the two, i.e. a comma (",") for English; "6
+#. messages, 3 unread"
+#: src/client/folder-list/folder-list-folder-entry.vala:60
+#, c-format
+msgid "%s, %s"
+msgstr "%s, %s"
+
+#: src/client/folder-list/folder-list-inboxes-branch.vala:15
+msgid "Inboxes"
+msgstr "Gələnlər qutuları"
+
+#: src/client/folder-list/folder-list-search-branch.vala:59
+#, c-format
+msgid "%d result"
+msgid_plural "%d results"
+msgstr[0] "%d nəticə"
+msgstr[1] "%d nəticə"
+
+#. / Notification body when a message as been received
+#. / and other unread messages have not been
+#. / seen. First string substitution is the message
+#. / subject and the second is the number of unseen
+#. / messages
+#: src/client/plugin/desktop-notifications/desktop-notifications.vala:126
+#, c-format
+msgid ""
+"%s\n"
+"(%d other new message)"
+msgid_plural ""
+"%s\n"
+"(%d other new messages)"
+msgstr[0] ""
+"%s\n"
+"(daha %d yeni mesaj)"
+msgstr[1] ""
+"%s\n"
+"(daha %d yeni mesaj)"
+
+#. / Notification body when multiple messages have been
+#. / received at the same time and other unseen messages
+#. / exist. String substitution is the number of new
+#. / messages that have arrived.
+#: src/client/plugin/desktop-notifications/desktop-notifications.vala:159
+#, c-format
+msgid "%d new message"
+msgid_plural "%d new messages"
+msgstr[0] "%d yeni mesaj"
+msgstr[1] "%d yeni mesaj"
+
+#. / Notification body when multiple messages have been
+#. / received at the same time and some unseen messages
+#. / already exist. String substitution is the message
+#. / above with the number of new messages that have
+#. / arrived, number substitution is the total number
+#. / of unseen messages.
+#: src/client/plugin/desktop-notifications/desktop-notifications.vala:169
+#, c-format
+msgid "%s, %d new message total"
+msgid_plural "%s, %d new messages total"
+msgstr[0] "%s, cəmi %d yeni mesaj"
+msgstr[1] "%s, cəmi %d yeni mesaj"
+
+#. / Notification title when new messages have been
+#. / received
+#: src/client/plugin/desktop-notifications/desktop-notifications.vala:278
+msgid "New message"
+msgid_plural "New messages"
+msgstr[0] "Yeni mesaj"
+msgstr[1] "Yeni mesajlar"
+
+#: src/client/plugin/email-templates/email-templates.plugin.desktop.in:3
+msgid "Email Templates"
+msgstr "E-poçt şablonları"
+
+#: src/client/plugin/email-templates/email-templates.plugin.desktop.in:4
+msgid "Create reusable templates for sending email"
+msgstr "E-poçt göndərmək üçün təkrar istifadə edilə bilən şablonlar yaradın"
+
+#. Translators: Templates folder name alternatives. Separate names
+#. using a vertical bar and put the most common localized name to
+#. the front for the default. English names do not need to be
+#. included.
+#: src/client/plugin/email-templates/email-templates.vala:29 src/client/plugin/mail-merge/mail-merge.vala:29
+msgid "Templates | Template Mail | Template Email | Template E-Mail"
+msgstr "Şablonlar | Templates | Template Mail | Template Email | Template E-Mail"
+
+#. Translators: The name of the folder used to
+#. store email templates
+#: src/client/plugin/email-templates/email-templates.vala:201
+msgid "Templates"
+msgstr "Şablonlar"
+
+#. Translators: Info bar button label for creating a
+#. new email template
+#: src/client/plugin/email-templates/email-templates.vala:282
+msgid "New"
+msgstr "Yeni"
+
+#. Translators: Infobar status label for an email template
+#: src/client/plugin/email-templates/email-templates.vala:293
+msgid "Message template"
+msgstr "Mesaj şablonu"
+
+#. Translators: Info bar button label for sending an
+#. email template
+#: src/client/plugin/email-templates/email-templates.vala:297
+msgid "Send"
+msgstr "Göndər"
+
+#. Translators: Info bar button label for editing an
+#. existing email template
+#. Translators: Info bar button label for editing a draft
+#. email
+#: src/client/plugin/email-templates/email-templates.vala:305 src/client/plugin/mail-merge/mail-merge.vala:342 src/client/plugin/special-folders/special-folders.vala:187
+msgid "Edit"
+msgstr "Redaktə et"
+
+#. / Translators: Menu item label for invoking mail
+#. / merge in composer
+#. / Translators: File chooser title after invoking mail
+#. / merge in composer
+#. Translators: The name of the folder used to
+#. display merged email
+#: src/client/plugin/mail-merge/mail-merge.plugin.desktop.in:4 src/client/plugin/mail-merge/mail-merge.vala:288 src/client/plugin/mail-merge/mail-merge.vala:395 src/client/plugin/mail-merge/mail-merge.vala:494
+msgid "Mail Merge"
+msgstr "Toplu məktub"
+
+#: src/client/plugin/mail-merge/mail-merge.plugin.desktop.in:5
+msgid "Fill in and send email templates using a spreadsheet"
+msgstr "Elektron cədvəldən istifadə edib e-poçt şablonlarını doldurun və göndərin"
+
+#. Translators: Info bar label for starting sending a mail
+#. merge
+#: src/client/plugin/mail-merge/mail-merge.vala:118
+msgid "Start"
+msgstr "Başlat"
+
+#. Translators: Info bar label for pausing sending a mail
+#. merge
+#: src/client/plugin/mail-merge/mail-merge.vala:130
+msgid "Pause"
+msgstr "Fasilə ver"
+
+#. Translators: Info bar description for the mail merge
+#. folder. The first string substitution the number of email
+#. already sent, the second is the total number to send.
+#: src/client/plugin/mail-merge/mail-merge.vala:240
+#, c-format
+msgid "Sent %u of %u"
+msgid_plural "Sent %u of %u"
+msgstr[0] "Göndərildi: %u/%u"
+msgstr[1] "Göndərildi: %u/%u"
+
+#. Translators: Infobar status label for an email mail merge
+#. template
+#: src/client/plugin/mail-merge/mail-merge.vala:330
+msgid "Mail merge template"
+msgstr "Toplu məktub şablonu"
+
+#. Translators: Info bar button label for performing a
+#. mail-merge on an email template
+#: src/client/plugin/mail-merge/mail-merge.vala:334
+msgid "Merge"
+msgstr "Birləşdir"
+
+#. / Translators: Action bar menu button label for
+#. / mail-merge plugin
+#: src/client/plugin/mail-merge/mail-merge.vala:383
+msgid "Insert field"
+msgstr "Sahə daxil et"
+
+#. / Translators: File chooser filer label
+#: src/client/plugin/mail-merge/mail-merge.vala:402
+msgid "Comma separated values (CSV)"
+msgstr "Vergüllə ayrılmış qiymətlər (CSV)"
+
+#: src/client/plugin/messaging-menu/messaging-menu.plugin.desktop.in:3
+msgid "Messaging Menu"
+msgstr "Mesajlaşma menyusu"
+
+#: src/client/plugin/messaging-menu/messaging-menu.plugin.desktop.in:4
+msgid "Displays Unity Messaging Menu notifications for new email"
+msgstr "Yeni e-poçtlar üçün Unity mesajlaşma menyusu bildirişlərini göstərir"
+
+#: src/client/plugin/messaging-menu/messaging-menu.vala:79
+#, c-format
+msgid "%s — New Messages"
+msgstr "%s — Yeni mesajlar"
+
+#: src/client/plugin/sent-sound/sent-sound.plugin.desktop.in:3
+msgid "Sent Sound"
+msgstr "Göndərmə səsi"
+
+#: src/client/plugin/sent-sound/sent-sound.plugin.desktop.in:4
+msgid "Plays the desktop sent-mail sound when an email is sent"
+msgstr "E-poçt göndəriləndə iş masasının göndərilmiş məktub səsini çalır"
+
+#. Translators: Info bar button label for emptying
+#. trash/spam folders
+#: src/client/plugin/special-folders/special-folders.vala:167
+msgid "Empty"
+msgstr "Boş"
+
+#. Translators: Info bar status message for a draft email
+#: src/client/plugin/special-folders/special-folders.vala:179
+msgid "Draft message"
+msgstr "Qaralama mesaj"
+
+#. Translators: Info bar status description for a draft
+#. email
+#: src/client/plugin/special-folders/special-folders.vala:182
+msgid "This message has not yet been sent."
+msgstr "Bu mesaj hələ göndərilməyib."
+
+#. Translators: Info bar status message for an sent but
+#. unsaved email
+#: src/client/plugin/special-folders/special-folders.vala:198
+msgid "Message not saved"
+msgstr "Mesaj saxlanılmadı"
+
+#. Translators: Info bar status description for a sent but
+#. unsaved email
+#: src/client/plugin/special-folders/special-folders.vala:201
+msgid "This message was sent, but has not been saved to your account."
+msgstr "Bu mesaj göndərildi, amma hesabınızda saxlanılmadı."
+
+#. / Datetime format for 12-hour time, i.e. 8:31 am
+#. / See https://docs.gtk.org/glib/method.DateTime.format.html
+#: src/client/util/util-date.vala:70
+#, no-c-format
+msgid "%l:%M %P"
+msgstr "%l:%M %P"
+
+#. / Datetime format for 24-hour time, i.e. 16:35
+#. / See https://docs.gtk.org/glib/method.DateTime.format.html
+#: src/client/util/util-date.vala:74
+#, no-c-format
+msgid "%H:%M"
+msgstr "%H:%M"
+
+#. / Datetime format for the locale default, i.e. 8:31 am or 16:35,
+#. / See https://docs.gtk.org/glib/method.DateTime.format.html
+#. / Date format for dates within the current year, i.e. Nov 8
+#. / See https://docs.gtk.org/glib/method.DateTime.format.html
+#: src/client/util/util-date.vala:82
+#, no-c-format
+msgid "%b %-e"
+msgstr "%-e %b"
+
+#. / Verbose datetime format for 12-hour time, i.e. November 8, 2010 8:42 am
+#. / See https://docs.gtk.org/glib/method.DateTime.format.html
+#: src/client/util/util-date.vala:88
+#, no-c-format
+msgid "%B %-e, %Y %-l:%M %P"
+msgstr "%-e %B %Y %-l:%M %P"
+
+#. / Verbose datetime format for 24-hour time, i.e. November 8, 2010 16:35
+#. / See https://docs.gtk.org/glib/method.DateTime.format.html
+#: src/client/util/util-date.vala:92
+#, no-c-format
+msgid "%B %-e, %Y %-H:%M"
+msgstr "%-e %B %Y %-H:%M"
+
+#. / Verbose datetime format for the locale default (full month, day and time)
+#. / See https://docs.gtk.org/glib/method.DateTime.format.html
+#: src/client/util/util-date.vala:96
+#, no-c-format
+msgctxt "Default full date"
+msgid "%B %-e, %Y %-l:%M %P"
+msgstr "%-e %B %Y %-l:%M %P"
+
+#: src/client/util/util-date.vala:165
+msgid "Now"
+msgstr "İndi"
+
+#: src/client/util/util-date.vala:168
+#, c-format
+msgid "%dm ago"
+msgid_plural "%dm ago"
+msgstr[0] "%d dəq əvvəl"
+msgstr[1] "%d dəq əvvəl"
+
+#: src/client/util/util-date.vala:172
+#, c-format
+msgid "%dh ago"
+msgid_plural "%dh ago"
+msgstr[0] "%d saat əvvəl"
+msgstr[1] "%d saat əvvəl"
+
+#: src/client/util/util-date.vala:179
+msgid "Yesterday"
+msgstr "Dünən"
+
+#. / Date format that shows the weekday (Monday, Tuesday, ...)
+#. / See https://docs.gtk.org/glib/method.DateTime.format.html
+#: src/client/util/util-date.vala:185
+#, no-c-format
+msgid "%A"
+msgstr "%A"
+
+#. Translators: Label used when an email has a missing or
+#. an empty subject
+#: src/client/util/util-email.vala:52
+msgid "(No subject)"
+msgstr "(Mövzu yoxdur)"
+
+#. / Translators: This is shown for displaying a list of email
+#. / recipients that happens to be empty, i.e. contains no
+#. / email addresses.
+#: src/client/util/util-email.vala:135
+msgid "(No recipients)"
+msgstr "(Alıcı yoxdur)"
+
+#. / Translators: This is used for displaying a short
+#. / list of email recipients lists with two or more
+#. / addresses. The first (string) substitution is
+#. / address of the first, the second substitution is
+#. / the number of n - 1 remaining recipients.
+#: src/client/util/util-email.vala:147
+#, c-format
+msgid "%s and %d other"
+msgid_plural "%s and %d others"
+msgstr[0] "%s və daha %d nəfər"
+msgstr[1] "%s və daha %d nəfər"
+
+#. / GLib g_date_time_format format string for the date and
+#. / time that a message being replied to was
+#. / received. This should be roughly similar to an RFC
+#. / 822-style date header value with optional additional
+#. / punctuation for readability. Note that this date may
+#. / be sent to someone in a different locale than the
+#. / sender, so should be unambiguous (for example, do not
+#. / use mm/dd/yyyy since it could be confused with
+#. / dd/mm/yyyy) and must include the time zone.
+#: src/client/util/util-email.vala:179
+msgid "%a, %b %-e %Y at %X %Z"
+msgstr "%a, %-e %b %Y, %X %Z"
+
+#. / The quoted header for a message being replied to.
+#. / %1$s will be substituted for the date, and %2$s
+#. / will be substituted for the original sender.
+#: src/client/util/util-email.vala:185
+#, c-format
+msgid "On %1$s, %2$s wrote:"
+msgstr "%1$s tarixində %2$s yazdı:"
+
+#. / The quoted header for a message being replied to
+#. / (in case the date is not known).  %s will be
+#. / replaced by the original sender.
+#: src/client/util/util-email.vala:196
+#, c-format
+msgid "%s wrote:"
+msgstr "%s yazdı:"
+
+#. / The quoted header for a message being replied to
+#. / (in case the sender is not known).  %s will be
+#. / replaced by the original date
+#: src/client/util/util-email.vala:206
+#, c-format
+msgid "On %s:"
+msgstr "%s tarixində:"
+
+#: src/client/util/util-email.vala:238
+msgid "---------- Forwarded message ----------"
+msgstr "---------- Yönləndirilmiş mesaj ----------"
+
+#. / Translators: Can be typed in the search box like
+#. / "attachment:file.txt" to find messages with attachments
+#. / with a particular name.
+#. /
+#. / The translated string must be a single word (use '-', '_'
+#. / or similar to combine words into one), should be short,
+#. / and also match the translation in "search.page" of the
+#. / Geary User Guide.
+#: src/client/util/util-email.vala:590
+msgctxt "Search operator"
+msgid "attachment"
+msgstr "qoşma"
+
+#. / Translators: Can be typed in the search box like
+#. / "bcc:johndoe@example.com" to find messages bcc'd to a
+#. / particular person.
+#. /
+#. / The translated string must be a single word (use '-', '_'
+#. / or similar to combine words into one), should be short,
+#. / and also match the translation in "search.page" of the
+#. / Geary User Guide.
+#: src/client/util/util-email.vala:603
+msgctxt "Search operator"
+msgid "bcc"
+msgstr "gizli"
+
+#. / Translators: Can be typed in the search box like
+#. / "body:word" to find "word" only if it occurs in the body
+#. / of a message.
+#. /
+#. / The translated string must be a single word (use '-', '_'
+#. / or similar to combine words into one), should be short,
+#. / and also match the translation in "search.page" of the
+#. / Geary User Guide.
+#: src/client/util/util-email.vala:615
+msgctxt "Search operator"
+msgid "body"
+msgstr "mətn"
+
+#. / Translators: Can be typed in the search box like
+#. / "cc:johndoe@example.com" to find messages cc'd to a
+#. / particular person.
+#. /
+#. / The translated string must be a single word (use '-', '_'
+#. / or similar to combine words into one), should be short,
+#. / and also match the translation in "search.page" of the
+#. / Geary User Guide.
+#: src/client/util/util-email.vala:627
+msgctxt "Search operator"
+msgid "cc"
+msgstr "surət"
+
+#. / Translators: Can be typed in the search box like
+#. / "from:johndoe@example.com" to find messages from a
+#. / particular sender.
+#. /
+#. / The translated string must be a single word (use '-', '_'
+#. / or similar to combine words into one), should be short,
+#. / and also match the translation in "search.page" of the
+#. / Geary User Guide.
+#: src/client/util/util-email.vala:639
+msgctxt "Search operator"
+msgid "from"
+msgstr "kimdən"
+
+#. / Translators: Can be typed in the search box like
+#. / "subject:word" to find "word" only if it occurs in the
+#. / subject of a message.
+#. /
+#. / The translated string must be a single word (use '-', '_'
+#. / or similar to combine words into one), should be short,
+#. / and also match the translation in "search.page" of the
+#. / Geary User Guide.
+#: src/client/util/util-email.vala:653
+msgctxt "Search operator"
+msgid "subject"
+msgstr "mövzu"
+
+#. / Translators: Can be typed in the search box like
+#. / "to:johndoe@example.com" to find messages received by a
+#. / particular person.
+#. /
+#. / The translated string must be a single word (use '-', '_'
+#. / or similar to combine words into one), should be short,
+#. / and also match the translation in "search.page" of the
+#. / Geary User Guide.
+#: src/client/util/util-email.vala:665
+msgctxt "Search operator"
+msgid "to"
+msgstr "kimə"
+
+#. / Translators: Can be typed in the search box after "to:",
+#. / "cc:" and "bcc:" e.g.: "to:me". Matches conversations that
+#. / are addressed to the user.
+#. /
+#. / The translated string must be a single word (use '-', '_'
+#. / or similar to combine words into one), should be short,
+#. / and also match the translation in "search.page" of the
+#. / Geary User Guide.
+#: src/client/util/util-email.vala:676
+msgctxt "Search operator value - mail addressed to the user"
+msgid "me"
+msgstr "mən"
+
+#. / Translators: Can be typed in the search box after "from:"
+#. / i.e.: "from:me". Matches conversations were sent by the
+#. / user.
+#. /
+#. / The translated string must be a single word (use '-', '_'
+#. / or similar to combine words into one), should be short,
+#. / and also match the translation in "search.page" of the
+#. / Geary User Guide.
+#: src/client/util/util-email.vala:689
+msgctxt "Search operator value - mail sent by the user"
+msgid "me"
+msgstr "mən"
+
+#. Boolean operators
+#. /////////////////////////////////////////////////////////
+#. / Translators: Can be typed in the search box like
+#. / "is:unread" to find messages that are read, unread, or
+#. / starred.
+#. /
+#. / The translated string must be a single word (use '-', '_'
+#. / or similar to combine words into one), should be short,
+#. / and also match the translation in "search.page" of the
+#. / Geary User Guide.
+#: src/client/util/util-email.vala:704
+msgctxt "Search operator"
+msgid "is"
+msgstr "vəziyyət"
+
+#. / Translators: Can be typed in the search box after "is:"
+#. / i.e.: "is:unread". Matches conversations that are flagged
+#. / unread.
+#. /
+#. / The translated string must be a single word (use '-', '_'
+#. / or similar to combine words into one), should be short,
+#. / and also match the translation in "search.page" of the
+#. / Geary User Guide.
+#: src/client/util/util-email.vala:714
+msgctxt "'is:' search operator value"
+msgid "unread"
+msgstr "oxunmamış"
+
+#. / Translators: Can be typed in the search box after "is:"
+#. / i.e.: "is:read". Matches conversations that are flagged as
+#. / read.
+#. /
+#. / The translated string must be a single word (use '-', '_'
+#. / or similar to combine words into one), should be short,
+#. / and also match the translation in "search.page" of the
+#. / Geary User Guide.
+#: src/client/util/util-email.vala:724
+msgctxt "'is:' search operator value"
+msgid "read"
+msgstr "oxunmuş"
+
+#. / Translators: Can be typed in the search box after "is:"
+#. / i.e.: "is:starred". Matches conversations that are flagged
+#. / as starred.
+#. /
+#. / The translated string must be a single word (use '-', '_'
+#. / or similar to combine words into one), should be short,
+#. / and also match the translation in "search.page" of the
+#. / Geary User Guide.
+#: src/client/util/util-email.vala:734
+msgctxt "'is:' search operator value"
+msgid "starred"
+msgstr "ulduzlu"
+
+#: src/client/util/util-files.vala:16
+msgid "bytes"
+msgstr "bayt"
+
+#: src/client/util/util-files.vala:19
+msgctxt "Abbreviation for terabyte"
+msgid "TB"
+msgstr "TB"
+
+#: src/client/util/util-files.vala:22
+msgctxt "Abbreviation for gigabyte"
+msgid "GB"
+msgstr "GB"
+
+#: src/client/util/util-files.vala:25
+msgctxt "Abbreviation for megabyte"
+msgid "MB"
+msgstr "MB"
+
+#: src/client/util/util-files.vala:28
+msgctxt "Abbreviation for kilobyte"
+msgid "KB"
+msgstr "KB"
+
+#: src/client/util/util-i18n.vala:267
+msgid "Inbox"
+msgstr "Gələnlər"
+
+#: src/client/util/util-i18n.vala:270
+msgid "Drafts"
+msgstr "Qaralamalar"
+
+#: src/client/util/util-i18n.vala:273
+msgid "Sent"
+msgstr "Göndərilənlər"
+
+#: src/client/util/util-i18n.vala:276
+msgid "Starred"
+msgstr "Ulduzlu"
+
+#: src/client/util/util-i18n.vala:279
+msgid "Important"
+msgstr "Vacib"
+
+#: src/client/util/util-i18n.vala:282
+msgid "All Mail"
+msgstr "Bütün məktublar"
+
+#: src/client/util/util-i18n.vala:285
+msgid "Junk"
+msgstr "Spam"
+
+#: src/client/util/util-i18n.vala:288
+msgid "Trash"
+msgstr "Zibil qutusu"
+
+#: src/client/util/util-i18n.vala:291
+msgid "Outbox"
+msgstr "Göndəriləcəklər"
+
+#: src/client/util/util-i18n.vala:297
+msgid "Archive"
+msgstr "Arxiv"
+
+#. List of general possible folder names to match for the
+#. Draft mailbox. Separate names using a vertical bar and
+#. put the most common localized name to the front for the
+#. default. English names do not need to be included.
+#: src/engine/imap-engine/imap-engine-generic-account.vala:1015
+msgid "Drafts | Draft"
+msgstr "Qaralamalar | Drafts | Draft"
+
+#. List of general possible folder names to match for the
+#. Sent mailbox. Separate names using a vertical bar and
+#. put the most common localized name to the front for the
+#. default. English names do not need to be included.
+#: src/engine/imap-engine/imap-engine-generic-account.vala:1024
+msgid "Sent | Sent Mail | Sent Email | Sent E-Mail"
+msgstr "Göndərilənlər | Sent | Sent Mail | Sent Email | Sent E-Mail"
+
+#. The localised name(s) of the Sent folder name as used
+#. by MS Outlook/Exchange.
+#: src/engine/imap-engine/imap-engine-generic-account.vala:1029
+msgctxt "Outlook localised name"
+msgid "Sent Items"
+msgstr "Göndərilmiş elementlər"
+
+#. List of general possible folder names to match for the
+#. Junk/Spam mailbox. Separate names using a vertical bar
+#. and put the most common localized name to the front for
+#. the default. English names do not need to be included.
+#: src/engine/imap-engine/imap-engine-generic-account.vala:1039
+msgid "Junk | Spam | Junk Mail | Junk Email | Junk E-Mail | Bulk Mail | Bulk Email | Bulk E-Mail"
+msgstr "Spam | Junk | Junk Mail | Junk Email | Junk E-Mail | Bulk Mail | Bulk Email | Bulk E-Mail"
+
+#. List of general possible folder names to match for the
+#. Trash mailbox. Separate names using a vertical bar and
+#. put the most common localized name to the front for the
+#. default. English names do not need to be included.
+#: src/engine/imap-engine/imap-engine-generic-account.vala:1049
+msgid "Trash | Rubbish | Rubbish Bin"
+msgstr "Zibil qutusu | Trash | Rubbish | Rubbish Bin"
+
+#. The localised name(s) of the Trash folder name as used
+#. by MS Outlook/Exchange.
+#: src/engine/imap-engine/imap-engine-generic-account.vala:1054
+msgctxt "Outlook localised name"
+msgid "Deleted Items"
+msgstr "Silinmiş elementlər"
+
+#. List of general possible folder names to match for the
+#. Archive mailbox. Separate names using a vertical bar
+#. and put the most common localized name to the front for
+#. the default. English names do not need to be included.
+#: src/engine/imap-engine/imap-engine-generic-account.vala:1064
+msgid "Archive | Archives"
+msgstr "Arxiv | Archive | Archives"
+
+#: src/engine/rfc822/rfc822-message.vala:575
+#, c-format
+msgid "Could not determine mime type for “%s”."
+msgstr "“%s” üçün mime növünü müəyyən etmək mümkün olmadı."
+
+#: src/engine/rfc822/rfc822-message.vala:586
+#, c-format
+msgid "Could not determine content type for mime type “%s” on “%s”."
+msgstr "“%s” mime növü üçün məzmun növünü müəyyən etmək mümkün olmadı (“%s”)."
+
+#: src/engine/rfc822/rfc822-message.vala:1039
+msgid "(no subject)"
+msgstr "(mövzu yoxdur)"
+
+#: ui/accounts_editor_add_pane.ui:7 ui/accounts_editor_list_pane.ui:13
+msgid "Add an account"
+msgstr "Hesab əlavə et"
+
+#: ui/accounts_editor_add_pane.ui:13 ui/accounts_editor_edit_pane.ui:18 ui/components-headerbar-conversation-list.ui:13 ui/components-headerbar-conversation-list.ui:19 ui/components-headerbar-conversation.ui:17 ui/components-headerbar-conversation.ui:23
+msgid "Back"
+msgstr "Geri"
+
+#: ui/accounts_editor_add_pane.ui:116 ui/accounts_editor_servers_pane.ui:115
+msgid "Receiving"
+msgstr "Qəbul"
+
+#: ui/accounts_editor_add_pane.ui:156 ui/accounts_editor_servers_pane.ui:151
+msgid "Sending"
+msgstr "Göndərmə"
+
+#: ui/accounts_editor_edit_pane.ui:7
+msgid "Edit Account"
+msgstr "Hesabı redaktə et"
+
+#: ui/accounts_editor_edit_pane.ui:8 ui/accounts_editor_servers_pane.ui:8
+msgid "Account Name"
+msgstr "Hesabın adı"
+
+#: ui/accounts_editor_edit_pane.ui:116
+msgid "Email addresses"
+msgstr "E-poçt ünvanları"
+
+#: ui/accounts_editor_edit_pane.ui:153
+msgid "Signature"
+msgstr "İmza"
+
+#: ui/accounts_editor_edit_pane.ui:188
+msgid "Settings"
+msgstr "Tənzimləmələr"
+
+#: ui/accounts_editor_edit_pane.ui:228
+msgid "Remove this account from Geary"
+msgstr "Bu hesabı Geary-dən sil"
+
+#. This is a button in the account settings to show server settings.
+#: ui/accounts_editor_edit_pane.ui:247 ui/accounts_editor_servers_pane.ui:7
+msgid "Server Settings"
+msgstr "Server tənzimləmələri"
+
+#: ui/accounts_editor_list_pane.ui:7
+msgid "Accounts"
+msgstr "Hesablar"
+
+#: ui/accounts_editor_list_pane.ui:74
+msgid "To get started, add an email provider above."
+msgstr "Başlamaq üçün yuxarıda e-poçt təminatçısı əlavə edin."
+
+#: ui/accounts_editor_list_pane.ui:88
+msgid "Welcome to Geary"
+msgstr "Geary-yə xoş gəlmisiniz"
+
+#: ui/accounts_editor_servers_pane.ui:42
+msgid "Apply"
+msgstr "Tətbiq et"
+
+#: ui/certificate_warning_dialog.glade:6
+msgid "Untrusted Connection"
+msgstr "Etibarsız bağlantı"
+
+#: ui/certificate_warning_dialog.glade:26
+msgid "_Always Trust This Server"
+msgstr "Bu serverə _həmişə etibar et"
+
+#: ui/certificate_warning_dialog.glade:39
+msgid "_Trust This Server"
+msgstr "Bu serverə _etibar et"
+
+#: ui/certificate_warning_dialog.glade:52
+msgid "_Don’t Trust This Server"
+msgstr "Bu serverə etibar et_mə"
+
+#: ui/composer-editor.ui:89
+msgid "Bold text"
+msgstr "Qalın mətn"
+
+#: ui/composer-editor.ui:111
+msgid "Italic text"
+msgstr "Kursiv mətn"
+
+#: ui/composer-editor.ui:133
+msgid "Underline text"
+msgstr "Altından xətt çəkilmiş mətn"
+
+#: ui/composer-editor.ui:155
+msgid "Strikethrough text"
+msgstr "Üstündən xətt çəkilmiş mətn"
+
+#: ui/composer-editor.ui:185
+msgid "Insert bulleted list"
+msgstr "İşarəli siyahı daxil et"
+
+#: ui/composer-editor.ui:207
+msgid "Insert numbered list"
+msgstr "Nömrəli siyahı daxil et"
+
+#: ui/composer-editor.ui:237
+msgid "Indent or quote text"
+msgstr "Mətnə girinti ver və ya sitat gətir"
+
+#: ui/composer-editor.ui:259
+msgid "Un-indent or unquote text"
+msgstr "Mətnin girintisini azalt və ya sitatı götür"
+
+#: ui/composer-editor.ui:286
+msgid "Remove text formatting"
+msgstr "Mətn formatlamasını sil"
+
+#: ui/composer-editor.ui:303
+msgid "Change font type"
+msgstr "Şriftin növünü dəyiş"
+
+#: ui/composer-editor.ui:315
+msgid "Sans Serif"
+msgstr "Kərtiksiz"
+
+#: ui/composer-editor.ui:325
+msgid "Serif"
+msgstr "Kərtikli"
+
+#: ui/composer-editor.ui:335
+msgid "Fixed Width"
+msgstr "Sabit en"
+
+#: ui/composer-editor.ui:359
+msgid "Change font color"
+msgstr "Şriftin rəngini dəyiş"
+
+#: ui/composer-editor.ui:372
+msgid "Change font size"
+msgstr "Şriftin ölçüsünü dəyiş"
+
+#: ui/composer-editor.ui:402
+msgid "Insert or update text link"
+msgstr "Mətn keçidini daxil et və ya yenilə"
+
+#: ui/composer-editor.ui:424
+msgid "Insert an image"
+msgstr "Şəkil daxil et"
+
+#: ui/composer-editor.ui:463
+msgid "Undo last edit"
+msgstr "Son redaktəni geri qaytar"
+
+#: ui/composer-editor.ui:485
+msgid "Redo last edit"
+msgstr "Son redaktəni təkrarla"
+
+#: ui/composer-editor.ui:512 ui/composer-editor.ui:534
+msgid "Attach a file"
+msgstr "Fayl qoş"
+
+#: ui/composer-editor.ui:556
+msgid "Add original attachments"
+msgstr "İlkin qoşmaları əlavə et"
+
+#: ui/composer-editor.ui:598
+msgid "More options"
+msgstr "Daha çox seçim"
+
+#: ui/composer-editor.ui:617
+msgid "Show formatting toolbar"
+msgstr "Formatlama alətlər zolağını göstər"
+
+#: ui/composer-editor.ui:634
+msgid "Select spell checking languages"
+msgstr "Orfoqrafiya yoxlaması dillərini seç"
+
+#: ui/composer-editor.ui:658
+msgid "S_ans Serif"
+msgstr "Kərtik_siz"
+
+#: ui/composer-editor.ui:663
+msgid "S_erif"
+msgstr "_Kərtikli"
+
+#: ui/composer-editor.ui:668
+msgid "_Fixed Width"
+msgstr "Sabit _en"
+
+#: ui/composer-editor.ui:678
+msgid "_Small"
+msgstr "_Kiçik"
+
+#: ui/composer-editor.ui:683
+msgid "_Medium"
+msgstr "_Orta"
+
+#: ui/composer-editor.ui:688
+msgid "Lar_ge"
+msgstr "_Böyük"
+
+#: ui/composer-editor.ui:698
+msgid "_Rich Text"
+msgstr "_Zəngin mətn"
+
+#: ui/composer-editor.ui:703
+msgid "_Plain Text"
+msgstr "S_adə mətn"
+
+#: ui/composer-editor-menus.ui:8
+msgid "_Undo"
+msgstr "_Geri qaytar"
+
+#: ui/composer-editor-menus.ui:12
+msgid "_Redo"
+msgstr "_Təkrarla"
+
+#: ui/composer-editor-menus.ui:18 ui/composer-editor-menus.ui:36
+msgid "Cu_t"
+msgstr "_Kəs"
+
+#: ui/composer-editor-menus.ui:22 ui/composer-editor-menus.ui:40 ui/conversation-message-menus.ui:37
+msgid "_Copy"
+msgstr "_Kopyala"
+
+#: ui/composer-editor-menus.ui:26 ui/composer-editor-menus.ui:44
+msgid "_Paste"
+msgstr "_Yapışdır"
+
+#: ui/composer-editor-menus.ui:30
+msgctxt "Clipboard paste as plain text"
+msgid "Paste _Without Formatting"
+msgstr "_Formatlamasız yapışdır"
+
+#: ui/composer-editor-menus.ui:50
+msgid "Select _All"
+msgstr "_Hamısını seç"
+
+#: ui/composer-editor-menus.ui:57 ui/conversation-message-menus.ui:43
+msgid "_Inspect…"
+msgstr "_Yoxla…"
+
+#: ui/composer-headerbar.ui:20 ui/composer-headerbar.ui:96
+msgid "Detach the composer from the window"
+msgstr "Yazma pəncərəsini əsas pəncərədən ayır"
+
+#: ui/composer-headerbar.ui:123
+msgid "_Send"
+msgstr "_Göndər"
+
+#: ui/composer-headerbar.ui:147
+msgid "Discard and Close"
+msgstr "Ləğv et və bağla"
+
+#: ui/composer-headerbar.ui:169
+msgid "Save and Close"
+msgstr "Saxla və bağla"
+
+#. Note that this button and the Update button will never be shown at the same time to the user.
+#: ui/composer-link-popover.ui:38
+msgid "Insert the new link with this URL"
+msgstr "Bu URL ilə yeni keçid daxil et"
+
+#: ui/composer-link-popover.ui:39
+msgid "Add"
+msgstr "Əlavə et"
+
+#: ui/composer-link-popover.ui:43
+msgid "Link URL"
+msgstr "Keçidin URL-i"
+
+#. Note that this button and the Insert button will never be shown at the same time to the user.
+#: ui/composer-link-popover.ui:56
+msgid "Update this link’s URL"
+msgstr "Bu keçidin URL-ini yenilə"
+
+#: ui/composer-link-popover.ui:57
+msgid "Update"
+msgstr "Yenilə"
+
+#: ui/composer-link-popover.ui:69
+msgid "Delete this link"
+msgstr "Bu keçidi sil"
+
+#: ui/composer-widget.ui:119
+msgid "Drop files here"
+msgstr "Faylları buraya buraxın"
+
+#: ui/composer-widget.ui:134
+msgid "To add them as attachments"
+msgstr "Qoşma kimi əlavə etmək üçün"
+
+#: ui/composer-widget.ui:217
+msgid "Show Cc, Bcc, and Reply-To fields"
+msgstr "Surət, Gizli surət və Cavab ünvanı sahələrini göstər"
+
+#: ui/components-attachment-pane.ui:25 ui/components-attachment-pane.ui:41
+msgid "Select all attachments"
+msgstr "Bütün qoşmaları seç"
+
+#: ui/components-attachment-pane.ui:58
+msgid "Save selected attachments"
+msgstr "Seçilmiş qoşmaları saxla"
+
+#: ui/components-attachment-pane.ui:75
+msgid "Open selected attachments"
+msgstr "Seçilmiş qoşmaları aç"
+
+#: ui/components-attachment-pane-menus.ui:17
+msgid "Save _All"
+msgstr "_Hamısını saxla"
+
+#: ui/components-conversation-actions.ui:17
+msgid "Reply"
+msgstr "Cavab ver"
+
+#: ui/components-conversation-actions.ui:38
+msgid "Reply All"
+msgstr "Hamısına cavab ver"
+
+#: ui/components-conversation-actions.ui:59
+msgid "Forward"
+msgstr "Yönləndir"
+
+#: ui/components-headerbar-application.ui:7
+msgid "Mail"
+msgstr "Poçt"
+
+#: ui/components-headerbar-conversation-list.ui:36
+msgctxt "tooltip"
+msgid "Compose Message"
+msgstr "Mesaj yaz"
+
+#: ui/components-headerbar-conversation-list.ui:52
+msgid "Toggle search bar"
+msgstr "Axtarış zolağını aç/bağla"
+
+#: ui/components-headerbar-conversation-list.ui:70
+msgid "Select conversations"
+msgstr "Yazışmaları seç"
+
+#: ui/components-headerbar-conversation.ui:60
+msgid "Toggle find bar"
+msgstr "Tapma zolağını aç/bağla"
+
+#: ui/components-inspector-error-view.ui:27
+msgid "If the problem is serious or persists, please save and send these details to one of the <a href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis/Contact\">contact channels</a> or attach to a <a href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis/Reporting-Bugs-and-Requesting-Features\">new bug report</a>."
+msgstr "Problem ciddidirsə və ya davam edirsə, bu təfərrüatları saxlayıb <a href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis/Contact\">əlaqə kanallarından</a> birinə göndərin və ya <a href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis/Reporting-Bugs-and-Requesting-Features\">yeni xəta hesabatına</a> qoşun."
+
+#: ui/components-inspector-error-view.ui:42
+msgid "Details:"
+msgstr "Təfərrüatlar:"
+
+#. Tooltip for inspector button
+#. Tooltip for problem report button
+#: ui/components-inspector.ui:16 ui/problem-details-dialog.ui:21
+msgid "Search for matching log entries"
+msgstr "Uyğun jurnal qeydlərini axtar"
+
+#. Tooltip for inspector button
+#: ui/components-inspector.ui:30
+msgid "Toggle appending new log entries"
+msgstr "Yeni jurnal qeydlərinin əlavə edilməsini aç/bağla"
+
+#. Tooltip for inspector button
+#: ui/components-inspector.ui:48
+msgid "Add a marker entry to the log"
+msgstr "Jurnala işarə qeydi əlavə et"
+
+#. Tooltip for inspector button
+#. Tooltip for problem report button
+#: ui/components-inspector.ui:71 ui/problem-details-dialog.ui:45
+msgid "Save logs entries and details"
+msgstr "Jurnal qeydlərini və təfərrüatları saxla"
+
+#. Tooltip for inspector button
+#. Tooltip for copying the raw email message source to the clipboard.
+#. Tooltip for problem report button
+#: ui/components-inspector.ui:89 ui/message-source-dialog.ui:31 ui/problem-details-dialog.ui:60
+msgid "Copy to clipboard"
+msgstr "Mübadilə buferinə kopyala"
+
+#. Tooltip for inspector button
+#: ui/components-inspector.ui:107
+msgid "Clears all log entries"
+msgstr "Bütün jurnal qeydlərini təmizləyir"
+
+#: ui/components-menu-application.ui:6
+msgid "_Accounts"
+msgstr "_Hesablar"
+
+#: ui/components-menu-application.ui:14
+msgid "_Keyboard Shortcuts"
+msgstr "_Klaviatura qısayolları"
+
+#: ui/components-menu-application.ui:25
+msgid "_About Geary"
+msgstr "Geary _haqqında"
+
+#: ui/components-menu-conversation.ui:25
+msgid "Toggle as _Junk"
+msgstr "_Spam işarəsini aç/bağla"
+
+#: ui/conversation-contact-popover.ui:134
+msgid "New Conversation…"
+msgstr "Yeni yazışma…"
+
+#: ui/conversation-contact-popover.ui:146
+msgid "Copy Email Address"
+msgstr "E-poçt ünvanını kopyala"
+
+#: ui/conversation-contact-popover.ui:167
+msgid "Save in Contacts…"
+msgstr "Əlaqələrdə saxla…"
+
+#: ui/conversation-contact-popover.ui:179
+msgid "Show Conversations"
+msgstr "Yazışmaları göstər"
+
+#: ui/conversation-contact-popover.ui:191
+msgid "Open in Contacts"
+msgstr "Əlaqələrdə aç"
+
+#: ui/conversation-contact-popover.ui:203
+msgid "Always Load Remote Images"
+msgstr "Uzaq şəkilləri həmişə yüklə"
+
+#. Title label on contact popover
+#: ui/conversation-contact-popover.ui:242
+msgid "Deceptive email address"
+msgstr "Aldadıcı e-poçt ünvanı"
+
+#. Contact popover label
+#: ui/conversation-contact-popover.ui:270
+msgid "This email address is:"
+msgstr "Bu e-poçt ünvanı belədir:"
+
+#. Contact popover label
+#: ui/conversation-contact-popover.ui:293
+msgid "But was forged as:"
+msgstr "Amma belə saxtalaşdırılıb:"
+
+#. Contact popover label
+#: ui/conversation-contact-popover.ui:316
+msgid "The sender may not be trustworthy"
+msgstr "Göndərən etibarlı olmaya bilər"
+
+#: ui/conversation-email.ui:24
+msgid "Save all attachments"
+msgstr "Bütün qoşmaları saxla"
+
+#. Note: The application will never show this button at the same time as unstar_button, one will always be hidden.
+#: ui/conversation-email.ui:45
+msgid "Mark this message as starred"
+msgstr "Bu mesajı ulduzla"
+
+#. Note: The application will never show this button at the same time as star_button, one will always be hidden.
+#: ui/conversation-email.ui:65
+msgid "Mark this message as not starred"
+msgstr "Bu mesajın ulduzunu götür"
+
+#. Translators: Menu item to reply to a specific message.
+#: ui/conversation-email-menus.ui:15
+msgid "Reply to _All"
+msgstr "_Hamısına cavab ver"
+
+#. Translators: Menu item to mark a specific message as
+#. read.
+#: ui/conversation-email-menus.ui:30
+msgid "_Mark Read"
+msgstr "_Oxunmuş et"
+
+#: ui/conversation-email-menus.ui:36
+msgid "_Mark Unread"
+msgstr "Oxunma_mış et"
+
+#. Translators: Menu item to mark all messages in a
+#. conversation from this one as unread.
+#: ui/conversation-email-menus.ui:42
+msgid "Mark Unread From _Here"
+msgstr "Buradan sonrasını _oxunmamış et"
+
+#. Translators: Menu item to move a single, specific message
+#. to the trash folder
+#: ui/conversation-email-menus.ui:50
+msgid "Move message to _Trash"
+msgstr "Mesajı _zibil qutusuna at"
+
+#. Translators: Menu item to delete a single, specific message
+#: ui/conversation-email-menus.ui:57
+msgid "_Delete message…"
+msgstr "Mesajı _sil…"
+
+#. Translators: Menu item to view the source for a message
+#: ui/conversation-email-menus.ui:69
+msgid "_View Source"
+msgstr "_Mənbəyə bax"
+
+#: ui/conversation-message-link-popover.ui:49
+msgid "But actually goes to:"
+msgstr "Amma əslində buraya aparır:"
+
+#: ui/conversation-message-link-popover.ui:77
+msgid "The link appears to go to:"
+msgstr "Keçid buraya aparan kimi görünür:"
+
+#: ui/conversation-message-link-popover.ui:88
+msgid "Deceptive link found"
+msgstr "Aldadıcı keçid tapıldı"
+
+#: ui/conversation-message-link-popover.ui:102
+msgid "The email sender may be leading you to the wrong web site."
+msgstr "E-poçtu göndərən sizi yanlış sayta yönəldə bilər."
+
+#: ui/conversation-message-link-popover.ui:114
+msgid "If unsure, contact the sender and ask before continuing."
+msgstr "Əmin deyilsinizsə, davam etməzdən əvvəl göndərənlə əlaqə saxlayıb soruşun."
+
+#: ui/conversation-message-menus.ui:7
+msgid "_Open Link"
+msgstr "Keçidi _aç"
+
+#: ui/conversation-message-menus.ui:11
+msgid "Copy Link _Address"
+msgstr "Keçidin ün_vanını kopyala"
+
+#: ui/conversation-message-menus.ui:17
+msgid "_New Conversation…"
+msgstr "_Yeni yazışma…"
+
+#: ui/conversation-message-menus.ui:21
+msgid "Copy Email _Address"
+msgstr "E-poçt _ünvanını kopyala"
+
+#: ui/conversation-message-menus.ui:27
+msgid "Save _Image As…"
+msgstr "Şəkli _fərqli saxla…"
+
+#: ui/conversation-message-menus.ui:33
+msgid "_Select All"
+msgstr "_Hamısını seç"
+
+#: ui/conversation-message-menus.ui:50
+msgid "Show images"
+msgstr "Şəkilləri göstər"
+
+#: ui/conversation-message-menus.ui:52
+msgid "For this message"
+msgstr "Bu mesaj üçün"
+
+#: ui/conversation-message-menus.ui:56
+msgid "For this sender"
+msgstr "Bu göndərən üçün"
+
+#: ui/conversation-message-menus.ui:60
+msgid "For this domain"
+msgstr "Bu domen üçün"
+
+#: ui/conversation-message.ui:54
+msgid "From <email>"
+msgstr "From <email>"
+
+#: ui/conversation-message.ui:69 ui/conversation-message.ui:160
+msgid "1/1/1970\t"
+msgstr "1/1/1970\t"
+
+#: ui/conversation-message.ui:91
+msgid "Preview body text."
+msgstr "Önbaxış mətni."
+
+#: ui/conversation-message.ui:182
+msgid "Sent by:"
+msgstr "Göndərən:"
+
+#: ui/conversation-message.ui:223
+msgid "Reply to:"
+msgstr "Cavab ünvanı:"
+
+#: ui/conversation-message.ui:264
+msgid "Subject"
+msgstr "Mövzu"
+
+#: ui/conversation-viewer.ui:54
+msgid "Find in conversation"
+msgstr "Yazışmada tap"
+
+#: ui/conversation-viewer.ui:68
+msgid "Find the previous occurrence of the search string."
+msgstr "Axtarılan sətrin əvvəlki təkrarını tap."
+
+#: ui/conversation-viewer.ui:87
+msgid "Find the next occurrence of the search string."
+msgstr "Axtarılan sətrin növbəti təkrarını tap."
+
+#: ui/find_bar.glade:58
+msgid "Find:"
+msgstr "Tap:"
+
+#: ui/find_bar.glade:80
+msgid "_Previous"
+msgstr "_Əvvəlki"
+
+#: ui/find_bar.glade:114
+msgid "_Case sensitive"
+msgstr "_Registrə həssas"
+
+#: ui/find_bar.glade:132
+msgid "label"
+msgstr "etiket"
+
+#: ui/gtk/help-overlay.ui:8
+msgid "Conversation Shortcuts"
+msgstr "Yazışma qısayolları"
+
+#: ui/gtk/help-overlay.ui:12 ui/gtk/help-overlay.ui:194
+msgctxt "shortcut window"
+msgid "Actions"
+msgstr "Gedişatlar"
+
+#: ui/gtk/help-overlay.ui:16
+msgctxt "shortcut window"
+msgid "New conversation"
+msgstr "Yeni yazışma"
+
+#: ui/gtk/help-overlay.ui:23
+msgctxt "shortcut window"
+msgid "Reply to sender"
+msgstr "Göndərənə cavab ver"
+
+#: ui/gtk/help-overlay.ui:30 ui/gtk/help-overlay.ui:450
+msgctxt "shortcut window"
+msgid "Reply to all"
+msgstr "Hamısına cavab ver"
+
+#: ui/gtk/help-overlay.ui:37 ui/gtk/help-overlay.ui:457
+msgctxt "shortcut window"
+msgid "Forward"
+msgstr "Yönləndir"
+
+#: ui/gtk/help-overlay.ui:44 ui/gtk/help-overlay.ui:464
+msgctxt "shortcut window"
+msgid "Un-mark/mark read"
+msgstr "Oxunmuş işarəsini qoy/götür"
+
+#: ui/gtk/help-overlay.ui:51 ui/gtk/help-overlay.ui:471
+msgctxt "shortcut window"
+msgid "Mark/un-mark starred"
+msgstr "Ulduzu qoy/götür"
+
+#: ui/gtk/help-overlay.ui:58 ui/gtk/help-overlay.ui:478
+msgctxt "shortcut window"
+msgid "Archive conversations"
+msgstr "Yazışmaları arxivlə"
+
+#: ui/gtk/help-overlay.ui:65 ui/gtk/help-overlay.ui:495
+msgctxt "shortcut window"
+msgid "Move conversations"
+msgstr "Yazışmaları köçür"
+
+#: ui/gtk/help-overlay.ui:72 ui/gtk/help-overlay.ui:502
+msgctxt "shortcut window"
+msgid "Label conversations"
+msgstr "Yazışmalara etiket qoy"
+
+#: ui/gtk/help-overlay.ui:79
+msgctxt "shortcut window"
+msgid "Trash conversations"
+msgstr "Yazışmaları zibil qutusuna at"
+
+#: ui/gtk/help-overlay.ui:86 ui/gtk/help-overlay.ui:509
+msgctxt "shortcut window"
+msgid "Junk conversations"
+msgstr "Yazışmaları spama at"
+
+#: ui/gtk/help-overlay.ui:94 ui/gtk/help-overlay.ui:516
+msgctxt "shortcut window"
+msgid "Delete conversations"
+msgstr "Yazışmaları sil"
+
+#: ui/gtk/help-overlay.ui:103
+msgctxt "shortcut window"
+msgid "Search"
+msgstr "Axtar"
+
+#: ui/gtk/help-overlay.ui:107
+msgctxt "shortcut window"
+msgid "Search for conversations"
+msgstr "Yazışmaları axtar"
+
+#: ui/gtk/help-overlay.ui:114 ui/gtk/help-overlay.ui:523
+msgctxt "shortcut window"
+msgid "Find in current conversation"
+msgstr "Cari yazışmada tap"
+
+#: ui/gtk/help-overlay.ui:140
+msgctxt "shortcut window"
+msgid "Undo"
+msgstr "Geri qaytar"
+
+#: ui/gtk/help-overlay.ui:144
+msgctxt "shortcut window"
+msgid "Undo the last action"
+msgstr "Son gedişatı geri qaytar"
+
+#: ui/gtk/help-overlay.ui:151
+msgctxt "shortcut window"
+msgid "Redo the last action"
+msgstr "Son gedişatı təkrarla"
+
+#: ui/gtk/help-overlay.ui:160
+msgctxt "shortcut window"
+msgid "View"
+msgstr "Görünüş"
+
+#: ui/gtk/help-overlay.ui:164
+msgctxt "shortcut window"
+msgid "Zoom in"
+msgstr "Yaxınlaşdır"
+
+#: ui/gtk/help-overlay.ui:171
+msgctxt "shortcut window"
+msgid "Zoom out"
+msgstr "Uzaqlaşdır"
+
+#: ui/gtk/help-overlay.ui:178
+msgctxt "shortcut window"
+msgid "Reset zoom"
+msgstr "Miqyası sıfırla"
+
+#: ui/gtk/help-overlay.ui:190
+msgid "Composer Shortcuts"
+msgstr "Yazma pəncərəsinin qısayolları"
+
+#: ui/gtk/help-overlay.ui:198
+msgctxt "shortcut window"
+msgid "Send"
+msgstr "Göndər"
+
+#: ui/gtk/help-overlay.ui:205
+msgctxt "shortcut window"
+msgid "Add attachment"
+msgstr "Qoşma əlavə et"
+
+#: ui/gtk/help-overlay.ui:212
+msgctxt "shortcut window"
+msgid "Detach the composer"
+msgstr "Yazma pəncərəsini ayır"
+
+#: ui/gtk/help-overlay.ui:221 ui/gtk/help-overlay.ui:350
+msgctxt "shortcut window"
+msgid "General"
+msgstr "Ümumi"
+
+#: ui/gtk/help-overlay.ui:225
+msgctxt "shortcut window"
+msgid "Close composer window"
+msgstr "Yazma pəncərəsini bağla"
+
+#: ui/gtk/help-overlay.ui:232
+msgctxt "shortcut window"
+msgid "Detach composer window"
+msgstr "Yazma pəncərəsini ayır"
+
+#: ui/gtk/help-overlay.ui:239
+msgctxt "shortcut window"
+msgid "Editing"
+msgstr "Redaktə"
+
+#: ui/gtk/help-overlay.ui:244
+msgctxt "shortcut window"
+msgid "Move selection to the clipboard"
+msgstr "Seçimi mübadilə buferinə köçür"
+
+#: ui/gtk/help-overlay.ui:251
+msgctxt "shortcut window"
+msgid "Copy selection to clipboard"
+msgstr "Seçimi mübadilə buferinə kopyala"
+
+#: ui/gtk/help-overlay.ui:258
+msgctxt "shortcut window"
+msgid "Paste from the clipboard"
+msgstr "Mübadilə buferindən yapışdır"
+
+#: ui/gtk/help-overlay.ui:265
+msgctxt "shortcut window"
+msgid "Quote text"
+msgstr "Mətni sitat et"
+
+#: ui/gtk/help-overlay.ui:272
+msgctxt "shortcut window"
+msgid "Unquote text"
+msgstr "Mətnin sitatını götür"
+
+#: ui/gtk/help-overlay.ui:281
+msgctxt "shortcut window"
+msgid "Rich text editing"
+msgstr "Zəngin mətnin redaktəsi"
+
+#: ui/gtk/help-overlay.ui:285
+msgctxt "shortcut window"
+msgid "Paste without formatting"
+msgstr "Formatlamasız yapışdır"
+
+#: ui/gtk/help-overlay.ui:292
+msgctxt "shortcut window"
+msgid "Bold text"
+msgstr "Mətni qalın et"
+
+#: ui/gtk/help-overlay.ui:299
+msgctxt "shortcut window"
+msgid "Italicize text"
+msgstr "Mətni kursiv et"
+
+#: ui/gtk/help-overlay.ui:306
+msgctxt "shortcut window"
+msgid "Underline text"
+msgstr "Mətnin altından xətt çək"
+
+#: ui/gtk/help-overlay.ui:313
+msgctxt "shortcut window"
+msgid "Strike text"
+msgstr "Mətnin üstündən xətt çək"
+
+#: ui/gtk/help-overlay.ui:320
+msgctxt "shortcut window"
+msgid "Remove formatting"
+msgstr "Formatlamanı sil"
+
+#: ui/gtk/help-overlay.ui:327
+msgctxt "shortcut window"
+msgid "Insert an image"
+msgstr "Şəkil daxil et"
+
+#: ui/gtk/help-overlay.ui:334
+msgctxt "shortcut window"
+msgid "Insert a link"
+msgstr "Keçid daxil et"
+
+#: ui/gtk/help-overlay.ui:346
+msgid "Application Shortcuts"
+msgstr "Tətbiqin qısayolları"
+
+#: ui/gtk/help-overlay.ui:354
+msgctxt "shortcut window"
+msgid "Show help"
+msgstr "Köməyi göstər"
+
+#: ui/gtk/help-overlay.ui:361
+msgctxt "shortcut window"
+msgid "Show keyboard shortcuts"
+msgstr "Klaviatura qısayollarını göstər"
+
+#: ui/gtk/help-overlay.ui:368
+msgctxt "shortcut window"
+msgid "Open a new window"
+msgstr "Yeni pəncərə aç"
+
+#: ui/gtk/help-overlay.ui:375
+msgctxt "shortcut window"
+msgid "Close the current window"
+msgstr "Cari pəncərəni bağla"
+
+#: ui/gtk/help-overlay.ui:382
+msgctxt "shortcut window"
+msgid "Quit the application"
+msgstr "Tətbiqdən çıx"
+
+#: ui/gtk/help-overlay.ui:391
+msgctxt "shortcut window"
+msgid "Keyboard navigation"
+msgstr "Klaviatura ilə hərəkət"
+
+#: ui/gtk/help-overlay.ui:395
+msgctxt "shortcut window"
+msgid "Select Inbox"
+msgstr "Gələnləri seç"
+
+#: ui/gtk/help-overlay.ui:402
+msgctxt "shortcut window"
+msgid "Go to next/previous pane"
+msgstr "Növbəti/əvvəlki panelə keç"
+
+#: ui/gtk/help-overlay.ui:410
+msgctxt "shortcut window"
+msgid "Select next/previous conversation"
+msgstr "Növbəti/əvvəlki yazışmanı seç"
+
+#: ui/gtk/help-overlay.ui:417
+msgctxt "shortcut window"
+msgid "Focus next/previous message"
+msgstr "Növbəti/əvvəlki mesaja fokuslan"
+
+#: ui/gtk/help-overlay.ui:429
+msgid "Single-key Shortcuts"
+msgstr "Tək düyməli qısayollar"
+
+#: ui/gtk/help-overlay.ui:434
+msgctxt "shortcut window"
+msgid "Single-key shortcuts (if enabled)"
+msgstr "Tək düyməli qısayollar (aktivdirsə)"
+
+#: ui/gtk/help-overlay.ui:443
+msgctxt "shortcut window"
+msgid "Reply to sender "
+msgstr "Göndərənə cavab ver "
+
+#: ui/gtk/help-overlay.ui:530
+msgctxt "shortcut window"
+msgid "Select next/previous conversations"
+msgstr "Növbəti/əvvəlki yazışmaları seç"
+
+#. Dialog title for displaying the raw RFC 822 source of an email message.
+#: ui/message-source-dialog.ui:13
+msgid "Message Source"
+msgstr "Mesajın mənbəyi"
+
+#. Button label for saving the raw email message source to a file.
+#: ui/message-source-dialog.ui:17
+msgid "Save As…"
+msgstr "Fərqli saxla…"
+
+#. Tooltip for saving the raw email message source to a file.
+#: ui/message-source-dialog.ui:20
+msgid "Save message source to a file"
+msgstr "Mesajın mənbəyini faylda saxla"
+
+#: ui/password-dialog.glade:66
+msgid "SMTP Credentials"
+msgstr "SMTP kimlik məlumatları"
+
+#: ui/password-dialog.glade:82
+msgid "Username"
+msgstr "İstifadəçi adı"
+
+#: ui/password-dialog.glade:140
+msgid "_Remember password"
+msgstr "Şifrəni _yadda saxla"
+
+#: ui/password-dialog.glade:195
+msgid "_Authenticate"
+msgstr "_Kimliyi doğrula"
