@@ -190,15 +190,48 @@ public class ConversationWebView : Components.WebView {
                                 uint keyval,
                                 uint keycode,
                                 Gdk.ModifierType state) {
-        //XXX GTK4 not sure what to do here
         // WebView consumes a number of key presses for scrolling
         // itself internally, but we want them to navigate around in
-        // ConversationListBox, so don't forward any on.
-        bool ret = Gdk.EVENT_PROPAGATE;
-        // if (!(((int) keyval) in BLACKLISTED_KEY_CODES)) {
-        //     ret = base.key_press_event(event);
-        // }
-        return ret;
+        // ConversationListBox instead.
+        Gdk.ModifierType mods = state & (
+            Gdk.ModifierType.CONTROL_MASK |
+            Gdk.ModifierType.ALT_MASK |
+            Gdk.ModifierType.SUPER_MASK
+        );
+        if (mods == 0 && (keyval in BLACKLISTED_KEY_CODES)) {
+            var list_box = get_ancestor(typeof(ConversationListBox)) as ConversationListBox;
+            if (list_box != null) {
+                switch (keyval) {
+                case Gdk.Key.space:
+                case Gdk.Key.KP_Space:
+                    if ((state & Gdk.ModifierType.SHIFT_MASK) != 0) {
+                        list_box.focus_prev();
+                    } else {
+                        list_box.focus_next();
+                    }
+                    return Gdk.EVENT_STOP;
+                case Gdk.Key.Up:
+                    list_box.scroll(Gtk.ScrollType.STEP_UP);
+                    return Gdk.EVENT_STOP;
+                case Gdk.Key.Down:
+                    list_box.scroll(Gtk.ScrollType.STEP_DOWN);
+                    return Gdk.EVENT_STOP;
+                case Gdk.Key.Page_Up:
+                    list_box.scroll(Gtk.ScrollType.PAGE_UP);
+                    return Gdk.EVENT_STOP;
+                case Gdk.Key.Page_Down:
+                    list_box.scroll(Gtk.ScrollType.PAGE_DOWN);
+                    return Gdk.EVENT_STOP;
+                case Gdk.Key.Home:
+                    list_box.scroll(Gtk.ScrollType.START);
+                    return Gdk.EVENT_STOP;
+                case Gdk.Key.End:
+                    list_box.scroll(Gtk.ScrollType.END);
+                    return Gdk.EVENT_STOP;
+                }
+            }
+        }
+        return Gdk.EVENT_PROPAGATE;
     }
 
     public override void measure(Gtk.Orientation orientation,
@@ -236,6 +269,7 @@ public class ConversationWebView : Components.WebView {
         this.notify["preferred-height"].connect(() => queue_resize());
 
         Gtk.EventControllerKey controller = new Gtk.EventControllerKey();
+        controller.propagation_phase = Gtk.PropagationPhase.CAPTURE;
         controller.key_pressed.connect(on_key_pressed);
         add_controller(controller);
     }

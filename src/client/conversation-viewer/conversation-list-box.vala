@@ -302,6 +302,7 @@ public class ConversationListBox : Adw.Bin, Geary.BaseInterface {
         protected ConversationRow(Geary.Email? email) {
             base_ref();
             this.email = email;
+            this.overflow = Gtk.Overflow.HIDDEN;
             notify["is-expanded"].connect(update_css_class);
             show();
         }
@@ -321,11 +322,23 @@ public class ConversationListBox : Adw.Bin, Geary.BaseInterface {
             // Not supported by default
         }
 
+        private bool should_scroll_on_allocate = false;
+
         // Enables firing the should_scroll signal when this row is
         // allocated a size
         public void enable_should_scroll() {
-            //XXX GTK4 - once we work with models, we won't need this
-            // this.size_allocate.connect(on_size_allocate);
+            this.should_scroll_on_allocate = true;
+        }
+
+        public override void size_allocate(int width, int height, int baseline) {
+            base.size_allocate(width, height, baseline);
+            if (this.should_scroll_on_allocate) {
+                this.should_scroll_on_allocate = false;
+                GLib.Idle.add(() => {
+                    should_scroll();
+                    return GLib.Source.REMOVE;
+                });
+            }
         }
 
         private void update_css_class() {
@@ -354,16 +367,6 @@ public class ConversationListBox : Adw.Bin, Geary.BaseInterface {
                 remove_css_class(class_name);
             }
         }
-
-        //XXX GTK4 - once we work with models, we won't need this
-#if 0
-        protected void on_size_allocate() {
-            // Disable should_scroll so we don't keep on scrolling
-            // later, like when the window has been resized.
-            this.size_allocate.disconnect(on_size_allocate);
-            should_scroll();
-        }
-#endif
     }
 
 
@@ -465,38 +468,62 @@ public class ConversationListBox : Adw.Bin, Geary.BaseInterface {
 
 
     static construct {
-        add_shortcut(new Gtk.Shortcut(Gtk.ShortcutTrigger.parse_string("Space"),
-                     new Gtk.NamedAction("focus-next")));
-        add_shortcut(new Gtk.Shortcut(Gtk.ShortcutTrigger.parse_string("<Shift>Space"),
-                     new Gtk.NamedAction("focus-prev")));
-
-        //XXX GTK4
-#if 0
-        Gtk.BindingEntry.add_signal(
-            bindings, Gdk.Key.Up, 0, "scroll", 1,
-            typeof(Gtk.ScrollType), Gtk.ScrollType.STEP_UP
-        );
-        Gtk.BindingEntry.add_signal(
-            bindings, Gdk.Key.Down, 0, "scroll", 1,
-            typeof(Gtk.ScrollType), Gtk.ScrollType.STEP_DOWN
-        );
-        Gtk.BindingEntry.add_signal(
-            bindings, Gdk.Key.Page_Up, 0, "scroll", 1,
-            typeof(Gtk.ScrollType), Gtk.ScrollType.PAGE_UP
-        );
-        Gtk.BindingEntry.add_signal(
-            bindings, Gdk.Key.Page_Down, 0, "scroll", 1,
-            typeof(Gtk.ScrollType), Gtk.ScrollType.PAGE_DOWN
-        );
-        Gtk.BindingEntry.add_signal(
-            bindings, Gdk.Key.Home, 0, "scroll", 1,
-            typeof(Gtk.ScrollType), Gtk.ScrollType.START
-        );
-        Gtk.BindingEntry.add_signal(
-            bindings, Gdk.Key.End, 0, "scroll", 1,
-            typeof(Gtk.ScrollType), Gtk.ScrollType.END
-        );
-#endif
+        add_shortcut(new Gtk.Shortcut(
+            Gtk.ShortcutTrigger.parse_string("space"),
+            new Gtk.CallbackAction((widget, args) => {
+                ((ConversationListBox) widget).focus_next();
+                return true;
+            })
+        ));
+        add_shortcut(new Gtk.Shortcut(
+            Gtk.ShortcutTrigger.parse_string("<Shift>space"),
+            new Gtk.CallbackAction((widget, args) => {
+                ((ConversationListBox) widget).focus_prev();
+                return true;
+            })
+        ));
+        add_shortcut(new Gtk.Shortcut(
+            Gtk.ShortcutTrigger.parse_string("Up"),
+            new Gtk.CallbackAction((widget, args) => {
+                ((ConversationListBox) widget).scroll(Gtk.ScrollType.STEP_UP);
+                return true;
+            })
+        ));
+        add_shortcut(new Gtk.Shortcut(
+            Gtk.ShortcutTrigger.parse_string("Down"),
+            new Gtk.CallbackAction((widget, args) => {
+                ((ConversationListBox) widget).scroll(Gtk.ScrollType.STEP_DOWN);
+                return true;
+            })
+        ));
+        add_shortcut(new Gtk.Shortcut(
+            Gtk.ShortcutTrigger.parse_string("Page_Up"),
+            new Gtk.CallbackAction((widget, args) => {
+                ((ConversationListBox) widget).scroll(Gtk.ScrollType.PAGE_UP);
+                return true;
+            })
+        ));
+        add_shortcut(new Gtk.Shortcut(
+            Gtk.ShortcutTrigger.parse_string("Page_Down"),
+            new Gtk.CallbackAction((widget, args) => {
+                ((ConversationListBox) widget).scroll(Gtk.ScrollType.PAGE_DOWN);
+                return true;
+            })
+        ));
+        add_shortcut(new Gtk.Shortcut(
+            Gtk.ShortcutTrigger.parse_string("Home"),
+            new Gtk.CallbackAction((widget, args) => {
+                ((ConversationListBox) widget).scroll(Gtk.ScrollType.START);
+                return true;
+            })
+        ));
+        add_shortcut(new Gtk.Shortcut(
+            Gtk.ShortcutTrigger.parse_string("End"),
+            new Gtk.CallbackAction((widget, args) => {
+                ((ConversationListBox) widget).scroll(Gtk.ScrollType.END);
+                return true;
+            })
+        ));
     }
 
     private static int on_sort(Gtk.ListBoxRow row1, Gtk.ListBoxRow row2) {
@@ -1247,15 +1274,14 @@ public class ConversationListBox : Adw.Bin, Geary.BaseInterface {
         );
 
         ConversationMessage conversation_message = view.primary_message;
-        // XXX GTK4 - I think we can do this separately
-#if 0
-        conversation_message.body_container.button_release_event.connect_after((event) => {
-                // Consume all non-consumed clicks so the row is not
-                // inadvertently activated after clicking on the
-                // email body.
-                return true;
-            });
-#endif
+        var body_click = new Gtk.GestureClick();
+        body_click.released.connect((n_press, x, y) => {
+            // Consume all non-consumed clicks so the row is not
+            // inadvertently activated after clicking on the
+            // email body.
+            body_click.set_state(Gtk.EventSequenceState.CLAIMED);
+        });
+        conversation_message.body_container.add_controller(body_click);
 
         EmailRow row = new EmailRow(view);
         row.email_loaded.connect((e) => { email_loaded(e); });
