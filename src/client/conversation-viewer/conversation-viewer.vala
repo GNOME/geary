@@ -225,14 +225,11 @@ public class ConversationViewer : Adw.Bin, Geary.BaseInterface {
         this.conversation_find_prev.set_sensitive(false);
         new_list.search.matches_updated.connect((count) => {
                 bool found = count > 0;
-                //XXX GTK4 - Gtk.SearchEntry doesn't have a icon API anymore
-#if 0
-                this.conversation_find_entry.set_icon_from_icon_name(
-                    Gtk.EntryIconPosition.PRIMARY,
-                    found || Geary.String.is_empty(this.conversation_find_entry.text)
-                    ? "edit-find-symbolic" : "computer-fail-symbolic"
-                );
-#endif
+                if (!found && !Geary.String.is_empty(this.conversation_find_entry.text)) {
+                    this.conversation_find_entry.add_css_class("error");
+                } else {
+                    this.conversation_find_entry.remove_css_class("error");
+                }
                 this.conversation_find_next.sensitive = found;
                 this.conversation_find_prev.sensitive = found;
             });
