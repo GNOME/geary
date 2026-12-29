@@ -5,15 +5,15 @@
 #
 # Translators:
 # Iñaki Larrañaga Murgoitio <dooteo@zundan.com>, 2014.
-# Asier Sarasua Garmendia <asiersarasua@ni.eus>, 2019, 2020, 2021, 2022, 2023.
 # Porrumentzio <porrumentzio@riseup.net>, 2022.
+# Asier Saratsua Garmendia <asiersarasua@ni.eus>, 2019, 2020, 2021, 2022, 2023, 2026.
 #
 msgid ""
 msgstr "Project-Id-Version: geary-0.4.1\n"
-"Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/geary/issues\n"
-"POT-Creation-Date: 2023-09-09 12:14+0000\n"
-"PO-Revision-Date: 2023-09-12 17:52+0200\n"
-"Last-Translator: Asier Sarasua Garmendia <asiersarasua@ni.eus>\n"
+"Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/geary/issues/\n"
+"POT-Creation-Date: 2026-12-19 16:01+0000\n"
+"PO-Revision-Date: 2026-12-29 17:52+0200\n"
+"Last-Translator: Asier Saratsua Garmendia <asiersarasua@ni.eus>\n"
 "Language-Team: Basque <Librezale>\n"
 "Language: eu\n"
 "MIME-Version: 1.0\n"
@@ -21,107 +21,51 @@ msgstr "Project-Id-Version: geary-0.4.1\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
 
-#: desktop/geary-attach.contract.desktop.in:3
+#: desktop/geary-attach.contract.desktop.in:2
 msgid "Send by email"
 msgstr "Bidali posta elektroniko bidez"
 
-#: desktop/geary-attach.contract.desktop.in:6
+#: desktop/geary-attach.contract.desktop.in:5
 msgid "Send files using Geary"
 msgstr "Bidali fitxategiak Geary erabilita"
 
 #. Translators: The application name
-#: desktop/geary-autostart.desktop.in.in:3
-#: desktop/org.gnome.Geary.appdata.xml.in.in:11
-#: desktop/org.gnome.Geary.desktop.in.in:3
+#: desktop/geary-autostart.desktop.in.in:2
+#: desktop/org.gnome.Geary.desktop.in.in:2
+#: desktop/org.gnome.Geary.metainfo.xml.in.in:11
 #: src/client/accounts/accounts-editor-servers-pane.vala:551
-#: src/client/application/application-main-window.vala:718
+#: src/client/application/application-main-window.vala:710
 msgid "Geary"
 msgstr "Geary"
 
-#: desktop/geary-autostart.desktop.in.in:4
-#: desktop/org.gnome.Geary.desktop.in.in:4
+#: desktop/geary-autostart.desktop.in.in:3
+#: desktop/org.gnome.Geary.desktop.in.in:3
 msgid "Email"
 msgstr "Posta elektronikoa"
 
 #. Translators: The application's summary / tagline
-#: desktop/geary-autostart.desktop.in.in:5
-#: desktop/org.gnome.Geary.appdata.xml.in.in:15
-#: desktop/org.gnome.Geary.desktop.in.in:5
-#: src/client/application/application-client.vala:33
+#: desktop/geary-autostart.desktop.in.in:4
+#: desktop/org.gnome.Geary.desktop.in.in:4
+#: desktop/org.gnome.Geary.metainfo.xml.in.in:15
+#: src/client/application/application-client.vala:18
 msgid "Send and receive email"
 msgstr "Bidali eta jaso mezuak"
 
 #. Translators: These are desktop search terms. Do not translate semicolons, end line with a semicolon.
-#: desktop/geary-autostart.desktop.in.in:7
+#: desktop/geary-autostart.desktop.in.in:6
 msgid "Email;E-mail;Mail;"
 msgstr "posta;helb.elek;helb.el.;"
 
-#. Translators: The development team's name
-#: desktop/org.gnome.Geary.appdata.xml.in.in:13
-msgid "Geary Development Team"
-msgstr "Geary aplikazioaren garatzaile-taldea"
-
-#: desktop/org.gnome.Geary.appdata.xml.in.in:17
-msgid ""
-"Geary is an email application built around conversations, for the GNOME 3 "
-"desktop. It allows you to read, find and send email with a straightforward, "
-"modern interface."
-msgstr "Geary posta elektronikoko aplikazio bat da, berriketen inguruan eraikitakoa eta GNOME 3 mahaigainean dabilena. Interfaze garbi eta modernoa du eta posta-mezuak irakurri, aurkitu eta bidaltzeko balio dizu."
-
-#: desktop/org.gnome.Geary.appdata.xml.in.in:22
-msgid ""
-"Conversations allow you to read a complete discussion without having to find "
-"and click from message to message."
-msgstr "Berriketak erabilita, eztabaida osoak irakur daitezke mezu batetik hurrengora jauzi egin behar izan gabe."
-
-#: desktop/org.gnome.Geary.appdata.xml.in.in:26
-msgid "Geary’s features include:"
-msgstr "Geary-ren eginbide nagusiak honakoak dira:"
-
-#: desktop/org.gnome.Geary.appdata.xml.in.in:28
-msgid "Quick email account setup"
-msgstr "Posta-kontuen konfigurazio azkarra"
-
-#: desktop/org.gnome.Geary.appdata.xml.in.in:29
-msgid "Shows related messages together in conversations"
-msgstr "Elkarri lotutako mezuak berriketa moduan erakusten ditu"
-
-#: desktop/org.gnome.Geary.appdata.xml.in.in:30
-msgid "Fast, full text and keyword search"
-msgstr "Bilaketa azkarra, testu osoena zein gako-hitzena"
-
-#: desktop/org.gnome.Geary.appdata.xml.in.in:31
-msgid "Full-featured HTML and plain text message composer"
-msgstr "HTML formatuko zein testu soileko mezuen konposatzailea"
-
-#: desktop/org.gnome.Geary.appdata.xml.in.in:32
-msgid "Desktop notification of new mail"
-msgstr "Mezu berrien jakinarazpena mahaigainean"
-
-#: desktop/org.gnome.Geary.appdata.xml.in.in:33
-msgid "Compatible with GMail, Yahoo! Mail, Outlook.com and other IMAP servers"
-msgstr "GMail, Yahoo! Mail, Outlook.com eta beste IMAP zerbitzari batzuekin bateragarria"
-
-#. Translators: A screenshot description.
-#: desktop/org.gnome.Geary.appdata.xml.in.in:50
-msgid "Geary displaying a conversation"
-msgstr "Geary berriketa bat bistaratzen"
-
-#. Translators: A screenshot description.
-#: desktop/org.gnome.Geary.appdata.xml.in.in:55
-msgid "Geary showing the rich text composer"
-msgstr "Geary testu aberatseko konposatzailea erakusten"
-
 #. Translators: These are desktop search terms. Do not translate semicolons, end line with a semicolon.
-#: desktop/org.gnome.Geary.desktop.in.in:7
+#: desktop/org.gnome.Geary.desktop.in.in:6
 msgid "Mail;E-mail;email;IMAP;GMail;Yahoo;Hotmail;Outlook;"
 msgstr "Posta;Posta elektronikoa;email;IMAP;GMail;Yahoo;Hotmail;Outlook;"
 
-#: desktop/org.gnome.Geary.desktop.in.in:24
+#: desktop/org.gnome.Geary.desktop.in.in:23
 msgid "Compose Message"
 msgstr "Prestatu mezua"
 
-#: desktop/org.gnome.Geary.desktop.in.in:28
+#: desktop/org.gnome.Geary.desktop.in.in:27
 msgid "New Window"
 msgstr "Leiho berria"
 
@@ -174,141 +118,208 @@ msgid "True if we should display a short preview of each message."
 msgstr "Egia mezu bakoitzaren aurrebista laburra bistaratzeko."
 
 #: desktop/org.gnome.Geary.gschema.xml:44
+msgid "Override colors in HTML emails"
+msgstr "Indargabetu HTML mezuetako koloreak"
+
+#: desktop/org.gnome.Geary.gschema.xml:45
+#: src/client/components/components-preferences-window.vala:184
+msgid ""
+"Overrides the original colors in HTML messages to integrate better with the "
+"app theme."
+msgstr "HTML mezuetako koloreak indargabetzen ditu aplikazioaren gaiarekin hobeto integratzeko."
+
+#: desktop/org.gnome.Geary.gschema.xml:50
 msgid "Move messages by default"
 msgstr "Modu lehenetsian, mugitu mezuak"
 
-#: desktop/org.gnome.Geary.gschema.xml:45
+#: desktop/org.gnome.Geary.gschema.xml:51
 msgid "When tagging a message, move it to destination folder."
 msgstr "Mezu bati etiketak ezartzean, eraman helburuko karpetara."
 
-#: desktop/org.gnome.Geary.gschema.xml:50
+#: desktop/org.gnome.Geary.gschema.xml:56
 msgid "Use single key shortcuts"
 msgstr "Erabili tekla bakarreko lasterbideak"
 
-#: desktop/org.gnome.Geary.gschema.xml:51
+#: desktop/org.gnome.Geary.gschema.xml:57
 msgid ""
 "Enables shortcuts for email actions that do not require pressing <Ctrl> to "
 "emulate those used by Gmail."
 msgstr "<Ctrl> sakatzea behar ez duten lasterbideak gaitzen ditu posta-ekintzetarako, Gmail-ek erabiltzen dituenak emulatzeko."
 
-#: desktop/org.gnome.Geary.gschema.xml:58
+#: desktop/org.gnome.Geary.gschema.xml:64
 msgid "Languages that shall be used in the spell checker"
 msgstr "Ortografia-egiaztatzailean erabiliko diren hizkuntzak"
 
-#: desktop/org.gnome.Geary.gschema.xml:59
+#: desktop/org.gnome.Geary.gschema.xml:65
 msgid ""
 "A list of POSIX locales, with the empty list disabling spell checking and "
 "the null list using desktop languages by default."
 msgstr "POSIX hizkuntzen zerrenda bat, zerrenda k ortografia egiaztatzea desgaitzen du eta zerrenda nuluak mahaigainaren hizkuntza lehenetsia erabiltzen du."
 
-#: desktop/org.gnome.Geary.gschema.xml:66
+#: desktop/org.gnome.Geary.gschema.xml:72
 msgid "Languages that are displayed in the spell checker popover"
 msgstr "Ortografia-egiaztatzailearen bunbuiloan bistaratuko diren hizkuntzak"
 
-#: desktop/org.gnome.Geary.gschema.xml:67
+#: desktop/org.gnome.Geary.gschema.xml:73
 msgid ""
 "List of languages that are always displayed in the popover of the spell "
 "checker."
 msgstr "Ortografia-egiaztatzailearen bunbuiloan beti bistaratuko diren hizkuntzak"
 
-#: desktop/org.gnome.Geary.gschema.xml:72
+#: desktop/org.gnome.Geary.gschema.xml:78
 msgid "Run application in background on logon and when closed"
 msgstr "Exekutatu aplikazioa atzeko planoan saioa hasita dagoenean eta ixten denean"
 
-#: desktop/org.gnome.Geary.gschema.xml:73
+#: desktop/org.gnome.Geary.gschema.xml:79
 msgid "True to run application in background."
 msgstr "True (egia) aplikazioa atzeko planoan exekutatu dadin."
 
-#: desktop/org.gnome.Geary.gschema.xml:78
+#: desktop/org.gnome.Geary.gschema.xml:84
 msgid "Ask when opening an attachment"
 msgstr "Galdetu eranskin bat irekitzean"
 
-#: desktop/org.gnome.Geary.gschema.xml:79
+#: desktop/org.gnome.Geary.gschema.xml:85
 msgid "True to ask when opening an attachment."
 msgstr "Egia eranskin bat irekitzean galdetzeko."
 
-#: desktop/org.gnome.Geary.gschema.xml:84
+#: desktop/org.gnome.Geary.gschema.xml:90
 msgid "Whether to compose emails in HTML"
 msgstr "Mezuak HTML formatuan sortuko diren ala ez"
 
-#: desktop/org.gnome.Geary.gschema.xml:85
+#: desktop/org.gnome.Geary.gschema.xml:91
 msgid "True to compose emails in HTML; false for plain text."
 msgstr "Egia posta-mezuak HTML formatuan konposatzeko; faltsua testu soilerako."
 
-#: desktop/org.gnome.Geary.gschema.xml:90
+#: desktop/org.gnome.Geary.gschema.xml:96
 msgid "Advisory strategy for full-text searching"
 msgstr "Testu osoak bilatzeko gomendatzen den estrategia"
 
-#: desktop/org.gnome.Geary.gschema.xml:91
+#: desktop/org.gnome.Geary.gschema.xml:97
 msgid ""
 "Acceptable values are “exact”, “conservative”, “aggressive”, and “horizon”."
 msgstr "Balio onartuak: “exact” (zehatza), “conservative” (kontserbadorea), “aggressive” (erasokorra) eta “horizon” (zeruertza)."
 
-#: desktop/org.gnome.Geary.gschema.xml:96
+#: desktop/org.gnome.Geary.gschema.xml:102
 msgid "Zoom of conversation viewer"
 msgstr "Berriketa-ikustailearen zooma"
 
-#: desktop/org.gnome.Geary.gschema.xml:97
+#: desktop/org.gnome.Geary.gschema.xml:103
 msgid "The zoom to apply on the conservation view."
 msgstr "Berriketa-ikustaileari aplikatuko zaion zooma."
 
-#: desktop/org.gnome.Geary.gschema.xml:102
+#: desktop/org.gnome.Geary.gschema.xml:108
 msgid "Size of detached composer window"
 msgstr "Askatutako konposatzaile-leihoaren tamaina"
 
-#: desktop/org.gnome.Geary.gschema.xml:103
+#: desktop/org.gnome.Geary.gschema.xml:109
 msgid "The last recorded size of the detached composer window."
 msgstr "Askatutako konposatzaile-leihoan erregistratu den azken tamaina."
 
-#: desktop/org.gnome.Geary.gschema.xml:108
+#: desktop/org.gnome.Geary.gschema.xml:114
 msgid "Allow images for these domains"
 msgstr "Baimendu irudiak honako domeinuetan"
 
-#: desktop/org.gnome.Geary.gschema.xml:109
+#: desktop/org.gnome.Geary.gschema.xml:115
 msgid "Images from these domains will be trusted"
 msgstr "Honako domeinuetako irudiak fidagarritzat hartuko dira"
 
-#: desktop/org.gnome.Geary.gschema.xml:114
+#: desktop/org.gnome.Geary.gschema.xml:120
 msgid "Undo sending email delay"
 msgstr "Desegin mezua bidaltzearen atzerapena"
 
-#: desktop/org.gnome.Geary.gschema.xml:115
+#: desktop/org.gnome.Geary.gschema.xml:121
 msgid ""
 "The number of seconds to wait before sending an email. Set to zero or less "
 "to disable."
 msgstr "Mezu bat bidali baino lehen igaroko den segundo kopurua. Ezarri zero balioa desgaitzeko."
 
-#: desktop/org.gnome.Geary.gschema.xml:121
+#: desktop/org.gnome.Geary.gschema.xml:127
 msgid "Brief notification display time"
 msgstr "Jakinarazpen laburren bistaratze-denbora"
 
-#: desktop/org.gnome.Geary.gschema.xml:122
+#: desktop/org.gnome.Geary.gschema.xml:128
 msgid ""
 "The length of time in seconds for which brief notifications should be "
 "displayed."
 msgstr "Jakinarazpen laburrak zenbat denbora bistaratuko diren, segundotan."
 
-#: desktop/org.gnome.Geary.gschema.xml:128
+#: desktop/org.gnome.Geary.gschema.xml:134
 msgid "List of optional plugins"
 msgstr "Aukerako pluginen zerrenda"
 
-#: desktop/org.gnome.Geary.gschema.xml:129
+#: desktop/org.gnome.Geary.gschema.xml:135
 msgid "Plugins listed here will be loaded on startup."
 msgstr "Hemen zerrendatutako pluginak abioan kargatuko dira."
 
-#: desktop/org.gnome.Geary.gschema.xml:134
+#: desktop/org.gnome.Geary.gschema.xml:140
 msgid "Whether we migrated the old settings"
 msgstr "Ezarpen zaharrak migratuko diren ala ez"
 
-#: desktop/org.gnome.Geary.gschema.xml:135
+#: desktop/org.gnome.Geary.gschema.xml:141
 msgid ""
 "False to check for the old “org.yorba.geary”-schema and copy its values."
 msgstr "Faltsua “org.yorba.geary”-eskema zaharra egiaztatzeko eta haren balioak kopiatzeko."
 
+#. Translators: The development team's name
+#: desktop/org.gnome.Geary.metainfo.xml.in.in:13
+msgid "Geary Development Team"
+msgstr "Geary aplikazioaren garatzaile-taldea"
+
+#: desktop/org.gnome.Geary.metainfo.xml.in.in:17
+msgid ""
+"Geary is an email application built around conversations, for the GNOME "
+"desktop. It allows you to read, find and send email with a straightforward, "
+"modern interface."
+msgstr "Geary posta elektronikoko aplikazio bat da, berriketen inguruan eraikitakoa eta GNOME mahaigainean dabilena. Interfaze garbi eta modernoa du eta posta-mezuak irakurri, aurkitu eta bidaltzeko balio dizu."
+
+#: desktop/org.gnome.Geary.metainfo.xml.in.in:22
+msgid ""
+"Conversations allow you to read a complete discussion without having to find "
+"and click from message to message."
+msgstr "Berriketak erabilita, eztabaida osoak irakur daitezke mezu batetik hurrengora jauzi egin behar izan gabe."
+
+#: desktop/org.gnome.Geary.metainfo.xml.in.in:26
+msgid "Geary’s features include:"
+msgstr "Geary-ren eginbide nagusiak honakoak dira:"
+
+#: desktop/org.gnome.Geary.metainfo.xml.in.in:28
+msgid "Quick email account setup"
+msgstr "Posta-kontuen konfigurazio azkarra"
+
+#: desktop/org.gnome.Geary.metainfo.xml.in.in:29
+msgid "Shows related messages together in conversations"
+msgstr "Elkarri lotutako mezuak berriketa moduan erakusten ditu"
+
+#: desktop/org.gnome.Geary.metainfo.xml.in.in:30
+msgid "Fast, full text and keyword search"
+msgstr "Bilaketa azkarra, testu osoena zein gako-hitzena"
+
+#: desktop/org.gnome.Geary.metainfo.xml.in.in:31
+msgid "Full-featured HTML and plain text message composer"
+msgstr "HTML formatuko zein testu soileko mezuen konposatzailea"
+
+#: desktop/org.gnome.Geary.metainfo.xml.in.in:32
+msgid "Desktop notification of new mail"
+msgstr "Mezu berrien jakinarazpena mahaigainean"
+
+#: desktop/org.gnome.Geary.metainfo.xml.in.in:33
+msgid "Compatible with GMail, Yahoo! Mail, Outlook.com and other IMAP servers"
+msgstr "GMail, Yahoo! Mail, Outlook.com eta beste IMAP zerbitzari batzuekin bateragarria"
+
+#. Translators: A screenshot description.
+#: desktop/org.gnome.Geary.metainfo.xml.in.in:50
+msgid "Geary displaying a conversation"
+msgstr "Geary berriketa bat bistaratzen"
+
+#. Translators: A screenshot description.
+#: desktop/org.gnome.Geary.metainfo.xml.in.in:55
+msgid "Geary showing the rich text composer"
+msgstr "Geary testu aberatseko konposatzailea erakusten"
+
 #. Translators: In-app notification label, when
 #. the app had a problem pinning an otherwise
 #. untrusted TLS certificate
-#: src/client/accounts/accounts-editor.vala:208
+#: src/client/accounts/accounts-editor.vala:216
 msgid "Failed to store certificate"
 msgstr "Huts egin du ziurtagiria biltegiratzeak"
 
@@ -382,7 +393,7 @@ msgstr "Zure izena"
 #. email address when editing a user's sender address
 #. preferences for an account.
 #: src/client/accounts/accounts-editor-add-pane.vala:681
-#: src/client/accounts/accounts-editor-edit-pane.vala:527
+#: src/client/accounts/accounts-editor-edit-pane.vala:528
 msgid "Email address"
 msgstr "Helbide elektronikoa"
 
@@ -392,7 +403,7 @@ msgstr "Helbide elektronikoa"
 #. address part of an email address when editing a user's
 #. sender address preferences for an account.
 #: src/client/accounts/accounts-editor-add-pane.vala:685
-#: src/client/accounts/accounts-editor-edit-pane.vala:493
+#: src/client/accounts/accounts-editor-edit-pane.vala:494
 msgid "person@example.com"
 msgstr "pertsona@abidibea.com"
 
@@ -443,9 +454,14 @@ msgstr "SMTP zerbitzaria"
 msgid "smtp.example.com"
 msgstr "smtp.adibidea.com"
 
-#. This is the remove account button in the account settings.
+#: src/client/accounts/accounts-editor-edit-pane.vala:163
+#: src/client/accounts/accounts-editor-list-pane.vala:234
+#: src/client/application/application-main-window.vala:2329
+#: ui/accounts_editor_edit_pane.ui:42
+msgid "Undo"
+msgstr "Desegin"
+
 #: src/client/accounts/accounts-editor-edit-pane.vala:211
-#: ui/accounts_editor_edit_pane.ui:240
 msgid "Remove Account"
 msgstr "Kendu kontua"
 
@@ -491,32 +507,32 @@ msgstr "Gehitu bidaltzailearen posta-helbide berria"
 #. Translators: Label used to indicate the user has
 #. provided no display name for one of their sender
 #. email addresses in their account settings.
-#: src/client/accounts/accounts-editor-edit-pane.vala:437
+#: src/client/accounts/accounts-editor-edit-pane.vala:438
 msgid "Name not set"
 msgstr "Izena ez da ezarri"
 
 #. Translators: This is used as a placeholder for the
 #. display name for an email address when editing a user's
 #. sender address preferences for an account.
-#: src/client/accounts/accounts-editor-edit-pane.vala:478
+#: src/client/accounts/accounts-editor-edit-pane.vala:479
 msgid "Sender Name"
 msgstr "Bidaltzailearen izena"
 
-#: src/client/accounts/accounts-editor-edit-pane.vala:505
+#: src/client/accounts/accounts-editor-edit-pane.vala:506
 msgid "Remove"
 msgstr "Kendu"
 
 #. Translators: Label used for the display name part of an
 #. email address when editing a user's sender address
 #. preferences for an account.
-#: src/client/accounts/accounts-editor-edit-pane.vala:520
+#: src/client/accounts/accounts-editor-edit-pane.vala:521
 msgid "Sender name"
 msgstr "Bidaltzailearen izena"
 
 #. Translators: Label used as the undo tooltip after adding an
 #. new sender email address to an account. The string
 #. substitution is the email address added.
-#: src/client/accounts/accounts-editor-edit-pane.vala:587
+#: src/client/accounts/accounts-editor-edit-pane.vala:588
 #, c-format
 msgid "Remove “%s”"
 msgstr "Kendu “%s”"
@@ -524,7 +540,7 @@ msgstr "Kendu “%s”"
 #. Translators: Label used as the undo tooltip after editing a
 #. sender address for an account. The string substitution is
 #. the email address edited.
-#: src/client/accounts/accounts-editor-edit-pane.vala:627
+#: src/client/accounts/accounts-editor-edit-pane.vala:628
 #, c-format
 msgid "Undo changes to “%s”"
 msgstr "Desegin aldaketak “%s” helbidean"
@@ -532,7 +548,7 @@ msgstr "Desegin aldaketak “%s” helbidean"
 #. Translators: Label used as the undo tooltip after removing
 #. a sender address from an account. The string substitution
 #. is the email address edited.
-#: src/client/accounts/accounts-editor-edit-pane.vala:714
+#: src/client/accounts/accounts-editor-edit-pane.vala:715
 #, c-format
 msgid "Add “%s” back"
 msgstr "Gehitu “%s” berriro"
@@ -540,14 +556,14 @@ msgstr "Gehitu “%s” berriro"
 #. Translators: Label used as the undo tooltip after removing
 #. a sender address from an account. The string substitution
 #. is the email address edited.
-#: src/client/accounts/accounts-editor-edit-pane.vala:756
+#: src/client/accounts/accounts-editor-edit-pane.vala:757
 msgid "Undo signature changes"
 msgstr "Desegin sinadura-aldaketak"
 
 #. Translators: This label describes the account
 #. preference for the length of time (weeks, months or
 #. years) that past email should be downloaded.
-#: src/client/accounts/accounts-editor-edit-pane.vala:804
+#: src/client/accounts/accounts-editor-edit-pane.vala:805
 msgid "Download mail"
 msgstr "Deskargatu mezuak"
 
@@ -556,87 +572,82 @@ msgstr "Deskargatu mezuak"
 #. should be downloaded for an account. The
 #. string substitution is the duration,
 #. e.g. "1 month back".
-#: src/client/accounts/accounts-editor-edit-pane.vala:836
+#: src/client/accounts/accounts-editor-edit-pane.vala:837
 #, c-format
 msgid "Change download period back to: %s"
 msgstr "Aldatu deskarga-tartea berriro honetara: %s"
 
-#: src/client/accounts/accounts-editor-edit-pane.vala:857
+#: src/client/accounts/accounts-editor-edit-pane.vala:858
 msgid "Everything"
 msgstr "Dena"
 
-#: src/client/accounts/accounts-editor-edit-pane.vala:861
+#: src/client/accounts/accounts-editor-edit-pane.vala:862
 msgid "2 weeks back"
 msgstr "2 aste atzera"
 
-#: src/client/accounts/accounts-editor-edit-pane.vala:865
+#: src/client/accounts/accounts-editor-edit-pane.vala:866
 msgid "1 month back"
 msgstr "Hilabete 1 atzera"
 
-#: src/client/accounts/accounts-editor-edit-pane.vala:869
+#: src/client/accounts/accounts-editor-edit-pane.vala:870
 msgid "3 months back"
 msgstr "3 hilabete atzera"
 
-#: src/client/accounts/accounts-editor-edit-pane.vala:873
+#: src/client/accounts/accounts-editor-edit-pane.vala:874
 msgid "6 months back"
 msgstr "6 hilabete atzera"
 
-#: src/client/accounts/accounts-editor-edit-pane.vala:877
+#: src/client/accounts/accounts-editor-edit-pane.vala:878
 msgid "1 year back"
 msgstr "Urte 1 atzera"
 
-#: src/client/accounts/accounts-editor-edit-pane.vala:881
+#: src/client/accounts/accounts-editor-edit-pane.vala:882
 msgid "2 years back"
 msgstr "2 urte atzera"
 
-#: src/client/accounts/accounts-editor-edit-pane.vala:885
+#: src/client/accounts/accounts-editor-edit-pane.vala:886
 msgid "4 years back"
 msgstr "4 urte atzera"
 
-#: src/client/accounts/accounts-editor-edit-pane.vala:891
+#: src/client/accounts/accounts-editor-edit-pane.vala:892
 #, c-format
 msgid "%d day back"
 msgid_plural "%d days back"
 msgstr[0] "Egun %d atzera"
 msgstr[1] "%d egun atzera"
 
-#: src/client/accounts/accounts-editor-list-pane.vala:234
-#: src/client/application/application-main-window.vala:2317
-msgid "Undo"
-msgstr "Desegin"
-
 #: src/client/accounts/accounts-editor-list-pane.vala:243
-#: src/client/application/application-main-window.vala:2300
+#: src/client/application/application-main-window.vala:2312
 msgid "Redo"
 msgstr "Berregin"
 
-#: src/client/accounts/accounts-editor-list-pane.vala:326
-#: src/client/accounts/accounts-editor-row.vala:280
+#: src/client/accounts/accounts-editor-list-pane.vala:327
+#: src/client/accounts/accounts-editor-row.vala:303
 msgid "Gmail"
 msgstr "Gmail"
 
-#: src/client/accounts/accounts-editor-list-pane.vala:330
-#: src/client/accounts/accounts-editor-row.vala:284
+#: src/client/accounts/accounts-editor-list-pane.vala:331
+#: src/client/accounts/accounts-editor-row.vala:307
 msgid "Outlook.com"
 msgstr "Outlook.com"
 
 #. Translators: Tooltip for accounts that have been
 #. loaded but disabled by the user.
-#: src/client/accounts/accounts-editor-list-pane.vala:352
+#: src/client/accounts/accounts-editor-list-pane.vala:353
 msgid "This account has been disabled"
 msgstr "Kontu hau desgaitu egin da"
 
 #. Translators: Tooltip for accounts that have been
 #. loaded but because of some error are not able to be
 #. used.
-#: src/client/accounts/accounts-editor-list-pane.vala:361
+#: src/client/accounts/accounts-editor-list-pane.vala:362
 msgid "This account has encountered a problem and is unavailable"
 msgstr "Kontu honetan arazo bat aurkitu da eta ez dago erabilgarri"
 
 #. Translators: Notification shown after removing an
 #. account. The string substitution is the name of the
 #. account.
-#: src/client/accounts/accounts-editor-list-pane.vala:467
+#: src/client/accounts/accounts-editor-list-pane.vala:468
 #, c-format
 msgid "Account “%s” removed"
 msgstr "“%s” kontua kendu egin da"
@@ -644,7 +655,7 @@ msgstr "“%s” kontua kendu egin da"
 #. Translators: Notification shown after removing an account
 #. is undone. The string substitution is the name of the
 #. account.
-#: src/client/accounts/accounts-editor-list-pane.vala:474
+#: src/client/accounts/accounts-editor-list-pane.vala:475
 #, c-format
 msgid "Account “%s” restored"
 msgstr "“%s” kontua berrezarri egin da"
@@ -657,30 +668,30 @@ msgstr "Arrastatu elementu hau lekuz aldatzeko"
 #. Translators: Label describes the service provider
 #. hosting the email account, e.g. Gmail, Yahoo, or some
 #. other generic IMAP service.
-#: src/client/accounts/accounts-editor-row.vala:296
+#: src/client/accounts/accounts-editor-row.vala:319
 msgid "Service provider"
 msgstr "Zerbitzu-hornitzailea"
 
 #. Translators: This label describes what form of transport
 #. security (TLS, StartTLS, etc) used by an account's IMAP or SMTP
 #. service.
-#: src/client/accounts/accounts-editor-row.vala:470
+#: src/client/accounts/accounts-editor-row.vala:493
 msgid "Connection security"
-msgstr "Konezioaren segurtasuna"
+msgstr "Konexioaren segurtasuna"
 
 #. Translators: Label used when no auth scheme is used
 #. by an account's IMAP or SMTP service.
-#: src/client/accounts/accounts-editor-row.vala:481
+#: src/client/accounts/accounts-editor-row.vala:504
 #: src/client/accounts/accounts-editor-servers-pane.vala:751
 #: src/client/accounts/accounts-editor-servers-pane.vala:966
 msgid "None"
 msgstr "Bat ere ez"
 
-#: src/client/accounts/accounts-editor-row.vala:488
+#: src/client/accounts/accounts-editor-row.vala:511
 msgid "StartTLS"
 msgstr "StartTLS"
 
-#: src/client/accounts/accounts-editor-row.vala:495
+#: src/client/accounts/accounts-editor-row.vala:518
 msgid "TLS"
 msgstr "TLS"
 
@@ -688,29 +699,29 @@ msgstr "TLS"
 #. credentials (none, use IMAP, custom) when adding a new
 #. account
 #. Translators: An info bar button label
-#: src/client/accounts/accounts-editor-row.vala:536
-#: src/client/application/application-main-window.vala:650
+#: src/client/accounts/accounts-editor-row.vala:560
+#: src/client/application/application-main-window.vala:642
 msgid "Login"
 msgstr "Saio-hasiera"
 
 #. Translators: ComboBox value for source of SMTP
 #. authentication credentials (none) when adding a new
 #. account
-#: src/client/accounts/accounts-editor-row.vala:543
+#: src/client/accounts/accounts-editor-row.vala:576
 msgid "No login needed"
 msgstr "Ez da saiorik hasi behar"
 
 #. Translators: ComboBox value for source of SMTP
 #. authentication credentials (use IMAP) when adding a new
 #. account
-#: src/client/accounts/accounts-editor-row.vala:551
+#: src/client/accounts/accounts-editor-row.vala:588
 msgid "Use same login as receiving"
 msgstr "Erabili jasotzean erabilitako saio-hasiera bera"
 
 #. Translators: ComboBox value for source of SMTP
 #. authentication credentials (custom) when adding a new
 #. account
-#: src/client/accounts/accounts-editor-row.vala:559
+#: src/client/accounts/accounts-editor-row.vala:600
 msgid "Use a different login"
 msgstr "Erabili beste saio-hasiera bat"
 
@@ -785,140 +796,140 @@ msgstr "'%s'(e)n badago fitxategia lehendik. Hau ordeztean bere eduki guztia gai
 msgid "_Replace"
 msgstr "_Ordeztu"
 
-#: src/client/application/application-client.vala:34
+#: src/client/application/application-client.vala:19
 msgid "Copyright © 2016 Software Freedom Conservancy Inc."
 msgstr "Copyright © 2016 Software Freedom Conservancy Inc."
 
-#: src/client/application/application-client.vala:35
+#: src/client/application/application-client.vala:20
 msgid "Copyright © 2016-2021 Geary Development Team."
 msgstr "Copyright © 2016-2021 Geary garapen-taldea."
 
-#: src/client/application/application-client.vala:37
-msgid "Visit the Geary web site"
-msgstr "Bisitatu Geary-ren webgunea"
-
 #. / Command line option
-#: src/client/application/application-client.vala:101
+#: src/client/application/application-client.vala:77
 msgid "Print debug logging"
 msgstr "Inprimatu arazketa-egunkaria"
 
 #. / Command line option
-#: src/client/application/application-client.vala:104
+#: src/client/application/application-client.vala:80
 msgid "Enable WebKitGTK Inspector in web views"
 msgstr "Gaitu WebKitGTK Inspector web bistetan"
 
 #. / Command line option
-#: src/client/application/application-client.vala:107
+#: src/client/application/application-client.vala:83
 msgid "Log conversation monitoring"
 msgstr "Erregistratu berriketaren monitorizazioa"
 
 #. / Command line option
-#: src/client/application/application-client.vala:110
+#: src/client/application/application-client.vala:86
 msgid "Log IMAP network deserialization"
 msgstr "Erregistratu IMAP sarearen deserializatzea"
 
 #. / Command line option. "Normalization" can also be called
 #. / "synchronization".
-#: src/client/application/application-client.vala:114
+#: src/client/application/application-client.vala:90
 msgid "Log folder normalization"
 msgstr "Erregistratu karpetaren normalizazioa"
 
 #. / Command line option
-#: src/client/application/application-client.vala:117
+#: src/client/application/application-client.vala:93
 msgid "Log IMAP network activity"
 msgstr "Erregistratu IMAP sarearen jarduera"
 
 #. / Command line option. The IMAP replay queue is how changes
 #. / on the server are replicated on the client.  It could
 #. / also be called the IMAP events queue.
-#: src/client/application/application-client.vala:122
+#: src/client/application/application-client.vala:98
 msgid "Log IMAP replay queue"
 msgstr "Erregistratu IMAP gertaeren ilara"
 
 #. / Command line option
-#: src/client/application/application-client.vala:125
+#: src/client/application/application-client.vala:101
 msgid "Log SMTP network activity"
 msgstr "Erregistratu SMTP sarearen jarduera"
 
 #. / Command line option
-#: src/client/application/application-client.vala:128
+#: src/client/application/application-client.vala:104
 msgid "Log database queries (generates lots of messages)"
 msgstr "Erregistratu datu-basearen kontsultak (mezu ugari sortzen ditu)"
 
 #. / Command line option
-#: src/client/application/application-client.vala:131
+#: src/client/application/application-client.vala:107
 msgid "Perform a graceful quit"
 msgstr "Irten egokiro"
 
-#: src/client/application/application-client.vala:133
+#: src/client/application/application-client.vala:109
 msgid "Open a new window"
 msgstr "Ireki leiho berria"
 
 #. / Command line option
-#: src/client/application/application-client.vala:136
+#: src/client/application/application-client.vala:112
 msgid "Revoke all pinned TLS server certificates"
 msgstr "Errebokatu sastatutako TLS zerbitzari-ziurtagiri guztiak"
 
 #. / Command line option
-#: src/client/application/application-client.vala:139
+#: src/client/application/application-client.vala:115
 msgid "Display program version"
 msgstr "Bistaratu programaren bertsioa"
 
 #. / Application runtime information label
-#: src/client/application/application-client.vala:267
+#: src/client/application/application-client.vala:243
 msgid "Geary version"
 msgstr "Geary bertsioa"
 
 #. / Application runtime information label
-#: src/client/application/application-client.vala:269
+#: src/client/application/application-client.vala:245
 msgid "Geary revision"
 msgstr "Geary berrikuspena"
 
 #. / Application runtime information label
-#: src/client/application/application-client.vala:271
+#: src/client/application/application-client.vala:247
 msgid "GTK version"
 msgstr "GTK bertsioa"
 
 #. / Applciation runtime information label
-#: src/client/application/application-client.vala:278
+#: src/client/application/application-client.vala:254
 msgid "GLib version"
 msgstr "GLib bertsioa"
 
 #. / Application runtime information label
-#: src/client/application/application-client.vala:285
+#: src/client/application/application-client.vala:261
 msgid "WebKitGTK version"
 msgstr "WebKitGTK bertsioa"
 
 #. / Application runtime information label
-#: src/client/application/application-client.vala:292
+#: src/client/application/application-client.vala:268
 msgid "Desktop environment"
 msgstr "Mahaigaineko ingurunea"
 
 #. Translators: This is the file type displayed for
 #. attachments with unknown file types.
-#: src/client/application/application-client.vala:294
-#: src/client/application/application-client.vala:300
-#: src/client/application/application-client.vala:306
+#: src/client/application/application-client.vala:270
+#: src/client/application/application-client.vala:276
+#: src/client/application/application-client.vala:282
 #: src/client/components/components-attachment-pane.vala:88
 msgid "Unknown"
 msgstr "Ezezaguna"
 
 #. / Application runtime information label
-#: src/client/application/application-client.vala:298
+#: src/client/application/application-client.vala:274
 msgid "Distribution name"
 msgstr "Banaketaren izena"
 
 #. / Application runtime information label
-#: src/client/application/application-client.vala:304
+#: src/client/application/application-client.vala:280
 msgid "Distribution release"
 msgstr "Banaketaren bertsioa"
 
 #. / Application runtime information label
-#: src/client/application/application-client.vala:310
+#: src/client/application/application-client.vala:286
 msgid "Installation prefix"
 msgstr "Instalazio-aurrizkia"
 
-#: src/client/application/application-client.vala:566
+#: src/client/application/application-client.vala:544
+msgid "Visit the Geary web site"
+msgstr "Bisitatu Geary-ren webgunea"
+
+#: src/client/application/application-client.vala:545
 #, c-format
 msgid "About %s"
 msgstr "%s aplikazioari buruz"
@@ -926,37 +937,37 @@ msgstr "%s aplikazioari buruz"
 #. Translators: add your name and email address to receive
 #. credit in the About dialog For example: Yamada Taro
 #. <yamada.taro@example.com>
-#: src/client/application/application-client.vala:570
+#: src/client/application/application-client.vala:549
 msgid "translator-credits"
-msgstr "Asier Sarasua Garmendia <asier.sarasua@gmail.com>"
+msgstr "translator-credits"
 
 #. / Command line warning, string substitution
 #. / is the given argument
-#: src/client/application/application-client.vala:1099
+#: src/client/application/application-client.vala:1050
 #, c-format
 msgid "Unrecognised program argument: “%s”"
 msgstr "Programa-argumentu ezezaguna: “%s”"
 
 #. / Notification title.
-#: src/client/application/application-controller.vala:496
+#: src/client/application/application-controller.vala:492
 #, c-format
 msgid "A problem occurred sending email for %s"
 msgstr "Arazoa gertatu da mezua honetara bidaltzean: %s"
 
 #. / Notification body
-#: src/client/application/application-controller.vala:500
+#: src/client/application/application-controller.vala:496
 msgid "Email will not be sent until re-connected"
 msgstr "Mezua ez da bidaliko berriro konektatu arte"
 
 #. / Translators: Label for in-app notification
-#: src/client/application/application-controller.vala:599
+#: src/client/application/application-controller.vala:595
 msgid "Conversation marked"
 msgid_plural "Conversations marked"
 msgstr[0] "Berriketa markatu da"
 msgstr[1] "Berriketak markatu dira"
 
 #. / Translators: Label for in-app notification
-#: src/client/application/application-controller.vala:605
+#: src/client/application/application-controller.vala:601
 msgid "Conversation un-marked"
 msgid_plural "Conversations un-marked"
 msgstr[0] "Berriketari marka kendu zaio"
@@ -965,8 +976,8 @@ msgstr[1] "Berriketei marka kendu zaie"
 #. / Translators: Label for in-app
 #. / notification. String substitution is the name
 #. / of the destination folder.
-#: src/client/application/application-controller.vala:631
-#: src/client/application/application-controller.vala:715
+#: src/client/application/application-controller.vala:627
+#: src/client/application/application-controller.vala:711
 #, c-format
 msgid "Conversation moved to %s"
 msgid_plural "Conversations moved to %s"
@@ -978,8 +989,8 @@ msgstr[1] "Berriketak %s karpetara eraman dira"
 #. / of the source folder.
 #. / Translators: Label for in-app notification. String
 #. / substitution is the name of the destination folder.
-#: src/client/application/application-controller.vala:639
-#: src/client/application/application-controller.vala:661
+#: src/client/application/application-controller.vala:635
+#: src/client/application/application-controller.vala:657
 #, c-format
 msgid "Conversation restored to %s"
 msgid_plural "Conversations restored to %s"
@@ -987,7 +998,7 @@ msgstr[0] "Berriketa %s karpetan leheneratu da"
 msgstr[1] "Berriketak %s karpetan leheneratu dira"
 
 #. / Translators: Label for in-app notification.
-#: src/client/application/application-controller.vala:682
+#: src/client/application/application-controller.vala:678
 msgid "Conversation archived"
 msgid_plural "Conversations archived"
 msgstr[0] "Berriketa artxibatu da"
@@ -995,7 +1006,7 @@ msgstr[1] "Berriketak artxibatu dira"
 
 #. / Translators: Label for in-app notification. String
 #. / substitution is the name of the destination folder.
-#: src/client/application/application-controller.vala:738
+#: src/client/application/application-controller.vala:734
 #, c-format
 msgid "Message restored to %s"
 msgid_plural "Messages restored to %s"
@@ -1003,7 +1014,7 @@ msgstr[0] "Mezua %s karpetara leheneratu da"
 msgstr[1] "Mezuak %s karpetara leheneratu dira"
 
 #. / Translators: Label for in-app notification.
-#: src/client/application/application-controller.vala:759
+#: src/client/application/application-controller.vala:755
 msgid "Message archived"
 msgid_plural "Messages archived"
 msgstr[0] "Mezua artxibatu da"
@@ -1012,7 +1023,7 @@ msgstr[1] "Mezuak artxibatu dira"
 #. / Translators: Label for in-app
 #. / notification. String substitution is the name
 #. / of the destination folder.
-#: src/client/application/application-controller.vala:794
+#: src/client/application/application-controller.vala:790
 #, c-format
 msgid "Message moved to %s"
 msgid_plural "Messages moved to %s"
@@ -1022,7 +1033,7 @@ msgstr[1] "Mezuak %s karpetara eraman dira"
 #. / Translators: Label for in-app
 #. / notification. String substitution is the name
 #. / of the destination folder.
-#: src/client/application/application-controller.vala:822
+#: src/client/application/application-controller.vala:818
 #, c-format
 msgid "Conversation labelled as %s"
 msgid_plural "Conversations labelled as %s"
@@ -1032,19 +1043,19 @@ msgstr[1] "Berriketei %s etiketa jarri zaie"
 #. / Translators: Label for in-app
 #. / notification. String substitution is the name
 #. / of the destination folder.
-#: src/client/application/application-controller.vala:830
+#: src/client/application/application-controller.vala:826
 #, c-format
 msgid "Conversation un-labelled as %s"
 msgid_plural "Conversations un-labelled as %s"
 msgstr[0] "Berriketari %s etiketa kendu zaio"
 msgstr[1] "Berriketei %s etiketa kendu zaie"
 
-#: src/client/application/application-controller.vala:1337
+#: src/client/application/application-controller.vala:1305
 #, c-format
 msgid "Unable to open the database for %s"
 msgstr "Ezin da '%s'(r)en datu-basea ireki"
 
-#: src/client/application/application-controller.vala:1338
+#: src/client/application/application-controller.vala:1306
 #, c-format
 msgid ""
 "There was an error opening the local mail database for this account. This is "
@@ -1064,20 +1075,20 @@ msgstr "Errorea gertatu da kontu honen lokaleko postaren datu-basea irekitzean. 
 "\n"
 "Datu-basea berreraikitzean lokaleko mezu guztiak (beraien eranskinekin) ezabatzea dakar. <b>Zerbitzariko zure mezuak ez dute eraginik jasoko.</b>"
 
-#: src/client/application/application-controller.vala:1340
+#: src/client/application/application-controller.vala:1308
 msgid "_Rebuild"
 msgstr "_Berreraiki"
 
-#: src/client/application/application-controller.vala:1340
+#: src/client/application/application-controller.vala:1308
 msgid "E_xit"
 msgstr "I_rten"
 
-#: src/client/application/application-controller.vala:1350
+#: src/client/application/application-controller.vala:1318
 #, c-format
 msgid "Unable to rebuild database for “%s”"
 msgstr "Ezin izan da datu-basea berreraiki honetarako: “%s”"
 
-#: src/client/application/application-controller.vala:1351
+#: src/client/application/application-controller.vala:1319
 #, c-format
 msgid ""
 "Error during rebuild:\n"
@@ -1087,39 +1098,34 @@ msgstr "Errorea berreraikitzean:\n"
 "\n"
 "%s"
 
-#. / Translators: The label for an in-app notification. The
-#. / string substitution is a list of recipients of the email.
-#: src/client/application/application-controller.vala:1518
-#, c-format
-msgid "Email sent to %s"
-msgstr "Mezua %s helbidera bidali da"
+#. / Translators: The label for an in-app notification.
+#: src/client/application/application-controller.vala:1484
+msgid "Email sent"
+msgstr "Mezua bidali da"
 
 #. / Translators: The label for an in-app notification. The
 #. / string substitution is a list of recipients of the email.
-#: src/client/application/application-controller.vala:2514
+#: src/client/application/application-controller.vala:2489
 #, c-format
 msgid "Email to %s queued for delivery"
 msgstr "%s helbiderako mezua bidaltzeko ilaran jarri da"
 
-#. / Translators: The label for an in-app notification. The
-#. / string substitution is a list of recipients of the email.
-#: src/client/application/application-controller.vala:2578
-#, c-format
-msgid "Email to %s saved"
-msgstr "%s helbiderako mezua gorde da"
+#. / Translators: The label for an in-app notification.
+#: src/client/application/application-controller.vala:2550
+msgid "Email saved as draft"
+msgstr "Mezua zirriborro gisa gorde da"
 
 #. / Translators: A label for an in-app notification.
-#: src/client/application/application-controller.vala:2593
-#: src/client/application/application-controller.vala:2651
+#: src/client/application/application-controller.vala:2564
+#: src/client/application/application-controller.vala:2619
 msgid "Composer could not be restored"
 msgstr "Konposatzaile ezin izan da leheneratu"
 
 #. / Translators: The label for an in-app notification. The
 #. / string substitution is a list of recipients of the email.
-#: src/client/application/application-controller.vala:2636
-#, c-format
-msgid "Email to %s discarded"
-msgstr "%s helbiderako mezua baztertu da"
+#: src/client/application/application-controller.vala:2605
+msgid "Email discarded"
+msgstr "Mezua baztertu da"
 
 #. / Translators: Label for account database upgrade dialog
 #: src/client/application/application-database-manager.vala:74
@@ -1133,101 +1139,101 @@ msgid "Account update"
 msgstr "Kontuaren eguneratzea"
 
 #. Translators: An info bar status label
-#: src/client/application/application-main-window.vala:636
+#: src/client/application/application-main-window.vala:628
 msgid "Working offline"
 msgstr "Lineaz kanpo lanean"
 
 #. Translators: An info bar description label
-#: src/client/application/application-main-window.vala:638
+#: src/client/application/application-main-window.vala:630
 msgid "You will not be able to send or receive email until re-connected."
 msgstr "Ezin izango duzu postarik bidali edo jaso berriro konektatu arte."
 
 #. Translators: An info bar status label
-#: src/client/application/application-main-window.vala:645
+#: src/client/application/application-main-window.vala:637
 msgid "Login problem"
 msgstr "Arazoa saioa hastean"
 
 #. Translators: An info bar description label
-#: src/client/application/application-main-window.vala:647
+#: src/client/application/application-main-window.vala:639
 msgid "An account has reported an incorrect login or password."
 msgstr "Kontu batek saio-haste edo pasahitz oker baten berri eman du."
 
 #. Translators: An info bar button tool-tip
-#: src/client/application/application-main-window.vala:654
+#: src/client/application/application-main-window.vala:646
 msgid "Retry login, you will be prompted for your password"
 msgstr "Saiatu berriro saioa hasten, pasahitza eskatuko zaizu."
 
 #. Translators: An info bar status label
-#: src/client/application/application-main-window.vala:661
+#: src/client/application/application-main-window.vala:653
 msgid "Security problem"
 msgstr "Segurtasun-arazoa"
 
 #. Translators: An info bar description label
-#: src/client/application/application-main-window.vala:663
+#: src/client/application/application-main-window.vala:655
 msgid "An account has reported an untrusted server."
 msgstr "Kontu batek fidagarria ez den zerbitzari baten berri eman du."
 
 #. Translators: An info bar button label
-#: src/client/application/application-main-window.vala:666
+#: src/client/application/application-main-window.vala:658
 msgid "Check"
 msgstr "Egiaztatu"
 
 #. Translators: An info bar button tool-tip
-#: src/client/application/application-main-window.vala:670
+#: src/client/application/application-main-window.vala:662
 msgid "Check the security details for the connection"
 msgstr "Egiaztatu konexioaren segurtasun-xehetasunak"
 
 #. / Translators: Main window title, first string
 #. / substitution being the currently selected folder name,
 #. / the second being the selected account name.
-#: src/client/application/application-main-window.vala:727
+#: src/client/application/application-main-window.vala:719
 #, c-format
 msgid "%s — %s"
 msgstr "%s — %s"
 
-#: src/client/application/application-main-window.vala:1100
+#: src/client/application/application-main-window.vala:1095
 #: src/client/folder-list/folder-list-account-branch.vala:49
 msgid "Labels"
 msgstr "Etiketak"
 
-#: src/client/application/application-main-window.vala:1432
+#: src/client/application/application-main-window.vala:1421
 #, c-format
 msgid "Empty all email from your %s folder?"
 msgstr "Hustu zure %s karpetako mezu guztiak?"
 
-#: src/client/application/application-main-window.vala:1433
+#: src/client/application/application-main-window.vala:1422
 msgid "This removes the email from Geary and your email server."
 msgstr "Horrek posta Geary-tik eta posta-zerbitzaritik kenduko du."
 
-#: src/client/application/application-main-window.vala:1434
+#: src/client/application/application-main-window.vala:1423
 msgid "This cannot be undone."
 msgstr "Hau ezin da desegin."
 
-#: src/client/application/application-main-window.vala:1435
+#: src/client/application/application-main-window.vala:1424
 #, c-format
 msgid "Empty %s"
 msgstr "Hustu %s"
 
 #. / Translators: Primary text for a confirmation dialog
-#: src/client/application/application-main-window.vala:1492
+#: src/client/application/application-main-window.vala:1481
 msgid "Do you want to permanently delete this conversation?"
 msgid_plural "Do you want to permanently delete these conversations?"
 msgstr[0] "Berriketa hau betiko ezabatu nahi dituzu?"
 msgstr[1] "Berriketa hauek betiko ezabatu nahi dituzu?"
 
-#: src/client/application/application-main-window.vala:1497
-#: src/client/application/application-main-window.vala:1512
+#: src/client/application/application-main-window.vala:1486
+#: src/client/application/application-main-window.vala:1501
 msgid "Delete"
 msgstr "Ezabatu"
 
 #. / Translators: Primary text for a confirmation dialog
-#: src/client/application/application-main-window.vala:1507
+#: src/client/application/application-main-window.vala:1496
 msgid "Do you want to permanently delete this message?"
 msgid_plural "Do you want to permanently delete these messages?"
 msgstr[0] "Mezu hau betirako ezabatzea nahi duzu?"
 msgstr[1] "Mezu hauek betirako ezabatzea nahi dituzu?"
 
-#: src/client/application/application-main-window.vala:1841
+#: src/client/application/application-main-window.vala:1829
 #, c-format
 msgid "%s (%d)"
 msgstr "%s (%d)"
@@ -1242,7 +1248,7 @@ msgstr "Geary aplikazioak atzeko planoan exekutatu nahi du"
 #. Document (100.9MB)
 #. / In the composer, the filename followed by its filesize, i.e. "notes.txt (1.12KB)"
 #: src/client/components/components-attachment-pane.vala:104
-#: src/client/composer/composer-widget.vala:1870
+#: src/client/composer/composer-widget.vala:1873
 #, c-format
 msgid "%s (%s)"
 msgstr "%s (%s)"
@@ -1383,13 +1389,24 @@ msgstr "Geary-k abian jarraituko du leiho guztiak itxi ondoren"
 msgid "_Always load images"
 msgstr "_Beti kargatu irudiak"
 
+#. Translators: Info bar description
+#: src/client/components/components-preferences-window.vala:173
+#: src/client/conversation-viewer/conversation-message.vala:1443
+msgid "Showing remote images allows the sender to track you"
+msgstr "Urruneko irudiak erakusten badira, bidaltzaileak zure segimendua egin dezake"
+
+#. / Translators: Preferences label
+#: src/client/components/components-preferences-window.vala:183
+msgid "_Override the original colors in HTML emails"
+msgstr "Indargabetu HTML mezuetako _koloreak"
+
 #. / Translators: Preferences page title
-#: src/client/components/components-preferences-window.vala:190
+#: src/client/components/components-preferences-window.vala:203
 msgid "Preferences"
 msgstr "Hobespenak"
 
 #. / Translators: Preferences page title
-#: src/client/components/components-preferences-window.vala:251
+#: src/client/components/components-preferences-window.vala:269
 msgid "Plugins"
 msgstr "Pluginak"
 
@@ -1465,7 +1482,7 @@ msgstr "S_aiatu berriro"
 #. / Translators: Search entry placeholder text
 #: src/client/components/components-search-bar.vala:12
 #: src/client/folder-list/folder-list-search-branch.vala:53
-#: src/client/util/util-i18n.vala:298
+#: src/client/util/util-i18n.vala:294
 msgid "Search"
 msgstr "Bilatu"
 
@@ -1507,22 +1524,6 @@ msgstr "Zerbitzari-izena behar da"
 #: src/client/components/components-validator.vala:449
 msgid "Could not look up server name"
 msgstr "Ezin izan da zerbitzari-izena kontsultatu"
-
-#. / Displayed in the space-limited status bar while a message is in the process of being sent.
-#: src/client/components/status-bar.vala:26
-msgid "Sending…"
-msgstr "Bidaltzen…"
-
-#. / Displayed in the space-limited status bar when a message fails to be sent due to error.
-#: src/client/components/status-bar.vala:29
-msgid "Error sending email"
-msgstr "Errorea mezua bidaltzean"
-
-#. Displayed in the space-limited status bar when a message fails to be uploaded
-#. to Sent Mail after being sent.
-#: src/client/components/status-bar.vala:33
-msgid "Error saving sent mail"
-msgstr "Errorea bidalitako mezua gordetzean"
 
 #: src/client/components/stock.vala:18
 msgid "_OK"
@@ -1661,92 +1662,92 @@ msgstr "_Gaia"
 #. Translators: This dialog text is displayed to the
 #. user when closing a composer where the options are
 #. Keep, Discard or Cancel.
-#: src/client/composer/composer-widget.vala:904
+#: src/client/composer/composer-widget.vala:905
 msgid "Do you want to keep or discard this draft message?"
 msgstr "Zirriborro-mezua mantendu ala baztertu nahi duzu?"
 
 #. Translators: This dialog text is displayed to the
 #. user when closing a composer where the options are
 #. only Discard or Cancel.
-#: src/client/composer/composer-widget.vala:930
+#: src/client/composer/composer-widget.vala:931
 msgid "Do you want to discard this draft message?"
 msgstr "Zirriborro-mezua baztertu nahi duzu?"
 
-#: src/client/composer/composer-widget.vala:1503
+#: src/client/composer/composer-widget.vala:1506
 msgid "Send message with an empty subject and body?"
 msgstr "Bidali gairik eta gorputzik gabeko mezua?"
 
-#: src/client/composer/composer-widget.vala:1505
+#: src/client/composer/composer-widget.vala:1508
 msgid "Send message with an empty subject?"
 msgstr "Bidali gairik gabeko mezua?"
 
-#: src/client/composer/composer-widget.vala:1507
+#: src/client/composer/composer-widget.vala:1510
 msgid "Send message with an empty body?"
 msgstr "Bidali gorputzik gabeko mezua?"
 
-#: src/client/composer/composer-widget.vala:1516
+#: src/client/composer/composer-widget.vala:1519
 msgid "Send message without an attachment?"
 msgstr "Bidali eranskinik gabeko mezua?"
 
-#: src/client/composer/composer-widget.vala:1858
+#: src/client/composer/composer-widget.vala:1861
 #, c-format
 msgid "“%s” already attached for delivery."
 msgstr "“%s” dagoeneko erantsita dago bidalia izateko."
 
-#: src/client/composer/composer-widget.vala:1890
-#: src/client/composer/composer-widget.vala:1940
+#: src/client/composer/composer-widget.vala:1896
+#: src/client/composer/composer-widget.vala:1946
 #, c-format
 msgid "“%s” is an empty file."
 msgstr "“%s” fitxategi hutsa da."
 
-#: src/client/composer/composer-widget.vala:1928
+#: src/client/composer/composer-widget.vala:1934
 #, c-format
 msgid "“%s” could not be found."
 msgstr "“%s” ez da aurkitu."
 
-#: src/client/composer/composer-widget.vala:1934
+#: src/client/composer/composer-widget.vala:1940
 #, c-format
 msgid "“%s” is a folder."
 msgstr "“%s” karpeta bat da."
 
-#: src/client/composer/composer-widget.vala:1953
+#: src/client/composer/composer-widget.vala:1959
 #, c-format
 msgid "“%s” could not be opened for reading."
 msgstr "“%s” ezin izan da ireki irakurtzeko."
 
-#: src/client/composer/composer-widget.vala:1961
+#: src/client/composer/composer-widget.vala:1967
 msgid "Cannot add attachment"
 msgstr "Ezin da eranskina gehitu"
 
 #. Translators: This is the name of the file chooser filter
 #. when inserting an image in the composer.
-#: src/client/composer/composer-widget.vala:2032
+#: src/client/composer/composer-widget.vala:2038
 msgid "Images"
 msgstr "Irudiak"
 
 #. Translators: Human-readable version of the RFC 822 To header
-#: src/client/composer/composer-widget.vala:2096
-#: src/client/conversation-viewer/conversation-email.vala:536
-#: src/client/util/util-email.vala:267 ui/conversation-message.ui:283
+#: src/client/composer/composer-widget.vala:2102
+#: src/client/conversation-viewer/conversation-email.vala:506
+#: src/client/util/util-email.vala:252 ui/conversation-message.ui:283
 msgid "To:"
 msgstr "Hona:"
 
 #. Translators: Human-readable version of the RFC 822 CC header
-#: src/client/composer/composer-widget.vala:2102
-#: src/client/conversation-viewer/conversation-email.vala:541
-#: src/client/util/util-email.vala:272 ui/conversation-message.ui:324
+#: src/client/composer/composer-widget.vala:2108
+#: src/client/conversation-viewer/conversation-email.vala:511
+#: src/client/util/util-email.vala:257 ui/conversation-message.ui:324
 msgid "Cc:"
 msgstr "Cc:"
 
 #. Translators: Human-readable version of the RFC 822 BCC header
-#: src/client/composer/composer-widget.vala:2108
-#: src/client/conversation-viewer/conversation-email.vala:546
+#: src/client/composer/composer-widget.vala:2114
+#: src/client/conversation-viewer/conversation-email.vala:516
 #: ui/conversation-message.ui:365
 msgid "Bcc:"
 msgstr "Bcc:"
 
 #. Translators: Human-readable version of the RFC 822 Reply-To header
-#: src/client/composer/composer-widget.vala:2114
+#: src/client/composer/composer-widget.vala:2120
 msgid "Reply-To: "
 msgstr "Erantzun honi: "
 
@@ -1755,7 +1756,7 @@ msgstr "Erantzun honi: "
 #. printf argument will be the alternate email address,
 #. and the second will be the account's primary email
 #. address.
-#: src/client/composer/composer-widget.vala:2232
+#: src/client/composer/composer-widget.vala:2234
 #, c-format
 msgid "%1$s via %2$s"
 msgstr "%1$s %2$s bidez"
@@ -1792,17 +1793,17 @@ msgid "Mark as _Read"
 msgstr "Markatu _irakurrita gisa"
 
 #: src/client/conversation-list/conversation-list-view.vala:253
-#: ui/components-menu-conversation.ui:9
+#: ui/components-menu-conversation.ui:10
 msgid "Mark as _Unread"
 msgstr "Markatu i_rakurri gabeko gisa"
 
 #: src/client/conversation-list/conversation-list-view.vala:262
-#: ui/components-menu-conversation.ui:17
+#: ui/components-menu-conversation.ui:20
 msgid "U_nstar"
 msgstr "Ke_ndu izarra"
 
 #: src/client/conversation-list/conversation-list-view.vala:269
-#: ui/components-menu-conversation.ui:13
+#: ui/components-menu-conversation.ui:15
 msgid "_Star"
 msgstr "_Izarra"
 
@@ -1829,20 +1830,20 @@ msgid "_Forward"
 msgstr "A_urrera"
 
 #. Translators: Human-readable version of the RFC 822 From header
-#: src/client/conversation-viewer/conversation-email.vala:531
-#: src/client/util/util-email.vala:258
+#: src/client/conversation-viewer/conversation-email.vala:501
+#: src/client/util/util-email.vala:243
 msgid "From:"
 msgstr "Nondik:"
 
 #. Translators: Human-readable version of the RFC 822 Date header
-#: src/client/conversation-viewer/conversation-email.vala:551
-#: src/client/util/util-email.vala:263
+#: src/client/conversation-viewer/conversation-email.vala:521
+#: src/client/util/util-email.vala:248
 msgid "Date:"
 msgstr "Data:"
 
 #. Translators: Human-readable version of the RFC 822 Subject header
-#: src/client/conversation-viewer/conversation-email.vala:561
-#: src/client/util/util-email.vala:261
+#: src/client/conversation-viewer/conversation-email.vala:531
+#: src/client/util/util-email.vala:246
 msgid "Subject:"
 msgstr "Gaia:"
 
@@ -1878,64 +1879,59 @@ msgstr "Bidaltzailerik ez"
 
 #. Translators: This separates multiple 'from'
 #. addresses in the compact header for a message.
-#: src/client/conversation-viewer/conversation-message.vala:1032
+#: src/client/conversation-viewer/conversation-message.vala:1051
 msgid ", "
 msgstr ", "
 
 #. Translators: This string is used as the HTML IMG ALT
 #. attribute value when displaying an inline image in an email
 #. that did not specify a file name. E.g. <IMG ALT="Image" ...
-#: src/client/conversation-viewer/conversation-message.vala:1154
+#: src/client/conversation-viewer/conversation-message.vala:1173
 msgid "Image"
 msgstr "Irudia"
 
-#: src/client/conversation-viewer/conversation-message.vala:1363
-#: src/client/conversation-viewer/conversation-message.vala:1369
+#: src/client/conversation-viewer/conversation-message.vala:1382
+#: src/client/conversation-viewer/conversation-message.vala:1388
 msgid "(unknown)"
 msgstr "(ezezaguna)"
 
 #. Translators: Info bar status message
-#: src/client/conversation-viewer/conversation-message.vala:1422
-#: src/client/conversation-viewer/conversation-message.vala:1442
+#: src/client/conversation-viewer/conversation-message.vala:1441
+#: src/client/conversation-viewer/conversation-message.vala:1461
 msgid "Remote images not shown"
 msgstr "Urruneko irudiak ez dira erakutsi"
 
 #. Translators: Info bar description
-#: src/client/conversation-viewer/conversation-message.vala:1424
-msgid "Only show remote images from senders you trust."
-msgstr "Erakutsi fidagarriak diren bidaltzaileen urruneko irudiak soilik."
-
-#. Translators: Info bar description
-#: src/client/conversation-viewer/conversation-message.vala:1444
+#: src/client/conversation-viewer/conversation-message.vala:1463
 msgid "This message can't be trusted."
 msgstr "Mezu hau ez da fidagarria."
 
 #. Translators: Info bar button label
-#: src/client/conversation-viewer/conversation-message.vala:1448
+#: src/client/conversation-viewer/conversation-message.vala:1467
 msgid "Show"
 msgstr "Erakutsi"
 
 #. Translators: Title label for placeholder when no
 #. conversations have been selected.
-#: src/client/conversation-viewer/conversation-viewer.vala:84
+#: src/client/conversation-viewer/conversation-viewer.vala:83
 msgid "No Conversations Selected"
 msgstr "Ez da berriketarik hautatu"
 
 #. Translators: Sub-title label for placeholder when no
 #. conversations have been selected.
-#: src/client/conversation-viewer/conversation-viewer.vala:88
+#: src/client/conversation-viewer/conversation-viewer.vala:87
 msgid "Selecting a conversation from the list will display it here."
 msgstr "Zerrendako berriketa bat hautatzen bada, hemen bistaratuko da"
 
 #. Translators: Title label for placeholder when multiple
 #. conversations have been selected.
-#: src/client/conversation-viewer/conversation-viewer.vala:100
+#: src/client/conversation-viewer/conversation-viewer.vala:99
 msgid "Multiple Conversations Selected"
 msgstr "Berriketa anitz hautatu da"
 
 #. Translators: Sub-title label for placeholder when multiple
 #. conversations have been selected.
-#: src/client/conversation-viewer/conversation-viewer.vala:104
+#: src/client/conversation-viewer/conversation-viewer.vala:103
 msgid "Choosing an action will apply to all selected conversations."
 msgstr "Ekintza bat aukeratzean, hautatutako berriketa guztiei aplikatuko zaie"
 
@@ -1943,20 +1939,20 @@ msgstr "Ekintza bat aukeratzean, hautatutako berriketa guztiei aplikatuko zaie"
 #. conversations have exist in a folder.
 #. Translators: Title label for placeholder when no
 #. conversations have been found in a search.
-#: src/client/conversation-viewer/conversation-viewer.vala:116
-#: src/client/conversation-viewer/conversation-viewer.vala:132
+#: src/client/conversation-viewer/conversation-viewer.vala:115
+#: src/client/conversation-viewer/conversation-viewer.vala:131
 msgid "No Conversations Found"
 msgstr "Ez da berriketarik aurkitu"
 
 #. Translators: Sub-title label for placeholder when no
 #. conversations have exist in a folder.
-#: src/client/conversation-viewer/conversation-viewer.vala:120
+#: src/client/conversation-viewer/conversation-viewer.vala:119
 msgid "This folder does not contain any conversations."
 msgstr "Karpeta honek ez du berriketarik."
 
 #. Translators: Sub-title label for placeholder when no
 #. conversations have been found in a search.
-#: src/client/conversation-viewer/conversation-viewer.vala:136
+#: src/client/conversation-viewer/conversation-viewer.vala:135
 msgid "Your search returned no results, try refining your search terms."
 msgstr "Zure bilaketak ez du emaitzarik eman, saiatu bilaketa-hitzak hobetzen."
 
@@ -2024,7 +2020,7 @@ msgstr "Zerbitzariaren ziurtagiria ez da aktibatu"
 
 #: src/client/dialogs/certificate-warning-dialog.vala:88
 msgid "The server’s certificate has been revoked and is now invalid"
-msgstr "Zerbitzariaren ziurtagiria errebokatu egin da eta orain baliogabea da"
+msgstr "Zerbitzariaren ziurtagiria baliogabetu  egin da eta orain baliogabea da"
 
 #: src/client/dialogs/certificate-warning-dialog.vala:91
 msgid "The server’s certificate is considered insecure"
@@ -2033,6 +2029,10 @@ msgstr "Zerbitzariaren ziurtagiria ez da segurutzat jotzen"
 #: src/client/dialogs/certificate-warning-dialog.vala:94
 msgid "An error has occurred processing the server’s certificate"
 msgstr "Errorea gertatu da zerbitzariaren ziurtagiria prozesatzean"
+
+#: src/client/dialogs/dialogs-message-source-dialog.vala:46
+msgid "Save Message Source"
+msgstr "Gode mezuaren iturburua"
 
 #. / Translators: Title for problem report dialog error
 #. / information pane
@@ -2144,11 +2144,11 @@ msgid_plural "New messages"
 msgstr[0] "Mezu berria"
 msgstr[1] "Mezu berriak"
 
-#: src/client/plugin/email-templates/email-templates.plugin.desktop.in:4
+#: src/client/plugin/email-templates/email-templates.plugin.desktop.in:3
 msgid "Email Templates"
 msgstr "Posta elektronikorako txantiloiak"
 
-#: src/client/plugin/email-templates/email-templates.plugin.desktop.in:5
+#: src/client/plugin/email-templates/email-templates.plugin.desktop.in:4
 msgid "Create reusable templates for sending email"
 msgstr "Sortu txantiloi berrerabilgarriak posta-mezuak bidaltzeko"
 
@@ -2200,14 +2200,14 @@ msgstr "Editatu"
 #. / merge in composer
 #. Translators: The name of the folder used to
 #. display merged email
-#: src/client/plugin/mail-merge/mail-merge.plugin.desktop.in:5
+#: src/client/plugin/mail-merge/mail-merge.plugin.desktop.in:4
 #: src/client/plugin/mail-merge/mail-merge.vala:288
 #: src/client/plugin/mail-merge/mail-merge.vala:395
 #: src/client/plugin/mail-merge/mail-merge.vala:494
 msgid "Mail Merge"
 msgstr "Posta-konbinazioa"
 
-#: src/client/plugin/mail-merge/mail-merge.plugin.desktop.in:6
+#: src/client/plugin/mail-merge/mail-merge.plugin.desktop.in:5
 msgid "Fill in and send email templates using a spreadsheet"
 msgstr "Bete eta bidali posta elektronikoko txantiloiak kalkulu-orri bat erabilita"
 
@@ -2256,11 +2256,11 @@ msgstr "Txertatu eremua"
 msgid "Comma separated values (CSV)"
 msgstr "Komaz bereizitako balioak (CSV)"
 
-#: src/client/plugin/messaging-menu/messaging-menu.plugin.desktop.in:4
+#: src/client/plugin/messaging-menu/messaging-menu.plugin.desktop.in:3
 msgid "Messaging Menu"
 msgstr "Mezuen menua"
 
-#: src/client/plugin/messaging-menu/messaging-menu.plugin.desktop.in:5
+#: src/client/plugin/messaging-menu/messaging-menu.plugin.desktop.in:4
 msgid "Displays Unity Messaging Menu notifications for new email"
 msgstr "Unity-ren mezuen menuaren jakinarazpenak bistaratzen ditu mezu berriak daudenean"
 
@@ -2269,11 +2269,11 @@ msgstr "Unity-ren mezuen menuaren jakinarazpenak bistaratzen ditu mezu berriak d
 msgid "%s — New Messages"
 msgstr "%s — Mezu berriak"
 
-#: src/client/plugin/sent-sound/sent-sound.plugin.desktop.in:4
+#: src/client/plugin/sent-sound/sent-sound.plugin.desktop.in:3
 msgid "Sent Sound"
 msgstr "Soinua bidalitakoan"
 
-#: src/client/plugin/sent-sound/sent-sound.plugin.desktop.in:5
+#: src/client/plugin/sent-sound/sent-sound.plugin.desktop.in:4
 msgid "Plays the desktop sent-mail sound when an email is sent"
 msgstr "Mahaigainak mezu bidalientzako duen soinua erreproduzitzen du mezu bat bidaltzen denean"
 
@@ -2307,70 +2307,76 @@ msgid "This message was sent, but has not been saved to your account."
 msgstr "Mezu hau bidali da, baina ez da gorde zure kontuan."
 
 #. / Datetime format for 12-hour time, i.e. 8:31 am
-#. / See http://developer.gnome.org/glib/2.32/glib-GDateTime.html#g-date-time-format
-#: src/client/util/util-date.vala:69
+#. / See https://docs.gtk.org/glib/method.DateTime.format.html
+#: src/client/util/util-date.vala:70
+#, no-c-format
 msgid "%l:%M %P"
 msgstr "%l:%M %P"
 
 #. / Datetime format for 24-hour time, i.e. 16:35
-#. / See http://developer.gnome.org/glib/2.32/glib-GDateTime.html#g-date-time-format
-#: src/client/util/util-date.vala:72
+#. / See https://docs.gtk.org/glib/method.DateTime.format.html
+#: src/client/util/util-date.vala:74
+#, no-c-format
 msgid "%H:%M"
 msgstr "%H:%M"
 
 #. / Datetime format for the locale default, i.e. 8:31 am or 16:35,
-#. / See http://developer.gnome.org/glib/2.32/glib-GDateTime.html#g-date-time-format
+#. / See https://docs.gtk.org/glib/method.DateTime.format.html
 #. / Date format for dates within the current year, i.e. Nov 8
-#. / See http://developer.gnome.org/glib/2.32/glib-GDateTime.html#g-date-time-format
-#: src/client/util/util-date.vala:79
+#. / See https://docs.gtk.org/glib/method.DateTime.format.html
+#: src/client/util/util-date.vala:82
+#, no-c-format
 msgid "%b %-e"
 msgstr "%b %e"
 
 #. / Verbose datetime format for 12-hour time, i.e. November 8, 2010 8:42 am
-#. / See http://developer.gnome.org/glib/2.32/glib-GDateTime.html#g-date-time-format
-#: src/client/util/util-date.vala:84
+#. / See https://docs.gtk.org/glib/method.DateTime.format.html
+#: src/client/util/util-date.vala:88
+#, no-c-format
 msgid "%B %-e, %Y %-l:%M %P"
 msgstr "%Y %B %e, %l:%M %P"
 
 #. / Verbose datetime format for 24-hour time, i.e. November 8, 2010 16:35
-#. / See http://developer.gnome.org/glib/2.32/glib-GDateTime.html#g-date-time-format
-#: src/client/util/util-date.vala:87
+#. / See https://docs.gtk.org/glib/method.DateTime.format.html
+#: src/client/util/util-date.vala:92
+#, no-c-format
 msgid "%B %-e, %Y %-H:%M"
 msgstr "%Y %B %e, %H:%M"
 
 #. / Verbose datetime format for the locale default (full month, day and time)
-#. / See http://developer.gnome.org/glib/2.32/glib-GDateTime.html#g-date-time-format
-#: src/client/util/util-date.vala:90
+#. / See https://docs.gtk.org/glib/method.DateTime.format.html
+#: src/client/util/util-date.vala:96
+#, no-c-format
 msgctxt "Default full date"
 msgid "%B %-e, %Y %-l:%M %P"
 msgstr "%Y %B %e, %l:%M %P"
 
-#: src/client/util/util-date.vala:159
+#: src/client/util/util-date.vala:165
 msgid "Now"
 msgstr "Orain"
 
-#: src/client/util/util-date.vala:162
+#: src/client/util/util-date.vala:168
 #, c-format
 msgid "%dm ago"
 msgid_plural "%dm ago"
 msgstr[0] "Duela %dm"
 msgstr[1] "Duela %dm"
 
-#: src/client/util/util-date.vala:166
+#: src/client/util/util-date.vala:172
 #, c-format
 msgid "%dh ago"
 msgid_plural "%dh ago"
 msgstr[0] "Duela %do"
 msgstr[1] "Duela %do"
 
-#: src/client/util/util-date.vala:173
+#: src/client/util/util-date.vala:179
 msgid "Yesterday"
 msgstr "Atzo"
 
 #. / Date format that shows the weekday (Monday, Tuesday, ...)
-#. / See http://developer.gnome.org/glib/2.32/glib-GDateTime.html#g-date-time-format
-#: src/client/util/util-date.vala:178
-#, c-format
+#. / See https://docs.gtk.org/glib/method.DateTime.format.html
+#: src/client/util/util-date.vala:185
+#, no-c-format
 msgid "%A"
 msgstr "%A"
 
@@ -2383,7 +2389,7 @@ msgstr "(Gairik ez)"
 #. / Translators: This is shown for displaying a list of email
 #. / recipients that happens to be empty, i.e. contains no
 #. / email addresses.
-#: src/client/util/util-email.vala:150
+#: src/client/util/util-email.vala:135
 msgid "(No recipients)"
 msgstr "(Hartzailerik ez)"
 
@@ -2392,7 +2398,7 @@ msgstr "(Hartzailerik ez)"
 #. / addresses. The first (string) substitution is
 #. / address of the first, the second substitution is
 #. / the number of n - 1 remaining recipients.
-#: src/client/util/util-email.vala:162
+#: src/client/util/util-email.vala:147
 #, c-format
 msgid "%s and %d other"
 msgid_plural "%s and %d others"
@@ -2408,14 +2414,14 @@ msgstr[1] "%s eta beste %d"
 #. / sender, so should be unambiguous (for example, do not
 #. / use mm/dd/yyyy since it could be confused with
 #. / dd/mm/yyyy) and must include the time zone.
-#: src/client/util/util-email.vala:194
+#: src/client/util/util-email.vala:179
 msgid "%a, %b %-e %Y at %X %Z"
 msgstr "%a, %b %-e %Y, %X %Z"
 
 #. / The quoted header for a message being replied to.
 #. / %1$s will be substituted for the date, and %2$s
 #. / will be substituted for the original sender.
-#: src/client/util/util-email.vala:200
+#: src/client/util/util-email.vala:185
 #, c-format
 msgid "On %1$s, %2$s wrote:"
 msgstr "%2$s(e)k %1$s(e)an idatzita:"
@@ -2423,7 +2429,7 @@ msgstr "%2$s(e)k %1$s(e)an idatzita:"
 #. / The quoted header for a message being replied to
 #. / (in case the date is not known).  %s will be
 #. / replaced by the original sender.
-#: src/client/util/util-email.vala:211
+#: src/client/util/util-email.vala:196
 #, c-format
 msgid "%s wrote:"
 msgstr "'%s'(e)k idatzita:"
@@ -2431,12 +2437,12 @@ msgstr "'%s'(e)k idatzita:"
 #. / The quoted header for a message being replied to
 #. / (in case the sender is not known).  %s will be
 #. / replaced by the original date
-#: src/client/util/util-email.vala:221
+#: src/client/util/util-email.vala:206
 #, c-format
 msgid "On %s:"
 msgstr "%s(e)an:"
 
-#: src/client/util/util-email.vala:253
+#: src/client/util/util-email.vala:238
 msgid "---------- Forwarded message ----------"
 msgstr "---------- Birbidalitako mezua ----------"
 
@@ -2448,7 +2454,7 @@ msgstr "---------- Birbidalitako mezua ----------"
 #. / or similar to combine words into one), should be short,
 #. / and also match the translation in "search.page" of the
 #. / Geary User Guide.
-#: src/client/util/util-email.vala:605
+#: src/client/util/util-email.vala:590
 msgctxt "Search operator"
 msgid "attachment"
 msgstr "eranskina"
@@ -2461,7 +2467,7 @@ msgstr "eranskina"
 #. / or similar to combine words into one), should be short,
 #. / and also match the translation in "search.page" of the
 #. / Geary User Guide.
-#: src/client/util/util-email.vala:618
+#: src/client/util/util-email.vala:603
 msgctxt "Search operator"
 msgid "bcc"
 msgstr "bcc"
@@ -2474,7 +2480,7 @@ msgstr "bcc"
 #. / or similar to combine words into one), should be short,
 #. / and also match the translation in "search.page" of the
 #. / Geary User Guide.
-#: src/client/util/util-email.vala:630
+#: src/client/util/util-email.vala:615
 msgctxt "Search operator"
 msgid "body"
 msgstr "gorputza"
@@ -2487,7 +2493,7 @@ msgstr "gorputza"
 #. / or similar to combine words into one), should be short,
 #. / and also match the translation in "search.page" of the
 #. / Geary User Guide.
-#: src/client/util/util-email.vala:642
+#: src/client/util/util-email.vala:627
 msgctxt "Search operator"
 msgid "cc"
 msgstr "cc"
@@ -2500,7 +2506,7 @@ msgstr "cc"
 #. / or similar to combine words into one), should be short,
 #. / and also match the translation in "search.page" of the
 #. / Geary User Guide.
-#: src/client/util/util-email.vala:654
+#: src/client/util/util-email.vala:639
 msgctxt "Search operator"
 msgid "from"
 msgstr "diskoa:"
@@ -2513,7 +2519,7 @@ msgstr "diskoa:"
 #. / or similar to combine words into one), should be short,
 #. / and also match the translation in "search.page" of the
 #. / Geary User Guide.
-#: src/client/util/util-email.vala:668
+#: src/client/util/util-email.vala:653
 msgctxt "Search operator"
 msgid "subject"
 msgstr "gaia"
@@ -2526,7 +2532,7 @@ msgstr "gaia"
 #. / or similar to combine words into one), should be short,
 #. / and also match the translation in "search.page" of the
 #. / Geary User Guide.
-#: src/client/util/util-email.vala:680
+#: src/client/util/util-email.vala:665
 msgctxt "Search operator"
 msgid "to"
 msgstr "-"
@@ -2539,7 +2545,7 @@ msgstr "-"
 #. / or similar to combine words into one), should be short,
 #. / and also match the translation in "search.page" of the
 #. / Geary User Guide.
-#: src/client/util/util-email.vala:691
+#: src/client/util/util-email.vala:676
 msgctxt "Search operator value - mail addressed to the user"
 msgid "me"
 msgstr "ni"
@@ -2552,7 +2558,7 @@ msgstr "ni"
 #. / or similar to combine words into one), should be short,
 #. / and also match the translation in "search.page" of the
 #. / Geary User Guide.
-#: src/client/util/util-email.vala:704
+#: src/client/util/util-email.vala:689
 msgctxt "Search operator value - mail sent by the user"
 msgid "me"
 msgstr "ni"
@@ -2567,7 +2573,7 @@ msgstr "ni"
 #. / or similar to combine words into one), should be short,
 #. / and also match the translation in "search.page" of the
 #. / Geary User Guide.
-#: src/client/util/util-email.vala:719
+#: src/client/util/util-email.vala:704
 msgctxt "Search operator"
 msgid "is"
 msgstr "da"
@@ -2580,7 +2586,7 @@ msgstr "da"
 #. / or similar to combine words into one), should be short,
 #. / and also match the translation in "search.page" of the
 #. / Geary User Guide.
-#: src/client/util/util-email.vala:729
+#: src/client/util/util-email.vala:714
 msgctxt "'is:' search operator value"
 msgid "unread"
 msgstr "irakurri gabe"
@@ -2593,7 +2599,7 @@ msgstr "irakurri gabe"
 #. / or similar to combine words into one), should be short,
 #. / and also match the translation in "search.page" of the
 #. / Geary User Guide.
-#: src/client/util/util-email.vala:739
+#: src/client/util/util-email.vala:724
 msgctxt "'is:' search operator value"
 msgid "read"
 msgstr "irakurri"
@@ -2606,10 +2612,10 @@ msgstr "irakurri"
 #. / or similar to combine words into one), should be short,
 #. / and also match the translation in "search.page" of the
 #. / Geary User Guide.
-#: src/client/util/util-email.vala:749
+#: src/client/util/util-email.vala:734
 msgctxt "'is:' search operator value"
 msgid "starred"
-msgstr "starred"
+msgstr "izarduna"
 
 #: src/client/util/util-files.vala:16
 msgid "bytes"
@@ -2635,43 +2641,43 @@ msgctxt "Abbreviation for kilobyte"
 msgid "KB"
 msgstr "KB"
 
-#: src/client/util/util-i18n.vala:271
+#: src/client/util/util-i18n.vala:267
 msgid "Inbox"
 msgstr "Sarrerako ontzia"
 
-#: src/client/util/util-i18n.vala:274
+#: src/client/util/util-i18n.vala:270
 msgid "Drafts"
 msgstr "Zirriborroa"
 
-#: src/client/util/util-i18n.vala:277
+#: src/client/util/util-i18n.vala:273
 msgid "Sent"
 msgstr "Bidalitakoak"
 
-#: src/client/util/util-i18n.vala:280
+#: src/client/util/util-i18n.vala:276
 msgid "Starred"
 msgstr "Izarduna"
 
-#: src/client/util/util-i18n.vala:283
+#: src/client/util/util-i18n.vala:279
 msgid "Important"
 msgstr "Garrantzitsua"
 
-#: src/client/util/util-i18n.vala:286
+#: src/client/util/util-i18n.vala:282
 msgid "All Mail"
 msgstr "Posta guztiak"
 
-#: src/client/util/util-i18n.vala:289
+#: src/client/util/util-i18n.vala:285
 msgid "Junk"
 msgstr "Baztergarriak"
 
-#: src/client/util/util-i18n.vala:292
+#: src/client/util/util-i18n.vala:288
 msgid "Trash"
 msgstr "Zakarrontzia"
 
-#: src/client/util/util-i18n.vala:295
+#: src/client/util/util-i18n.vala:291
 msgid "Outbox"
 msgstr "Irteerako ontzia"
 
-#: src/client/util/util-i18n.vala:301
+#: src/client/util/util-i18n.vala:297
 msgid "Archive"
 msgstr "Artxiboa"
 
@@ -2731,17 +2737,17 @@ msgstr "Ezabatutako elementuak"
 msgid "Archive | Archives"
 msgstr "Artxiboa | Artxiboak"
 
-#: src/engine/rfc822/rfc822-message.vala:572
+#: src/engine/rfc822/rfc822-message.vala:575
 #, c-format
 msgid "Could not determine mime type for “%s”."
 msgstr "Ezin izan da “%s” elementuaren mime mota zehaztu."
 
-#: src/engine/rfc822/rfc822-message.vala:583
+#: src/engine/rfc822/rfc822-message.vala:586
 #, c-format
 msgid "Could not determine content type for mime type “%s” on “%s”."
 msgstr "Ezin izan da “%s” mime motaren eduki mota zehaztu “%s” elementurako."
 
-#: src/engine/rfc822/rfc822-message.vala:1036
+#: src/engine/rfc822/rfc822-message.vala:1039
 msgid "(no subject)"
 msgstr "(gairik ez)"
 
@@ -2773,36 +2779,36 @@ msgstr "Editatu kontua"
 msgid "Account Name"
 msgstr "Kontuaren izena"
 
-#: ui/accounts_editor_edit_pane.ui:115
+#: ui/accounts_editor_edit_pane.ui:116
 msgid "Email addresses"
 msgstr "Helbide elektronikoak"
 
-#: ui/accounts_editor_edit_pane.ui:152
+#: ui/accounts_editor_edit_pane.ui:153
 msgid "Signature"
 msgstr "Sinadura"
 
-#: ui/accounts_editor_edit_pane.ui:187
+#: ui/accounts_editor_edit_pane.ui:188
 msgid "Settings"
 msgstr "Ezarpenak"
 
-#. This is a button in the account settings to show server settings.
-#: ui/accounts_editor_edit_pane.ui:226 ui/accounts_editor_servers_pane.ui:7
-msgid "Server Settings"
-msgstr "Zerbitzariaren ezarpenak"
-
-#: ui/accounts_editor_edit_pane.ui:243
+#: ui/accounts_editor_edit_pane.ui:228
 msgid "Remove this account from Geary"
 msgstr "Kendu kontu hau Geary-tik"
+
+#. This is a button in the account settings to show server settings.
+#: ui/accounts_editor_edit_pane.ui:247 ui/accounts_editor_servers_pane.ui:7
+msgid "Server Settings"
+msgstr "Zerbitzariaren ezarpenak"
 
 #: ui/accounts_editor_list_pane.ui:7
 msgid "Accounts"
 msgstr "Kontuak"
 
-#: ui/accounts_editor_list_pane.ui:72
-msgid "To get started, select an email provider below."
-msgstr "Hasteko, hautatu azpian erakusten diren posta-hornitzaileetako bat."
+#: ui/accounts_editor_list_pane.ui:74
+msgid "To get started, add an email provider above."
+msgstr "Hasteko, gehitu posta-hornitzaile bat goian."
 
-#: ui/accounts_editor_list_pane.ui:86
+#: ui/accounts_editor_list_pane.ui:88
 msgid "Welcome to Geary"
 msgstr "Ongi etorri Geary aplikaziora"
 
@@ -3094,10 +3100,11 @@ msgstr "Aktibatu/desaktibatu bilaketa-barra"
 #: ui/components-inspector-error-view.ui:27
 msgid ""
 "If the problem is serious or persists, please save and send these details to "
-"one of the <a href=\"https://wiki.gnome.org/Apps/Geary/Contact\">contact "
-"channels</a> or attach to a <a href=\"https://wiki.gnome.org/Apps/Geary/"
-"ReportingABug\">new bug report</a>."
-msgstr "Arazoa larria edo iraunkorra bada, gorde xehetasun hauek eta bidali <a href=\"https://wiki.gnome.org/Apps/Geary/Contact\">kontaktu-kanaletara</a> edo erantsi <a href=\"https://wiki.gnome.org/Apps/Geary/ReportingABug\">akatsen jakinarazpen berri bati</a>."
+"one of the <a href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis/"
+"Contact\">contact channels</a> or attach to a <a href=\"https://"
+"gitlab.gnome.org/GNOME/geary/-/wikis/Reporting-Bugs-and-Requesting-"
+"Features\">new bug report</a>."
+msgstr "Arazoa larria edo iraunkorra bada, gorde xehetasun hauek eta bidali <a href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis/Contact\">kontaktu-kanaletara</a> edo erantsi <a href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis/Reporting-Bugs-and-Requesting-Features\">akatsen jakinarazpen berri bati</a>."
 
 #: ui/components-inspector-error-view.ui:42
 msgid "Details:"
@@ -3126,8 +3133,10 @@ msgid "Save logs entries and details"
 msgstr "Gorde egunkari-sarrerak eta xehetasunak"
 
 #. Tooltip for inspector button
+#. Tooltip for copying the raw email message source to the clipboard.
 #. Tooltip for problem report button
-#: ui/components-inspector.ui:89 ui/problem-details-dialog.ui:60
+#: ui/components-inspector.ui:89 ui/message-source-dialog.ui:31
+#: ui/problem-details-dialog.ui:60
 msgid "Copy to clipboard"
 msgstr "Kopiatu arbelean"
 
@@ -3148,9 +3157,9 @@ msgstr "Las_ter-teklak"
 msgid "_About Geary"
 msgstr "Geary aplikazioari _buruz"
 
-#: ui/components-menu-conversation.ui:21
+#: ui/components-menu-conversation.ui:25
 msgid "Toggle as _Junk"
-msgstr "Txandaktu ba_ztergarri gisa"
+msgstr "Txandakatu ba_ztergarri gisa"
 
 #: ui/conversation-contact-popover.ui:134
 msgid "New Conversation…"
@@ -3331,15 +3340,15 @@ msgstr "Erantzun honi:"
 msgid "Subject"
 msgstr "Gaia"
 
-#: ui/conversation-viewer.ui:53
+#: ui/conversation-viewer.ui:54
 msgid "Find in conversation"
 msgstr "Aurkitu berriketan"
 
-#: ui/conversation-viewer.ui:67
+#: ui/conversation-viewer.ui:68
 msgid "Find the previous occurrence of the search string."
 msgstr "Aurkitu bilaketa-katearen aurreko agerraldia."
 
-#: ui/conversation-viewer.ui:86
+#: ui/conversation-viewer.ui:87
 msgid "Find the next occurrence of the search string."
 msgstr "Bilaketa-katearen hurrengo agerraldia bilatzen du"
 
@@ -3660,6 +3669,21 @@ msgctxt "shortcut window"
 msgid "Select next/previous conversations"
 msgstr "Hautatu hurrengo/aurreko berriketak"
 
+#. Dialog title for displaying the raw RFC 822 source of an email message.
+#: ui/message-source-dialog.ui:13
+msgid "Message Source"
+msgstr "Mezu-iturburua"
+
+#. Button label for saving the raw email message source to a file.
+#: ui/message-source-dialog.ui:17
+msgid "Save As…"
+msgstr "Gorde honela…"
+
+#. Tooltip for saving the raw email message source to a file.
+#: ui/message-source-dialog.ui:20
+msgid "Save message source to a file"
+msgstr "Gode mezuaren iturburua fitxategi batean"
+
 #: ui/password-dialog.glade:66
 msgid "SMTP Credentials"
 msgstr "SMTP kredentzialak"
@@ -3675,6 +3699,19 @@ msgstr "_Gogoratu pasahitza"
 #: ui/password-dialog.glade:195
 msgid "_Authenticate"
 msgstr "_Autentifikatu"
+
+#, c-format
+#~ msgid "Email to %s saved"
+#~ msgstr "%s helbiderako mezua gorde da"
+
+#~ msgid "Sending…"
+#~ msgstr "Bidaltzen…"
+
+#~ msgid "Error sending email"
+#~ msgstr "Errorea mezua bidaltzean"
+
+#~ msgid "Error saving sent mail"
+#~ msgstr "Errorea bidalitako mezua gordetzean"
 
 #~ msgid "Move conversation"
 #~ msgid_plural "Move conversations"
