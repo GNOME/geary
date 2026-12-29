@@ -584,17 +584,23 @@ public class ConversationMessage : Gtk.Box, Geary.BaseInterface {
 
     private void initialize_web_view() {
         var viewer = get_ancestor(typeof(ConversationViewer)) as ConversationViewer;
+        var main = get_root() as Application.MainWindow;
+        GLib.File? cache_dir = (
+            main != null && main.application.controller != null
+            ? main.application.controller.get_web_cache_dir()
+            : null
+        );
 
         // Ensure we share the same WebProcess with the last one
         // constructed if possible.
         if (viewer != null && viewer.previous_web_view != null) {
             this.web_view = new ConversationWebView.with_related_view(
                 this.config,
-                null, /// XXX GTK4 is null okay here? I honestly think not ...
+                cache_dir,
                 viewer.previous_web_view
             );
         } else {
-            this.web_view = new ConversationWebView(this.config, null); /// XXX GTK4 is null okay here? I honestly think not ...
+            this.web_view = new ConversationWebView(this.config, cache_dir);
         }
         if (viewer != null) {
             viewer.previous_web_view = this.web_view;
