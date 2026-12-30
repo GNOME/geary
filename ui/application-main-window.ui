@@ -377,8 +377,7 @@
       </item>
       <item>
         <attribute name="label" translatable="yes">_Keyboard Shortcuts</attribute>
-        <attribute name="action">win.show-help-overlay</attribute>
-        <attribute name="accel">&lt;Primary&gt;question</attribute>
+        <attribute name="action">app.shortcuts</attribute>
         <attribute name="hidden-when">action-missing</attribute>
       </item>
       <item>

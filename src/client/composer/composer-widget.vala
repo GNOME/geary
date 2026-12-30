@@ -146,7 +146,6 @@ public class Composer.Widget : Adw.Bin, Geary.BaseInterface {
 
     private const ActionEntry[] ACTIONS = {
         { Action.Window.CLOSE,             on_close                         },
-        { Action.Window.SHOW_HELP_OVERLAY, on_show_help_overlay             },
         { Action.Window.SHOW_MENU,         on_show_window_menu              },
         { ACTION_ADD_ATTACHMENT,           on_add_attachment                },
         { ACTION_ADD_ORIGINAL_ATTACHMENTS, on_pending_attachments           },
@@ -2381,12 +2380,6 @@ public class Composer.Widget : Adw.Bin, Geary.BaseInterface {
         if (main != null) {
             main.show_window_menu();
         }
-    }
-
-    private void on_show_help_overlay() {
-        var overlay = this.container.top_window.get_help_overlay();
-        overlay.section_name = "composer";
-        overlay.show();
     }
 
     private void on_discard() {

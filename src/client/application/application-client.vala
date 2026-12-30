@@ -361,12 +361,12 @@ public class Application.Client : Adw.Application {
         add_app_accelerators(Action.Application.INSPECT, { "<Alt><Shift>I" });
         add_app_accelerators(Action.Application.NEW_WINDOW, { "<Ctrl><Shift>N" });
         add_app_accelerators(Action.Application.QUIT, { "<Ctrl>Q" });
+        add_app_accelerators(
+            Action.Application.SHORTCUTS, { "<Ctrl>question", "<Ctrl>F1" }
+        );
 
         // Common window accels
         add_window_accelerators(Action.Window.CLOSE, { "<Ctrl>W" });
-        add_window_accelerators(
-            Action.Window.SHORTCUT_HELP, { "<Ctrl>F1", "<Ctrl>question" }
-        );
         add_window_accelerators(Action.Window.SHOW_MENU, { "F10" });
 
         // Common edit accels

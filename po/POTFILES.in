@@ -471,7 +471,7 @@ ui/conversation-message.ui
 ui/conversation-viewer.ui
 ui/find_bar.glade
 ui/folder-popover.ui
-ui/gtk/help-overlay.ui
 ui/message-source-dialog.ui
 ui/password-dialog.ui
 ui/problem-details-dialog.ui
+ui/shortcuts-dialog.ui

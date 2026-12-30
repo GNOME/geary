@@ -1,0 +1,407 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <object class="AdwShortcutsDialog" id="shortcuts_dialog">
+    <child>
+      <object class="AdwShortcutsSection">
+        <property name="title" translatable="yes" context="shortcut dialog">Conversation</property>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">New conversation</property>
+            <property name="accelerator">&lt;primary&gt;N</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Reply to sender</property>
+            <property name="accelerator">&lt;primary&gt;R</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Reply to all</property>
+            <property name="accelerator">&lt;primary&gt;&lt;Shift&gt;R</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Forward</property>
+            <property name="accelerator">&lt;primary&gt;L</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Un-mark/mark read</property>
+            <property name="accelerator">&lt;primary&gt;U &lt;primary&gt;&lt;Shift&gt;U</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Mark/un-mark starred</property>
+            <property name="accelerator">&lt;primary&gt;D &lt;primary&gt;&lt;Shift&gt;D</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Archive conversations</property>
+            <property name="accelerator">&lt;primary&gt;K</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Move conversations</property>
+            <property name="accelerator">&lt;primary&gt;M</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Label conversations</property>
+            <property name="accelerator">&lt;primary&gt;B</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Trash conversations</property>
+            <property name="accelerator">Delete BackSpace</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Junk conversations</property>
+            <property name="accelerator">&lt;primary&gt;J</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Delete conversations</property>
+            <property name="accelerator">&lt;Shift&gt;Delete &lt;Shift&gt;BackSpace</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Show remote images of the most recent mail</property>
+            <property name="accelerator">&lt;primary&gt;I</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwShortcutsSection">
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Search for conversations</property>
+            <property name="accelerator">&lt;primary&gt;S</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Find in current conversation</property>
+            <property name="accelerator">&lt;primary&gt;F</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwShortcutsSection">
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Undo the last action</property>
+            <property name="accelerator">&lt;primary&gt;Z</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Redo the last action</property>
+            <property name="accelerator">&lt;primary&gt;&lt;Shift&gt;Z</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwShortcutsSection">
+        <property name="title" translatable="yes" context="shortcut dialog">View</property>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Zoom in</property>
+            <property name="accelerator">&lt;primary&gt;plus</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Zoom out</property>
+            <property name="accelerator">&lt;primary&gt;minus</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Reset zoom</property>
+            <property name="accelerator">&lt;primary&gt;0</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwShortcutsSection">
+        <property name="title" translatable="yes" context="shortcut dialog">Composer</property>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Send</property>
+            <property name="accelerator">&lt;primary&gt;Return</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Add attachment</property>
+            <property name="accelerator">&lt;primary&gt;T</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Detach the composer</property>
+            <property name="accelerator">&lt;primary&gt;D</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwShortcutsSection">
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Close composer window</property>
+            <property name="accelerator">&lt;primary&gt;W Escape</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwShortcutsSection">
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Move selection to the clipboard</property>
+            <property name="accelerator">&lt;primary&gt;X</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Copy selection to clipboard</property>
+            <property name="accelerator">&lt;primary&gt;C</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Paste from the clipboard</property>
+            <property name="accelerator">&lt;primary&gt;V</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Quote text</property>
+            <property name="accelerator">&lt;primary&gt;bracketleft</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Unquote text</property>
+            <property name="accelerator">&lt;primary&gt;bracketright</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwShortcutsSection">
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Paste without formatting</property>
+            <property name="accelerator">&lt;primary&gt;&lt;shift&gt;V</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Bold text</property>
+            <property name="accelerator">&lt;primary&gt;B</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Italicize text</property>
+            <property name="accelerator">&lt;primary&gt;I</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Underline text</property>
+            <property name="accelerator">&lt;primary&gt;U</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Strike text</property>
+            <property name="accelerator">&lt;primary&gt;K</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Remove formatting</property>
+            <property name="accelerator">&lt;primary&gt;space</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Insert an image</property>
+            <property name="accelerator">&lt;primary&gt;I</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Insert a link</property>
+            <property name="accelerator">&lt;primary&gt;L</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwShortcutsSection">
+        <property name="title" translatable="yes" context="shortcut dialog">Application Shortcuts</property>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Show help</property>
+            <property name="accelerator">F1</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Show keyboard shortcuts</property>
+            <property name="accelerator">&lt;Primary&gt;question</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Open a new window</property>
+            <property name="accelerator">&lt;primary&gt;&lt;Shift&gt;N</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Close the current window</property>
+            <property name="accelerator">&lt;primary&gt;W</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Quit the application</property>
+            <property name="accelerator">&lt;primary&gt;Q</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwShortcutsSection">
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Select Inbox</property>
+            <property name="accelerator">&lt;Alt&gt;1...9</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Go to next/previous pane</property>
+            <property name="accelerator">&lt;Alt&gt;Right &lt;Alt&gt;Left</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Select next/previous conversation</property>
+            <property name="accelerator">&lt;primary&gt;period &lt;primary&gt;comma</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Focus next/previous message</property>
+            <property name="accelerator">space &lt;shift&gt;space</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwShortcutsSection">
+        <property name="title" translatable="yes" context="shortcut dialog">Single-key Shortcuts (if enabled)</property>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Reply to sender</property>
+            <property name="accelerator">R</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Reply to all</property>
+            <property name="accelerator">A</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Forward</property>
+            <property name="accelerator">F</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Un-mark/mark read</property>
+            <property name="accelerator">&lt;Shift&gt;U &lt;Shift&gt;I</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Mark/un-mark starred</property>
+            <property name="accelerator">S</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Archive conversations</property>
+            <property name="accelerator">E</property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwShortcutsSection">
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Move conversations</property>
+            <property name="accelerator">V</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Label conversations</property>
+            <property name="accelerator">L</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Junk conversations</property>
+            <property name="accelerator">exclam</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Delete conversations</property>
+            <property name="accelerator">numbersign</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Find in current conversation</property>
+            <property name="accelerator">slash</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes" context="shortcut dialog">Select next/previous conversations</property>
+            <property name="accelerator">J K</property>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+</interface>
+
