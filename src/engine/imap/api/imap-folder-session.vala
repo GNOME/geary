@@ -1121,6 +1121,18 @@ private class Geary.Imap.FolderSession : Geary.Imap.SessionObject {
         if (flags != null) {
             Imap.EmailFlags imap_flags = Imap.EmailFlags.from_api_email_flags(flags);
             msg_flags = imap_flags.message_flags;
+            // We can't store a message with this flag present.
+            // From RFC 3501: This flag can not be altered by the client.
+            if (msg_flags.contains(Imap.MessageFlag.RECENT)) {
+                var filtered = new Gee.ArrayList<MessageFlag>();
+                foreach (Imap.Flag flag in msg_flags.get_all()) {
+                    var msg_flag = flag as MessageFlag;
+                    if (msg_flag != null && !msg_flag.equal_to(Imap.MessageFlag.RECENT)) {
+                        filtered.add(msg_flag);
+                    }
+                }
+                msg_flags = new MessageFlags(filtered);
+            }
         } else {
             msg_flags = new MessageFlags(Geary.iterate<MessageFlag>(MessageFlag.SEEN).to_array_list());
         }
