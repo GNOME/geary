@@ -1,0 +1,14 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $AccountsEditor: Adw.Dialog {
+  content-width: 640;
+
+  EventControllerKey {
+    key-pressed => $on_key_pressed();
+  }
+
+  Adw.ToastOverlay toast_overlay {
+    Adw.NavigationView view {}
+  }
+}

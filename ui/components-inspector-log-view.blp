@@ -1,0 +1,60 @@
+using Gtk 4.0;
+using Gio 2.0;
+
+template $ComponentsInspectorLogView: Box {
+  orientation: vertical;
+
+  styles [
+    "geary-inspector-log-viewer",
+  ]
+
+  SearchBar search_bar {
+    name: "search_bar";
+    hexpand: true;
+    key-capture-widget: template;
+
+    SearchEntry search_entry {
+      search-changed => $on_logs_search_changed();
+    }
+  }
+
+  Box {
+    orientation: horizontal;
+
+    ScrolledWindow {
+      hscrollbar-policy: never;
+
+      ListBox sidebar {
+        hexpand: false;
+        selection-mode: none;
+        row-activated => $on_sidebar_row_activated();
+
+        styles [
+          "sidebar",
+        ]
+      }
+    }
+
+    ScrolledWindow logs_scroller {
+      hexpand: true;
+      vexpand: true;
+
+      ListView logs_view {
+        model: MultiSelection selection {
+          selection-changed => $on_logs_selection_changed();
+
+          model: FilterListModel {
+            filter: CustomFilter logs_filter {};
+
+            model: Gio.ListStore logs_store {};
+          };
+        };
+
+        factory: SignalListItemFactory {
+          setup => $on_item_factory_setup();
+          bind => $on_item_factory_bind();
+        };
+      }
+    }
+  }
+}

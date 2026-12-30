@@ -1,0 +1,360 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $ComposerEditor: Grid {
+  orientation: vertical;
+
+  Frame {
+    label-xalign: 0;
+    overflow: hidden;
+
+    Box message_area {
+      Overlay message_overlay {
+        Adw.Bin body_bin {
+          height-request: 150;
+          overflow: hidden;
+        }
+
+        [overlay]
+        Label message_overlay_label {
+          visible: false;
+          halign: start;
+          valign: end;
+          ellipsize: middle;
+
+          styles [
+            "geary-overlay",
+          ]
+        }
+
+        [overlay]
+        ProgressBar background_progress {
+          valign: start;
+
+          styles [
+            "osd",
+            "top",
+          ]
+        }
+      }
+    }
+  }
+
+  Box action_bar_box {
+    orientation: vertical;
+
+    styles [
+      "background",
+    ]
+
+    Revealer formatting {
+      transition-type: slide_up;
+
+      ActionBar {
+        Adw.WrapBox toolbar_box {
+          child-spacing: 6;
+          line-spacing: 6;
+          hexpand: true;
+
+          Box font_style_buttons {
+            ToggleButton bold_button {
+              tooltip-text: _("Bold text");
+              action-name: "edt.bold";
+              icon-name: "format-text-bold-symbolic";
+            }
+
+            ToggleButton italics_button {
+              tooltip-text: _("Italic text");
+              action-name: "edt.italic";
+              icon-name: "format-text-italic-symbolic";
+            }
+
+            ToggleButton underline_button {
+              tooltip-text: _("Underline text");
+              action-name: "edt.underline";
+              icon-name: "format-text-underline-symbolic";
+            }
+
+            ToggleButton strikethrough_button {
+              tooltip-text: _("Strikethrough text");
+              action-name: "edt.strikethrough";
+              icon-name: "format-text-strikethrough-symbolic";
+            }
+
+            styles [
+              "linked",
+            ]
+          }
+
+          Box list_buttons {
+            orientation: horizontal;
+
+            Button ulist_button {
+              tooltip-text: _("Insert bulleted list");
+              action-name: "edt.ulist";
+              icon-name: "format-unordered-list-symbolic";
+            }
+
+            Button olist_button {
+              tooltip-text: _("Insert numbered list");
+              action-name: "edt.olist";
+              icon-name: "format-ordered-list-symbolic";
+            }
+
+            styles [
+              "linked",
+            ]
+          }
+
+          Box indentation_buttons {
+            orientation: horizontal;
+
+            Button indent_button {
+              tooltip-text: _("Indent or quote text");
+              action-name: "edt.indent";
+              icon-name: "format-indent-more-symbolic";
+            }
+
+            Button outdent_button {
+              tooltip-text: _("Un-indent or unquote text");
+              action-name: "edt.outdent";
+              icon-name: "format-indent-less-symbolic";
+            }
+
+            styles [
+              "linked",
+            ]
+          }
+
+          Button remove_format_button {
+            tooltip-text: _("Remove text formatting");
+            action-name: "edt.remove-format";
+            icon-name: "format-text-remove-symbolic";
+          }
+
+          MenuButton font_button {
+            menu-model: font_menu;
+            tooltip-text: _("Change font type");
+            direction: up;
+
+            Box {
+              orientation: horizontal;
+
+              Stack font_button_stack {
+                StackPage {
+                  name: "sans";
+
+                  child: Label {
+                    label: _("Sans Serif");
+                    halign: start;
+                  };
+                }
+
+                StackPage {
+                  name: "serif";
+
+                  child: Label {
+                    label: _("Serif");
+                    halign: start;
+                  };
+                }
+
+                StackPage {
+                  name: "monospace";
+
+                  child: Label {
+                    label: _("Fixed Width");
+                    halign: start;
+                  };
+                }
+              }
+
+              Image {
+                icon-name: "pan-down";
+              }
+            }
+          }
+
+          Button {
+            action-name: "edt.color";
+            tooltip-text: _("Change font color");
+
+            Image font_color_icon {}
+          }
+
+          MenuButton font_size_button {
+            menu-model: font_size_menu;
+            tooltip-text: _("Change font size");
+            icon-name: "font-size-symbolic";
+            direction: up;
+            always-show-arrow: true;
+          }
+
+          Box insert_buttons {
+            Button insert_link_button {
+              tooltip-text: _("Insert or update text link");
+              action-name: "edt.insert-link";
+              icon-name: "insert-link-symbolic";
+            }
+
+            Button insert_image_button {
+              tooltip-text: _("Insert an image");
+              action-name: "edt.insert-image";
+              icon-name: "insert-image-symbolic";
+            }
+
+            styles [
+              "linked",
+            ]
+          }
+        }
+      }
+    }
+
+    ActionBar {
+      Box command_buttons {
+        orientation: horizontal;
+
+        Button {
+          tooltip-text: _("Undo last edit");
+          action-name: "edt.undo";
+          icon-name: "edit-undo-symbolic";
+        }
+
+        Button {
+          tooltip-text: _("Redo last edit");
+          action-name: "edt.redo";
+          icon-name: "edit-redo-symbolic";
+        }
+
+        styles [
+          "linked",
+        ]
+      }
+
+      Button new_message_attach_button {
+        tooltip-text: _("Attach a file");
+        action-name: "win.add-attachment";
+        icon-name: "mail-attachment-symbolic";
+      }
+
+      Box conversation_attach_buttons {
+        orientation: horizontal;
+
+        Button conversation_attach_new_button {
+          tooltip-text: _("Attach a file");
+          action-name: "win.add-attachment";
+          icon-name: "mail-attachment-symbolic";
+        }
+
+        Button conversation_attach_original_button {
+          tooltip-text: _("Add original attachments");
+          action-name: "win.add-original-attachments";
+          icon-name: "edit-copy-symbolic";
+        }
+
+        styles [
+          "linked",
+        ]
+      }
+
+      [center]
+      Label info_label {
+        ellipsize: end;
+        width-chars: 6;
+        xalign: 0;
+
+        styles [
+          "dim-label",
+        ]
+      }
+
+      [end]
+      MenuButton more_options_button {
+        menu-model: more_options_menu;
+        tooltip-text: _("More options");
+        direction: up;
+
+        Image {
+          icon-name: "view-more-symbolic";
+        }
+      }
+
+      [end]
+      ToggleButton show_formatting_button {
+        action-name: "edt.show-formatting";
+        tooltip-text: _("Show formatting toolbar");
+
+        Image {
+          icon-name: "format-toolbar-toggle-symbolic";
+        }
+      }
+
+      [end]
+      MenuButton select_dictionary_button {
+        tooltip-text: _("Select spell checking languages");
+        icon-name: "tools-check-spelling-symbolic";
+      }
+    }
+  }
+}
+
+menu font_menu {
+  section {
+    item {
+      label: _("S_ans Serif");
+      action: "edt.font-family";
+      target: "sans";
+    }
+
+    item {
+      label: _("S_erif");
+      action: "edt.font-family";
+      target: "serif";
+    }
+
+    item {
+      label: _("_Fixed Width");
+      action: "edt.font-family";
+      target: "monospace";
+    }
+  }
+}
+
+menu font_size_menu {
+  section {
+    item {
+      label: _("_Small");
+      action: "edt.font-size";
+      target: "small";
+    }
+
+    item {
+      label: _("_Medium");
+      action: "edt.font-size";
+      target: "medium";
+    }
+
+    item {
+      label: _("Lar_ge");
+      action: "edt.font-size";
+      target: "large";
+    }
+  }
+}
+
+menu more_options_menu {
+  section {
+    item {
+      label: _("_Rich Text");
+      action: "edt.text-format";
+      target: "html";
+    }
+
+    item {
+      label: _("_Plain Text");
+      action: "edt.text-format";
+      target: "plain";
+    }
+  }
+}

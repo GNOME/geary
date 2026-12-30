@@ -1,0 +1,72 @@
+using Gtk 4.0;
+
+menu context_menu_model {
+  section context_menu_webkit_spelling {}
+
+  section {
+    item {
+      label: _("_Undo");
+      action: "edt.undo";
+    }
+
+    item {
+      label: _("_Redo");
+      action: "edt.redo";
+    }
+  }
+
+  section context_menu_rich_text {
+    item {
+      label: _("Cu_t");
+      action: "edt.cut";
+    }
+
+    item {
+      label: _("_Copy");
+      action: "edt.copy";
+    }
+
+    item {
+      label: _("_Paste");
+      action: "edt.paste";
+    }
+
+    item {
+      label: C_("Clipboard paste as plain text", "Paste _Without Formatting");
+      action: "edt.paste-without-formatting";
+    }
+  }
+
+  section context_menu_plain_text {
+    item {
+      label: _("Cu_t");
+      action: "edt.cut";
+    }
+
+    item {
+      label: _("_Copy");
+      action: "edt.copy";
+    }
+
+    item {
+      label: _("_Paste");
+      action: "edt.paste";
+    }
+  }
+
+  section {
+    item {
+      label: _("Select _All");
+      action: "edt.select-all";
+    }
+  }
+
+  section context_menu_webkit_text_entry {}
+
+  section context_menu_inspector {
+    item {
+      label: _("_Inspect…");
+      action: "win.open_inspector";
+    }
+  }
+}

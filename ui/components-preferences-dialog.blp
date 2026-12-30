@@ -1,0 +1,60 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $ComponentsPreferencesDialog: Adw.PreferencesDialog {
+  Adw.PreferencesPage {
+    title: _("Preferences");
+    icon-name: "preferences-other-symbolic";
+
+    Adw.PreferencesGroup {
+      Adw.ComboRow automark_read_row {
+        title: _("Automatically Mark Message as _Read");
+        use-underline: true;
+
+        model: StringList {
+          strings [
+            _("Never"),
+            _("When viewed"),
+            _("When replying, archiving, etc."),
+            _("When read"),
+          ]
+        };
+      }
+
+      Adw.SwitchRow autoselect_row {
+        title: _("_Automatically Select Next Message");
+        use-underline: true;
+      }
+
+      Adw.SwitchRow display_preview_row {
+        title: _("_Display Conversation Preview");
+        use-underline: true;
+      }
+
+      Adw.SwitchRow single_key_shortcuts_row {
+        title: _("Use _single key email shortcuts");
+        tooltip-text: _("Enable keyboard shortcuts for email actions that do not require pressing <Ctrl>");
+        use-underline: true;
+      }
+
+      Adw.SwitchRow startup_notifications_row {
+        title: _("_Watch for new mail when closed");
+        tooltip-text: _("Geary will keep running after all windows are closed");
+        use-underline: true;
+      }
+
+      Adw.SwitchRow trust_images_row {
+        title: _("Always _Load Images");
+        subtitle: _("Showing remote images allows the sender to track you");
+        use-underline: true;
+      }
+    }
+  }
+
+  Adw.PreferencesPage {
+    title: _("Plugins");
+    icon-name: "application-x-addon-symbolic";
+
+    Adw.PreferencesGroup plugins_group {}
+  }
+}

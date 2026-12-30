@@ -1,0 +1,56 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $DialogsProblemDetailsDialog: Adw.Dialog {
+  /* Translators: Dialog title for displaying technical details of a problem. Same as the button that invokes it. */
+  title: _("Details");
+  follows-content-size: true;
+
+  EventControllerKey {
+    key-pressed => $on_key_pressed();
+  }
+
+  Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {
+      ToggleButton search_button {
+        icon-name: "edit-find-symbolic";
+
+        /* Translators: Tooltip for problem report button */
+        tooltip-text: _("Search for matching log entries");
+        action-name: "win.toggle-search";
+      }
+
+      title-widget: StackSwitcher {
+        stack: stack;
+      };
+
+      [end]
+      Button copy_button {
+        icon-name: "edit-copy-symbolic";
+
+        /* Translators: Tooltip for problem report button */
+        tooltip-text: _("Copy to clipboard");
+        action-name: "win.copy";
+      }
+
+      [end]
+      Button save_as_button {
+        /* Translators: Button label for saving problem report information */
+        label: _("Save As");
+
+        /* Translators: Tooltip for problem report button */
+        tooltip-text: _("Save logs entries and details");
+        clicked => $on_save_as_clicked();
+
+        styles [
+          "suggested-action",
+        ]
+      }
+    }
+
+    content: Stack stack {
+      notify::visible-child => $on_visible_child_changed();
+    };
+  }
+}

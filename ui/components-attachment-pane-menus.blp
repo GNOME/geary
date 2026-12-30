@@ -1,0 +1,22 @@
+using Gtk 4.0;
+
+menu attachments_menu {
+  section {
+    item {
+      label: _("_Open");
+      action: "cap.open";
+    }
+
+    item {
+      label: _("_Save");
+      action: "cap.save";
+    }
+  }
+
+  section {
+    item {
+      label: _("Save _All");
+      action: "cap.save-all";
+    }
+  }
+}

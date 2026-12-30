@@ -1,0 +1,37 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $AccountsAccountListRow: Adw.ActionRow {
+  activatable: true;
+
+  [prefix]
+  Image drag_icon {
+    icon-name: "list-drag-handle-symbolic";
+
+    DragSource {
+      actions: move;
+      drag-begin => $on_drag_source_begin();
+      drag-end => $on_drag_source_end();
+      prepare => $on_drag_source_prepare();
+    }
+  }
+
+  [suffix]
+  Image unavailable_icon {
+    visible: false;
+    icon-name: "dialog-warning-symbolic";
+  }
+
+  EventControllerKey {
+    key-pressed => $on_key_pressed();
+  }
+
+  DropTarget {
+    preload: true;
+    actions: move;
+    formats: "gint";
+    enter => $on_drop_target_enter();
+    leave => $on_drop_target_leave();
+    drop => $on_drop_target_drop();
+  }
+}

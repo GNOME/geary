@@ -1,0 +1,28 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $ComponentsConversationHeaderBar: Adw.Bin {
+  Adw.HeaderBar conversation_header {
+    hexpand: true;
+    show-title: false;
+
+    $ComponentsConversationActions left_actions {
+      show-conversation-actions: false;
+      show-response-actions: true;
+    }
+
+    [end]
+    ToggleButton find_button {
+      focus-on-click: false;
+      tooltip-text: _("Toggle find bar");
+      icon-name: "preferences-system-search-symbolic";
+    }
+
+    [end]
+    $ComponentsConversationActions right_actions {
+      visible: bind template.compact inverted;
+      show-conversation-actions: true;
+      show-response-actions: false;
+    }
+  }
+}

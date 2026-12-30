@@ -1,0 +1,111 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $AccountsEditorListPane: $AccountsEditorPane {
+  title: _("Accounts");
+
+  styles [
+    "geary-accounts-editor-pane",
+  ]
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar header {
+      Button add_button {
+        label: _("_Add");
+        tooltip-text: _("Add an account");
+        receives-default: true;
+        use-underline: true;
+        clicked => $on_add_button_clicked();
+
+        styles [
+          "suggested-action",
+        ]
+      }
+    }
+
+    content: ScrolledWindow accounts_list_scrolled {
+      hexpand: true;
+      vexpand: true;
+      hscrollbar-policy: never;
+      min-content-height: 300;
+
+      Adw.Clamp {
+        margin-top: 24;
+        margin-bottom: 24;
+        margin-start: 24;
+        margin-end: 24;
+
+        Box {
+          orientation: vertical;
+
+          Grid welcome_panel {
+            halign: center;
+            valign: center;
+            vexpand: true;
+            column-spacing: 12;
+
+            Image welcome_icon {
+              pixel-size: 128;
+              use-fallback: true;
+
+              layout {
+                row: 0;
+                column: 0;
+                row-span: 2;
+              }
+            }
+
+            Label {
+              halign: start;
+              valign: end;
+              label: _("Welcome to Geary");
+              xalign: 0;
+              wrap: true;
+
+              styles [
+                "title",
+              ]
+
+              layout {
+                row: 0;
+                column: 1;
+              }
+            }
+
+            Label {
+              halign: start;
+              valign: start;
+              wrap: true;
+              label: _("To get started, add an email provider above.");
+              xalign: 0;
+
+              layout {
+                row: 1;
+                column: 1;
+              }
+            }
+
+            styles [
+              "geary-welcome-panel",
+            ]
+          }
+
+          ListBox accounts_list {
+            selection-mode: none;
+            row-activated => $on_row_activated();
+
+            styles [
+              "boxed-list",
+            ]
+          }
+
+          styles [
+            "geary-accounts-editor-pane-content",
+          ]
+        }
+      }
+    };
+  };
+}
+

@@ -1,0 +1,48 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $DialogsMessageSourceDialog: Adw.Dialog {
+  /* Translators: Dialog title for displaying the raw RFC 822 source of an email message. */
+  title: _("Message Source");
+  content-width: 800;
+  content-height: 600;
+
+  Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {
+      [end]
+      Button save_as_button {
+        /* Translators: Button label for saving the raw email message source to a file. */
+        label: _("Save As…");
+
+        /* Translators: Tooltip for saving the raw email message source to a file. */
+        tooltip-text: _("Save message source to a file");
+        clicked => $on_save_as_clicked();
+      }
+
+      [end]
+      Button copy_button {
+        icon-name: "edit-copy-symbolic";
+
+        /* Translators: Tooltip for copying the raw email message source to the clipboard. */
+        tooltip-text: _("Copy to clipboard");
+        clicked => $on_copy_clicked();
+      }
+    }
+
+    content: ScrolledWindow {
+      hexpand: true;
+      vexpand: true;
+
+      TextView source_view {
+        editable: false;
+        monospace: true;
+        wrap-mode: char;
+        left-margin: 12;
+        right-margin: 12;
+        top-margin: 12;
+        bottom-margin: 12;
+      }
+    };
+  }
+}

@@ -1,0 +1,15 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $AccountsTlsComboRow: Adw.ComboRow {
+  title: _("Connection Security");
+
+  factory: SignalListItemFactory {
+    setup => $on_factory_setup();
+    bind => $on_factory_bind();
+  };
+
+  model: Adw.EnumListModel {
+    enum-type: typeof<$GearyTlsNegotiationMethod>;
+  };
+}

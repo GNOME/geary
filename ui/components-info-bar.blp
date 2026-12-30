@@ -1,0 +1,36 @@
+using Gtk 4.0;
+
+template $ComponentsInfoBar: Box {
+  Revealer revealer {
+    hexpand: true;
+    transition-type: slide_down;
+
+    Box {
+      spacing: 12;
+
+      Box content_area {
+        hexpand: true;
+        valign: center;
+        spacing: 12;
+      }
+
+      Box action_area {
+        orientation: horizontal;
+        valign: center;
+        spacing: 6;
+      }
+
+      Button close_button {
+        halign: end;
+        valign: center;
+        icon-name: "window-close-symbolic";
+        clicked => $on_close_button_clicked();
+
+        styles [
+          "flat",
+          "circular",
+        ]
+      }
+    }
+  }
+}

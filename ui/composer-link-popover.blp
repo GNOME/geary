@@ -1,0 +1,48 @@
+using Gtk 4.0;
+
+template $ComposerLinkPopover: Popover {
+  position: top;
+  width-request: 360;
+
+  Box {
+    orientation: horizontal;
+    margin-start: 6;
+    margin-end: 6;
+    margin-top: 6;
+    margin-bottom: 6;
+    spacing: 6;
+
+    Entry url {
+      hexpand: true;
+      primary-icon-activatable: false;
+      secondary-icon-activatable: false;
+      placeholder-text: "https://";
+      input-purpose: url;
+      activate => $on_activate_popover();
+      changed => $on_url_changed();
+    }
+
+    Button insert {
+      /* Translators: Note that this button and the Update button will never be shown at the same time to the user. */
+      tooltip-text: _("Insert the new link with this URL");
+      label: _("Add");
+      clicked => $on_activate_popover();
+    }
+
+    Button update {
+      /* Translators: Note that this button and the Insert button will never be shown at the same time to the user. */
+      tooltip-text: _("Update this link’s URL");
+      label: _("Update");
+      clicked => $on_activate_popover();
+    }
+
+    Button remove {
+      tooltip-text: _("Delete this link");
+      clicked => $on_remove_clicked();
+
+      Image {
+        icon-name: "user-trash-symbolic";
+      }
+    }
+  }
+}

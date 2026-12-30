@@ -1,0 +1,42 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $ImapConsole: Adw.ApplicationWindow {
+  title: "IMAP Console";
+  default-width: 800;
+  default-height: 600;
+
+  Adw.ToolbarView {
+    top-bar-style: raised;
+
+    [top]
+    Adw.HeaderBar {}
+
+    content: Box layout {
+      orientation: vertical;
+      spacing: 4;
+
+      ScrolledWindow scrolled_console {
+        vexpand: true;
+        hscrollbar-policy: automatic;
+        vscrollbar-policy: automatic;
+
+        TextView console {
+          editable: false;
+        }
+      }
+
+      Entry cmdline {
+        activate => $on_activate();
+      }
+
+      Label statusbar {
+        halign: start;
+        margin-start: 6;
+        margin-end: 6;
+        margin-top: 3;
+        margin-bottom: 3;
+      }
+    };
+  }
+}

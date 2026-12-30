@@ -1,0 +1,44 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $AccountsServiceInformationWidget: Adw.PreferencesGroup {
+  Adw.EntryRow host_row {
+    changed => $on_host_row_changed();
+  }
+
+  $AccountsTlsComboRow security_row {}
+
+  Adw.ComboRow credentials_requirement_row {
+    title: _("Login");
+    expression: expr $outgoing_auth_to_string(item as <Adw.EnumListItem>.value) as <string>;
+
+    model: Adw.EnumListModel {
+      enum-type: typeof<$GearyCredentialsRequirement>;
+    };
+  }
+
+  Adw.EntryRow login_name_row {
+    title: _("Login Name");
+  }
+
+  Adw.PasswordEntryRow password_row {
+    title: _("Password");
+  }
+
+  validators: $ComponentsValidatorGroup {
+    changed => $on_validators_changed();
+    activated => $on_validators_activated();
+
+    $ComponentsNetworkAddressValidator {
+      target: "host_row";
+    }
+
+    $ComponentsValidator {
+      target: "login_name_row";
+    }
+
+    $ComponentsValidator {
+      target: "password_row";
+    }
+  };
+}

@@ -1,0 +1,41 @@
+using Gtk 4.0;
+
+template $ComponentsAttachmentPaneView: Grid {
+  column-spacing: 6;
+
+  Image icon {
+    valign: center;
+    vexpand: true;
+    pixel-size: 32;
+    icon-name: "x-office-document";
+
+    layout {
+      row: 0;
+      column: 0;
+      row-span: 2;
+    }
+  }
+
+  Label filename {
+    valign: end;
+    label: "filename.ext";
+    ellipsize: middle;
+    xalign: 0;
+
+    layout {
+      row: 0;
+      column: 1;
+    }
+  }
+
+  Label description {
+    valign: start;
+    label: "type (size)";
+    xalign: 0;
+
+    layout {
+      row: 1;
+      column: 1;
+    }
+  }
+}

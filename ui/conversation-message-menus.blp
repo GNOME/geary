@@ -1,0 +1,74 @@
+using Gtk 4.0;
+
+menu context_menu {
+  section context_menu_link {
+    item {
+      label: _("_Open Link");
+      action: "msg.open-link";
+    }
+
+    item {
+      label: _("Copy Link _Address");
+      action: "msg.copy-link";
+    }
+  }
+
+  section context_menu_email {
+    item {
+      label: _("_New Conversation…");
+      action: "msg.conversation-new";
+    }
+
+    item {
+      label: _("Copy Email _Address");
+      action: "msg.copy-email";
+    }
+  }
+
+  section context_menu_image {
+    item {
+      label: _("Save _Image As…");
+      action: "msg.save-image";
+    }
+  }
+
+  section context_menu_main {
+    item {
+      label: _("_Select All");
+      action: "msg.select-all";
+    }
+
+    item {
+      label: _("_Copy");
+      action: "msg.copy-selection";
+    }
+  }
+
+  section context_menu_inspector {
+    item {
+      label: _("_Inspect…");
+      action: "msg.open-inspector";
+    }
+  }
+}
+
+menu show_images_menu {
+  section {
+    label: _("Show images");
+
+    item {
+      label: _("For this message");
+      action: "msg.show-images-message";
+    }
+
+    item {
+      label: _("For this sender");
+      action: "msg.show-images-sender";
+    }
+
+    item {
+      label: _("For this domain");
+      action: "msg.show-images-domain";
+    }
+  }
+}

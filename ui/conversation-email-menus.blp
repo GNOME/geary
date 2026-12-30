@@ -1,0 +1,68 @@
+using Gtk 4.0;
+
+menu email_menu {
+  section {
+    display-hint: "horizontal-buttons";
+
+    item {
+      label: _("_Reply");
+      action: "eml.reply-sender";
+      verb-icon: "mail-reply-sender-symbolic";
+    }
+
+    item {
+      label: _("Reply to _All");
+      action: "eml.reply-all";
+      verb-icon: "mail-reply-all-symbolic";
+    }
+
+    item {
+      label: _("_Forward");
+      action: "eml.forward";
+      verb-icon: "mail-forward-symbolic";
+    }
+  }
+
+  section {
+    item {
+      label: _("_Mark Read");
+      action: "eml.mark-read";
+    }
+
+    item {
+      label: _("_Mark Unread");
+      action: "eml.mark-unread";
+    }
+
+    item {
+      label: _("Mark Unread From _Here");
+      action: "eml.mark-unread-down";
+    }
+  }
+
+  section email_menu_trash {
+    item {
+      label: _("Move message to _Trash");
+      action: "eml.trash";
+    }
+  }
+
+  section email_menu_delete {
+    item {
+      label: _("_Delete message…");
+      action: "eml.delete";
+    }
+  }
+
+  section {
+    item {
+      label: _("_Print…");
+      action: "eml.print";
+    }
+
+    item {
+      label: _("_View Source");
+      action: "eml.view-source";
+    }
+  }
+}

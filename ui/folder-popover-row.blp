@@ -1,0 +1,27 @@
+using Gtk 4.0;
+
+template $FolderPopoverRow: ListBoxRow {
+  Box container {
+    margin-start: 6;
+    margin-end: 6;
+    margin-top: 6;
+    margin-bottom: 6;
+    orientation: horizontal;
+    spacing: 10;
+
+    Image image {
+      halign: start;
+    }
+
+    Label label {
+      halign: start;
+      hexpand: true;
+      has-tooltip: true;
+      ellipsize: end;
+    }
+  }
+
+  styles [
+    "geary-folder-popover-list-row",
+  ]
+}

@@ -1,0 +1,306 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $ConversationMessage: Box {
+  orientation: vertical;
+
+  Image unread {
+    halign: start;
+    valign: start;
+    pixel-size: 8;
+
+    styles [
+      "geary-unread-indicator",
+    ]
+  }
+
+  Box summary {
+    orientation: horizontal;
+    hexpand: true;
+    spacing: 6;
+
+    Adw.Avatar avatar {
+      valign: start;
+      show-initials: true;
+      size: 48;
+    }
+
+    Box {
+      hexpand: true;
+      orientation: vertical;
+
+      Box compact_header {
+        hexpand: true;
+        orientation: vertical;
+
+        Box {
+          orientation: horizontal;
+          hexpand: true;
+
+          Label compact_from {
+            visible: true;
+            hexpand: true;
+            label: _("From <email>");
+            ellipsize: end;
+            xalign: 0;
+
+            styles [
+              "geary-header",
+            ]
+          }
+
+          Label compact_date {
+            label: _("1/1/1970\t");
+            ellipsize: end;
+
+            styles [
+              "geary-header-value",
+            ]
+          }
+        }
+
+        Label compact_body {
+          halign: start;
+          hexpand: true;
+          label: _("Preview body text.");
+          ellipsize: end;
+          xalign: 0;
+
+          styles [
+            "geary-header-value",
+          ]
+        }
+
+        styles [
+          "geary-headers",
+        ]
+      }
+
+      Box expanded_header {
+        visible: false;
+        hexpand: true;
+        orientation: vertical;
+
+        Grid from_header {
+          hexpand: true;
+          orientation: horizontal;
+
+          FlowBox from {
+            hexpand: true;
+            column-spacing: 2;
+            max-children-per-line: 4;
+            selection-mode: none;
+            child-activated => $on_address_box_child_activated();
+
+            styles [
+              "geary-header-value",
+            ]
+          }
+
+          Label date {
+            valign: baseline;
+            label: _("1/1/1970\t");
+            ellipsize: end;
+
+            styles [
+              "geary-header-value",
+            ]
+          }
+        }
+
+        Box sender_header {
+          visible: false;
+          orientation: horizontal;
+
+          Label sender_label {
+            label: _("Sent by:");
+            yalign: 0;
+
+            styles [
+              "dim-label",
+              "geary-header",
+            ]
+          }
+
+          FlowBox sender_address {
+            visible: false;
+            valign: start;
+            hexpand: true;
+            column-spacing: 2;
+            max-children-per-line: 4;
+            selection-mode: none;
+            child-activated => $on_address_box_child_activated();
+
+            styles [
+              "geary-header-value",
+            ]
+          }
+        }
+
+        Box reply_to_header {
+          visible: false;
+          orientation: horizontal;
+
+          Label reply_to_label {
+            label: _("Reply to:");
+            yalign: 0;
+
+            styles [
+              "dim-label",
+              "geary-header",
+            ]
+          }
+
+          FlowBox reply_to_addresses {
+            valign: start;
+            hexpand: true;
+            column-spacing: 2;
+            max-children-per-line: 4;
+            selection-mode: none;
+            child-activated => $on_address_box_child_activated();
+
+            styles [
+              "geary-header-value",
+            ]
+          }
+        }
+
+        Label subject {
+          visible: false;
+          halign: start;
+          hexpand: true;
+          label: _("Subject");
+          wrap: true;
+          wrap-mode: word_char;
+          selectable: true;
+          xalign: 0;
+
+          styles [
+            "geary-header-value",
+          ]
+        }
+
+        Box to_header {
+          visible: false;
+          orientation: horizontal;
+
+          Label to_label {
+            label: _("To:");
+            yalign: 0;
+
+            styles [
+              "dim-label",
+              "geary-header",
+            ]
+          }
+
+          $ConversationMessageContactList to_list {
+            valign: "start";
+            hexpand: true;
+            child-activated => $on_address_box_child_activated();
+
+            styles [
+              "geary-header-value",
+            ]
+          }
+        }
+
+        Box cc_header {
+          orientation: horizontal;
+          visible: false;
+
+          Label cc_label {
+            label: _("Cc:");
+            yalign: 0;
+
+            styles [
+              "dim-label",
+              "geary-header",
+            ]
+          }
+
+          $ConversationMessageContactList cc_list {
+            valign: "start";
+            hexpand: true;
+            child-activated => $on_address_box_child_activated();
+
+            styles [
+              "geary-header-value",
+            ]
+          }
+        }
+
+        Box bcc_header {
+          orientation: horizontal;
+          visible: false;
+
+          Label bcc_label {
+            label: _("Bcc:");
+            yalign: 0;
+
+            styles [
+              "dim-label",
+              "geary-header",
+            ]
+          }
+
+          $ConversationMessageContactList bcc_list {
+            valign: "start";
+            hexpand: true;
+            child-activated => $on_address_box_child_activated();
+
+            styles [
+              "geary-header-value",
+            ]
+          }
+        }
+
+        styles [
+          "geary-headers",
+        ]
+      }
+    }
+
+    styles [
+      "geary-message-summary",
+    ]
+  }
+
+  Revealer body_revealer {
+    transition-type: slide_up;
+
+    Box {
+      orientation: vertical;
+
+      $ComponentsInfoBarStack info_bars {
+        visible: false;
+        algorithm: "priority-queue";
+      }
+
+      Overlay {
+        height-request: 6;
+
+        Box body_container {
+          orientation: vertical;
+
+          styles [
+            "geary-message-body",
+          ]
+        }
+
+        [overlay]
+        ProgressBar body_progress {
+          valign: start;
+
+          styles [
+            "geary-body-progress",
+          ]
+        }
+      }
+    }
+  }
+
+  styles [
+    "geary-message",
+  ]
+}

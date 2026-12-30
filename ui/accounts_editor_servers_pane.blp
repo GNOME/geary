@@ -1,0 +1,87 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $AccountsEditorServersPane: $AccountsEditorPane {
+  title: _("Server Settings");
+
+  styles [
+    "geary-accounts-editor-pane",
+  ]
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar header {
+      [end]
+      Button apply_button {
+        label: _("Apply");
+        sensitive: false;
+        receives-default: true;
+        action-name: "apply";
+
+        styles [
+          "suggested-action",
+        ]
+      }
+
+      [end]
+      Spinner apply_spinner {}
+    }
+
+    content: ScrolledWindow accounts_list_scrolled {
+      hexpand: true;
+      vexpand: true;
+      hscrollbar-policy: never;
+      min-content-height: 300;
+
+      Adw.Clamp {
+        margin-top: 24;
+        margin-bottom: 24;
+        margin-start: 24;
+        margin-end: 24;
+
+        Box pane_content {
+          orientation: vertical;
+
+          styles [
+            "geary-accounts-editor-pane-content",
+          ]
+
+          Adw.PreferencesGroup {
+            Adw.ActionRow account_provider_row {
+              title: _("Account Source");
+              subtitle: _("Geary");
+
+              styles [
+                "property",
+              ]
+            }
+
+            Adw.ActionRow service_provider_row {
+              title: _("Service Provider");
+
+              styles [
+                "property",
+              ]
+            }
+
+            Adw.SwitchRow save_drafts_row {
+              title: _("Save draft email on server");
+            }
+
+            Adw.SwitchRow save_sent_row {
+              title: _("Save sent email on server");
+            }
+          }
+
+          $AccountsServiceInformationWidget receiving_service_widget {
+            title: _("Receiving");
+          }
+
+          $AccountsServiceInformationWidget sending_service_widget {
+            title: _("Sending");
+          }
+        }
+      }
+    };
+  };
+}

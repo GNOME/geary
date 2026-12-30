@@ -1,0 +1,36 @@
+using Gtk 4.0;
+
+template $ComponentsPlaceholderPane: Box {
+  orientation: vertical;
+  halign: center;
+  valign: center;
+  hexpand: true;
+  vexpand: true;
+
+  Image placeholder_image {
+    pixel-size: 72;
+    icon-name: "image-x-generic-symbolic";
+  }
+
+  Label title_label {
+    label: "Mea navis volitans";
+
+    styles [
+      "title",
+    ]
+  }
+
+  Label subtitle_label {
+    label: "Mea navis volitans anguillis plena est.";
+    wrap: true;
+
+    styles [
+      "subtitle",
+    ]
+  }
+
+  styles [
+    "dim-label",
+    "geary-placeholder-pane",
+  ]
+}

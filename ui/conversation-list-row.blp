@@ -1,0 +1,98 @@
+using Gtk 4.0;
+
+template $ConversationListRow: ListBoxRow {
+  styles [
+    "conversation-list",
+  ]
+
+  Box container {
+    has-tooltip: true;
+    spacing: 10;
+
+    CheckButton selected_button {
+      accessible-role: presentation;
+      visible: false;
+      receives-default: true;
+      vexpand: true;
+      can-focus: false;
+    }
+
+    Box details {
+      orientation: vertical;
+      spacing: 2;
+      baseline-position: top;
+
+      styles [
+        "details",
+      ]
+
+      Label participants {
+        use-markup: true;
+        ellipsize: end;
+        xalign: 0;
+
+        styles [
+          "participants",
+        ]
+      }
+
+      Label subject {
+        halign: start;
+        hexpand: true;
+        ellipsize: end;
+        single-line-mode: true;
+        xalign: 0;
+
+        styles [
+          "subject",
+        ]
+      }
+
+      Label preview {
+        halign: start;
+        hexpand: true;
+        wrap: true;
+        wrap-mode: word_char;
+        ellipsize: end;
+        lines: 1;
+        xalign: 0;
+
+        styles [
+          "preview",
+          "tertiary",
+        ]
+      }
+    }
+
+    Box indicators {
+      vexpand: true;
+      orientation: vertical;
+      spacing: 4;
+      halign: end;
+
+      Label date {
+        halign: end;
+
+        styles [
+          "date",
+          "tertiary",
+        ]
+      }
+
+      Box {
+        halign: end;
+        spacing: 5;
+
+        Image flagged_icon {
+          icon-name: "starred-symbolic";
+        }
+
+        Label count_badge {
+          styles [
+            "count-badge",
+          ]
+        }
+      }
+    }
+  }
+}

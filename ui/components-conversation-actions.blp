@@ -1,0 +1,78 @@
+using Gtk 4.0;
+
+template $ComponentsConversationActions: Box {
+  orientation: horizontal;
+  spacing: 6;
+
+  Box response_buttons {
+    hexpand: true;
+
+    Button reply_sender_button {
+      focus-on-click: false;
+      receives-default: false;
+      tooltip-text: _("Reply");
+      action-name: "win.reply-conversation";
+      icon-name: "mail-reply-sender-symbolic";
+    }
+
+    Button reply_all_button {
+      focus-on-click: false;
+      receives-default: false;
+      tooltip-text: _("Reply All");
+      action-name: "win.reply-all-conversation";
+      icon-name: "mail-reply-all-symbolic";
+    }
+
+    Button forward_button {
+      focus-on-click: false;
+      receives-default: false;
+      tooltip-text: _("Forward");
+      action-name: "win.forward-conversation";
+      icon-name: "mail-forward-symbolic";
+    }
+
+    styles [
+      "raised",
+      "linked",
+    ]
+  }
+
+  Box action_buttons {
+    MenuButton copy_message_button {
+      focus-on-click: false;
+      receives-default: false;
+      icon-name: "folder-symbolic";
+    }
+
+    Button archive_button {
+      focus-on-click: false;
+      receives-default: false;
+      action-name: "win.archive-conversation";
+      icon-name: "mail-archive-symbolic";
+      use-underline: true;
+    }
+
+    Button trash_delete_button {
+      focus-on-click: false;
+      receives-default: false;
+      action-name: "win.trash-conversation";
+      icon-name: "user-trash-symbolic";
+    }
+
+    MenuButton mark_message_button {
+      focus-on-click: false;
+      receives-default: false;
+      tooltip-text: _("Mark conversation");
+      icon-name: "pan-down-symbolic";
+
+      styles [
+        "thin-button",
+      ]
+    }
+
+    styles [
+      "raised",
+      "linked",
+    ]
+  }
+}

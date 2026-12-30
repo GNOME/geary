@@ -1,0 +1,71 @@
+using Gtk 4.0;
+
+template $ComponentsAttachmentPane: Box {
+  orientation: vertical;
+  name: "box";
+
+  styles [
+    "view",
+    "geary-attachment-pane",
+  ]
+
+  ShortcutController {
+    scope: global;
+
+    Shortcut {
+      trigger: "<Control>o";
+      action: "action(open-attachments)";
+    }
+
+    Shortcut {
+      trigger: "<Control>s";
+      action: "action(save-attachments)";
+    }
+
+    Shortcut {
+      trigger: "BackSpace";
+      action: "action(remove-attachments)";
+    }
+
+    Shortcut {
+      trigger: "Delete";
+      action: "action(remove-attachments)";
+    }
+  }
+
+  Separator {}
+
+  Box attachments_container {
+    orientation: vertical;
+  }
+
+  ActionBar attachments_actions {
+    styles [
+      "background",
+    ]
+
+    Button select_all_button {
+      tooltip-text: _("Select all attachments");
+      icon-name: "edit-select-all-symbolic";
+      action-name: "cap.select-all";
+    }
+
+    Button remove_button {
+      tooltip-text: _("Select all attachments");
+      icon-name: "list-remove-symbolic";
+      action-name: "cap.remove-selected";
+    }
+
+    Button save_button {
+      tooltip-text: _("Save selected attachments");
+      icon-name: "document-save-symbolic";
+      action-name: "cap.save-selected";
+    }
+
+    Button open_button {
+      tooltip-text: _("Open selected attachments");
+      icon-name: "document-open-symbolic";
+      action-name: "cap.open-selected";
+    }
+  }
+}

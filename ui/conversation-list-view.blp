@@ -1,0 +1,25 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $ConversationListView: Adw.Bin {
+  ScrolledWindow scrolled_window {
+    ListBox list {
+      name: "conversation-list";
+      selection-mode: single;
+      activate-on-single-click: false;
+
+      styles [
+        "navigation-sidebar",
+      ]
+
+      GestureClick {
+        button: 0;
+        released => $on_press_gesture_released();
+      }
+
+      EventControllerKey {
+        key-pressed => $on_key_pressed();
+      }
+    }
+  }
+}

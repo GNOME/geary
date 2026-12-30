@@ -1,0 +1,56 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $ComponentsInspectorErrorView: Adw.Bin {
+  Adw.Clamp {
+    margin-start: 16;
+    margin-end: 16;
+    margin-top: 32;
+    margin-bottom: 32;
+
+    Grid {
+      orientation: vertical;
+      row-spacing: 6;
+      column-spacing: 12;
+
+      Label {
+        halign: start;
+        valign: baseline;
+        margin-bottom: 12;
+        hexpand: true;
+        label: _(
+          "If the problem is serious or persists, please save and send these details to one of the <a href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis/Contact\">contact channels</a> or attach to a <a href=\"https://gitlab.gnome.org/GNOME/geary/-/wikis/Reporting-Bugs-and-Requesting-Features\">new bug report</a>."
+        );
+        use-markup: true;
+        wrap: true;
+        xalign: 0;
+      }
+
+      Label {
+        halign: start;
+        valign: baseline;
+        label: _("Details:");
+      }
+
+      ScrolledWindow {
+        hexpand: true;
+        vexpand: true;
+        propagate-natural-height: true;
+        max-content-height: 400;
+
+        TextView problem_text {
+          hexpand: true;
+          vexpand: true;
+          editable: false;
+          wrap-mode: none;
+          left-margin: 6;
+          right-margin: 6;
+          top-margin: 6;
+          bottom-margin: 6;
+          cursor-visible: false;
+          monospace: true;
+        }
+      }
+    }
+  }
+}

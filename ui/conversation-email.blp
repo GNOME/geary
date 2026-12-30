@@ -1,0 +1,83 @@
+using Gtk 4.0;
+
+template $ConversationEmail: Box {
+  hexpand: true;
+  orientation: vertical;
+
+  styles [
+    "geary_email",
+  ]
+}
+
+Box actions {
+  orientation: horizontal;
+  halign: end;
+  valign: start;
+
+  Button attachments_button {
+    visible: false;
+    sensitive: false;
+    receives-default: true;
+    tooltip-text: _("Save all attachments");
+    valign: start;
+    icon-name: "mail-attachment-symbolic";
+    action-name: "eml.save-all-attachments";
+
+    styles [
+      "flat",
+    ]
+  }
+
+  Button star_button {
+    sensitive: false;
+    receives-default: true;
+
+    /* Translators: Note: The application will never show this button at the same time as unstar_button, one will always be hidden. */
+    tooltip-text: _("Mark this message as starred");
+    valign: start;
+    icon-name: "non-starred-symbolic";
+    action-name: "eml.mark-starred";
+
+    styles [
+      "flat",
+    ]
+  }
+
+  Button unstar_button {
+    sensitive: false;
+    receives-default: true;
+
+    /* Translators: Note: The application will never show this button at the same time as star_button, one will always be hidden. */
+    tooltip-text: _("Mark this message as not starred");
+    valign: start;
+    icon-name: "starred-symbolic";
+    action-name: "eml.mark-unstarred";
+
+    styles [
+      "flat",
+    ]
+  }
+
+  MenuButton email_menubutton {
+    sensitive: false;
+    receives-default: true;
+    tooltip-text: _("Message Menu");
+    valign: start;
+    icon-name: "view-more-symbolic";
+
+    styles [
+      "flat",
+    ]
+
+    activate => $on_email_menu();
+  }
+}
+
+Box sub_messages {
+  hexpand: true;
+  orientation: vertical;
+
+  styles [
+    "geary-submessages",
+  ]
+}

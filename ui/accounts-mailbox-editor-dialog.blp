@@ -1,0 +1,63 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $AccountsMailboxEditorDialog: Adw.Dialog {
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar header {
+      show-start-title-buttons: false;
+      show-end-title-buttons: false;
+
+      Button cancel_button {
+        label: _("_Cancel");
+        use-underline: true;
+        action-name: "win.close";
+      }
+
+      [end]
+      Button apply_button {
+        label: _("_Apply");
+        use-underline: true;
+        sensitive: false;
+        receives-default: true;
+        action-name: "apply";
+
+        styles [
+          "suggested-action",
+        ]
+      }
+    }
+
+    content: Adw.PreferencesPage {
+      Adw.PreferencesGroup {
+        Adw.EntryRow name_row {
+          title: _("Sender Name");
+          width-chars: 20;
+          changed => $on_name_changed();
+          activate => $on_entry_activate();
+        }
+
+        Adw.EntryRow address_row {
+          title: _("Email Address");
+          input-purpose: email;
+          width-chars: 20;
+          changed => $on_address_changed();
+          activate => $on_entry_activate();
+        }
+      }
+
+      Adw.PreferencesGroup {
+        Button remove_button {
+          label: _("Remove");
+          action-name: "remove";
+          visible: bind remove_button.sensitive;
+
+          styles [
+            "destructive-action",
+            "pill",
+          ]
+        }
+      }
+    };
+  };
+}

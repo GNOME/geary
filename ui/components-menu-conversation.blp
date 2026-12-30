@@ -1,0 +1,32 @@
+using Gtk 4.0;
+
+menu mark_message_menu {
+  item {
+    label: _("Mark as _Read");
+    action: "win.mark-conversation-read";
+    hidden-when: "action-disabled";
+  }
+
+  item {
+    label: _("Mark as _Unread");
+    action: "win.mark-conversation-unread";
+    hidden-when: "action-disabled";
+  }
+
+  item {
+    label: _("_Star");
+    action: "win.mark-conversation-starred";
+    hidden-when: "action-disabled";
+  }
+
+  item {
+    label: _("U_nstar");
+    action: "win.mark-conversation-unstarred";
+    hidden-when: "action-disabled";
+  }
+
+  item {
+    label: _("Toggle as _Junk");
+    action: "win.toggle-conversation-junk";
+  }
+}

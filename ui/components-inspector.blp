@@ -1,0 +1,82 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $ComponentsInspector: Adw.ApplicationWindow {
+  default-width: 800;
+  default-height: 500;
+
+  EventControllerKey {
+    key-pressed => $on_key_pressed();
+  }
+
+  content: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar header_bar {
+      ToggleButton search_button {
+        receives-default: true;
+
+        /* Translators: Tooltip for inspector button */
+        tooltip-text: _("Search for matching log entries");
+        action-name: "win.toggle-search";
+        icon-name: "edit-find-symbolic";
+      }
+
+      ToggleButton play_button {
+        receives-default: true;
+
+        /* Translators: Tooltip for inspector button */
+        tooltip-text: _("Toggle appending new log entries");
+        action-name: "win.toggle-play";
+        active: true;
+        icon-name: "media-playback-start-symbolic";
+      }
+
+      Button mark_button {
+        receives-default: true;
+
+        /* Translators: Tooltip for inspector button */
+        tooltip-text: _("Add a marker entry to the log");
+        icon-name: "document-edit-symbolic";
+        clicked => $on_mark_clicked();
+      }
+
+      title-widget: StackSwitcher {
+        stack: stack;
+      };
+
+      [end]
+      Button save_as_button {
+        receives-default: true;
+
+        /* Translators: Tooltip for inspector button */
+        tooltip-text: _("Save logs entries and details");
+        icon-name: "document-save-as-symbolic";
+        clicked => $on_save_as_clicked();
+      }
+
+      [end]
+      Button copy_button {
+        receives-default: true;
+
+        /* Translators: Tooltip for inspector button */
+        tooltip-text: _("Copy to clipboard");
+        action-name: "edt.copy";
+        icon-name: "edit-copy-symbolic";
+      }
+
+      [end]
+      Button clear_button {
+        receives-default: true;
+
+        /* Translators: Tooltip for inspector button */
+        tooltip-text: _("Clears all log entries");
+        icon-name: "edit-clear-all-symbolic";
+        clicked => $on_clear_clicked();
+      }
+    }
+
+    content: Stack stack {
+      notify::visible-child => $on_visible_child_changed();
+    };
+  };
+}

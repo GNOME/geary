@@ -1,0 +1,210 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $ConversationContactPopover: Popover {
+  closed => $after_closed() after;
+
+  Box {
+    orientation: vertical;
+
+    Box contact_pane {
+      margin-start: 10;
+      margin-end: 10;
+      margin-top: 10;
+      margin-bottom: 10;
+      orientation: vertical;
+
+      Grid {
+        margin-bottom: 6;
+        column-spacing: 12;
+
+        Adw.Avatar avatar {
+          can-focus: false;
+          show-initials: true;
+          size: 48;
+        }
+
+        Box {
+          orientation: vertical;
+
+          Label contact_name {
+            halign: start;
+            valign: end;
+            vexpand: true;
+          }
+
+          Label contact_address {
+            halign: start;
+            valign: start;
+            margin-top: 2;
+            hexpand: false;
+            vexpand: true;
+            ellipsize: middle;
+
+            styles [
+              "dim-label",
+            ]
+          }
+
+          layout {
+            row: 0;
+            column: 1;
+          }
+        }
+
+        Button unstarred_button {
+          halign: end;
+          valign: center;
+          tooltip-text: _("Mark as Starred");
+          icon-name: "non-starred-symbolic";
+          action-name: "con.star";
+
+          styles [
+            "flat",
+          ]
+
+          layout {
+            row: 0;
+            column: 2;
+          }
+        }
+
+        Button starred_button {
+          halign: end;
+          valign: center;
+          tooltip-text: _("Mark as Unstarred");
+          action-name: "con.unstar";
+          icon-name: "starred-symbolic";
+
+          styles [
+            "flat",
+          ]
+
+          layout {
+            row: 0;
+            column: 3;
+          }
+        }
+      }
+
+      Separator {}
+
+      Button {
+        action-name: "con.new-conversation";
+        label: _("New Conversation…");
+
+        styles [
+          "flat",
+        ]
+      }
+
+      Button {
+        action-name: "con.copy-email";
+        label: _("Copy Email Address");
+
+        styles [
+          "flat",
+        ]
+      }
+
+      Separator {}
+
+      Button {
+        action-name: "con.show-conversations";
+        label: _("Show Conversations");
+
+        styles [
+          "flat",
+        ]
+      }
+
+      Button open_button {
+        action-name: "con.open";
+        label: _("Open in Contacts");
+
+        styles [
+          "flat",
+        ]
+      }
+
+      Button save_button {
+        action-name: "con.save";
+        label: _("Save in Contacts…");
+
+        styles [
+          "flat",
+        ]
+      }
+
+      CheckButton load_remote_button {
+        action-name: "con.load-remote";
+        label: _("Always Load Remote Images");
+      }
+    }
+
+    Box deceptive_pane {
+      margin-start: 10;
+      margin-end: 10;
+      margin-top: 10;
+      margin-bottom: 10;
+      orientation: vertical;
+      spacing: 6;
+
+      Box {
+        orientation: horizontal;
+        spacing: 12;
+
+        Image {
+          pixel-size: 24;
+          icon-name: "dialog-warning-symbolic";
+        }
+
+        Label {
+          /* Translators: Title label on contact popover */
+          label: _("Deceptive email address");
+
+          styles [
+            "title",
+          ]
+        }
+      }
+
+      Separator {}
+
+      Label {
+        /* Translators: Contact popover label */
+        label: _("This email address is:");
+        xalign: 0;
+      }
+
+      Label actual_email_label {
+        styles [
+          "geary-deceptive",
+        ]
+      }
+
+      Label {
+        /* Translators: Contact popover label */
+        label: _("But was forged as:");
+        xalign: 0;
+      }
+
+      Label forged_email_label {
+        styles [
+          "geary-deceptive",
+        ]
+      }
+
+      Label {
+        /* Translators: Contact popover label */
+        label: _("The sender may not be trustworthy");
+        xalign: 0;
+      }
+    }
+  }
+
+  styles [
+    "menu",
+    "geary-contact-popover",
+  ]
+}

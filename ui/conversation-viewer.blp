@@ -1,0 +1,153 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $ConversationViewer: Adw.Bin {
+  child: Adw.ToolbarView {
+    hexpand: true;
+
+    [top]
+    $ComponentsConversationHeaderBar headerbar {}
+
+    content: Box {
+      orientation: vertical;
+
+      Stack stack {
+        name: "conversation_viewer";
+        transition-type: crossfade;
+
+        StackPage {
+          name: "loading_page";
+
+          child: Adw.Spinner loading_page {
+            width-request: 32;
+            height-request: 32;
+            halign: center;
+            valign: center;
+          };
+        }
+
+        StackPage {
+          name: "no_conversations_page";
+
+          child: Adw.StatusPage no_conversations_page {
+            title: _("No Conversations Selected");
+            description: _("Selecting a conversation from the list will display it here.");
+            icon-name: "folder-symbolic";
+            hexpand: true;
+            vexpand: true;
+          };
+        }
+
+        StackPage {
+          name: "conversation_page";
+
+          child: Box conversation_page {
+            orientation: vertical;
+
+            SearchBar conversation_find_bar {
+              hexpand: true;
+              notify::search-mode-enabled => $on_find_mode_changed();
+
+              Box {
+                orientation: horizontal;
+
+                SearchEntry conversation_find_entry {
+                  placeholder-text: _("Find in conversation");
+                  width-chars: 28;
+                  search-changed => $on_find_text_changed();
+                }
+
+                Button conversation_find_prev {
+                  sensitive: false;
+                  receives-default: true;
+                  icon-name: "go-up-symbolic";
+                  tooltip-text: _("Find the previous occurrence of the search string.");
+                  clicked => $on_find_prev();
+                }
+
+                Button conversation_find_next {
+                  sensitive: false;
+                  receives-default: true;
+                  icon-name: "go-down-symbolic";
+                  tooltip-text: _("Find the next occurrence of the search string.");
+                  activate => $on_find_next();
+                }
+
+                styles [
+                  "linked",
+                ]
+              }
+            }
+
+            ScrolledWindow conversation_scroller {
+              can-focus: true;
+              hexpand: true;
+              vexpand: true;
+              hscrollbar-policy: never;
+
+              EventControllerScroll {
+                scroll => $on_conversation_scroll();
+              }
+
+              styles [
+                "geary-conversation-scroller",
+              ]
+            }
+          };
+        }
+
+        StackPage {
+          name: "multiple_conversations_page";
+
+          child: Adw.StatusPage multiple_conversations_page {
+            title: _("Multiple Conversations Selected");
+            description: _("Choosing an action will apply to all selected conversations.");
+            icon-name: "folder-symbolic";
+            hexpand: true;
+            vexpand: true;
+          };
+        }
+
+        StackPage {
+          name: "empty_folder_page";
+
+          child: Adw.StatusPage empty_folder_page {
+            title: _("No Conversations Found");
+            description: _("This folder does not contain any conversations.");
+            icon-name: "folder-symbolic";
+            hexpand: true;
+            vexpand: true;
+          };
+        }
+
+        StackPage {
+          name: "empty_search_page";
+
+          child: Adw.StatusPage empty_search_page {
+            title: _("No Conversations Found");
+            description: _("Your search returned no results, try refining your search terms.");
+            icon-name: "folder-symbolic";
+            hexpand: true;
+            vexpand: true;
+          };
+        }
+
+        StackPage {
+          name: "composer_page";
+
+          child: Adw.Bin composer_page {};
+        }
+      }
+
+      Revealer conversation_viewer_actions_revealer {
+        reveal-child: false;
+        transition-type: slide_up;
+
+        $ComponentsConversationActions conversation_viewer_actions {
+          show-conversation-actions: true;
+          show-response-actions: false;
+        }
+      }
+    };
+  };
+}

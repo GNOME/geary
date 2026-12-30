@@ -1,0 +1,29 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $ComponentsInspectorSystemView: Box {
+  orientation: vertical;
+
+  ScrolledWindow {
+    hscrollbar-policy: never;
+    max-content-width: 600;
+    vexpand: true;
+
+    Adw.Clamp {
+      margin-start: 16;
+      margin-end: 16;
+      margin-top: 32;
+      margin-bottom: 32;
+
+      ListBox system_list {
+        name: "system_list";
+        selection-mode: none;
+        activate-on-single-click: false;
+
+        styles [
+          "boxed-list",
+        ]
+      }
+    }
+  }
+}

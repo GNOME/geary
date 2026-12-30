@@ -1,0 +1,328 @@
+using Gtk 4.0;
+using Adw 1;
+
+Adw.ShortcutsDialog shortcuts_dialog {
+  Adw.ShortcutsSection {
+    title: C_("shortcut dialog", "Conversation");
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "New Conversation");
+      accelerator: "<primary>N";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Reply to Sender");
+      accelerator: "<primary>R";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Reply to All");
+      accelerator: "<primary><Shift>R";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Forward");
+      accelerator: "<primary>L";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Unmark/Mark Read");
+      accelerator: "<primary>U <primary><Shift>U";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Unmark/Mark Starred");
+      accelerator: "<primary>D <primary><Shift>D";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Archive Conversations");
+      accelerator: "<primary>K";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Move Conversations");
+      accelerator: "<primary>M";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Label Conversations");
+      accelerator: "<primary>B";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Trash Conversations");
+      accelerator: "Delete BackSpace";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Junk Conversations");
+      accelerator: "<primary>J";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Delete Conversations");
+      accelerator: "<Shift>Delete <Shift>BackSpace";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Show Remote Images");
+      accelerator: "<primary>I";
+    }
+  }
+
+  Adw.ShortcutsSection {
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Search Conversations");
+      accelerator: "<primary>S";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Find in Current Conversation");
+      accelerator: "<primary>F";
+    }
+  }
+
+  Adw.ShortcutsSection {
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Undo Last Action");
+      accelerator: "<primary>Z";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Redo Last Action");
+      accelerator: "<primary><Shift>Z";
+    }
+  }
+
+  Adw.ShortcutsSection {
+    title: C_("shortcut dialog", "View");
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Zoom In");
+      accelerator: "<primary>plus";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Zoom Out");
+      accelerator: "<primary>minus";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Reset Zoom");
+      accelerator: "<primary>0";
+    }
+  }
+
+  Adw.ShortcutsSection {
+    title: C_("shortcut dialog", "Composer");
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Send");
+      accelerator: "<primary>Return";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Add Attachment");
+      accelerator: "<primary>T";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Detach Composer");
+      accelerator: "<primary>D";
+    }
+  }
+
+  Adw.ShortcutsSection {
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Close Composer Window");
+      accelerator: "<primary>W Escape";
+    }
+  }
+
+  Adw.ShortcutsSection {
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Move Selection to Clipboard");
+      accelerator: "<primary>X";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Copy Selection to Clipboard");
+      accelerator: "<primary>C";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Paste From Clipboard");
+      accelerator: "<primary>V";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Quote Text");
+      accelerator: "<primary>bracketleft";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Unquote Text");
+      accelerator: "<primary>bracketright";
+    }
+  }
+
+  Adw.ShortcutsSection {
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Paste Without Formatting");
+      accelerator: "<primary><shift>V";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Bold Text");
+      accelerator: "<primary>B";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Italicize Text");
+      accelerator: "<primary>I";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Underline Text");
+      accelerator: "<primary>U";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Strike Text");
+      accelerator: "<primary>K";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Remove Formatting");
+      accelerator: "<primary>space";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Insert Image");
+      accelerator: "<primary>I";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Insert Link");
+      accelerator: "<primary>L";
+    }
+  }
+
+  Adw.ShortcutsSection {
+    title: C_("shortcut dialog", "App");
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Show Help");
+      accelerator: "F1";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Show Keyboard Shortcuts");
+      accelerator: "<Primary>question";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Open New Window");
+      accelerator: "<primary><Shift>N";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Close Window");
+      accelerator: "<primary>W";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Quit");
+      accelerator: "<primary>Q";
+    }
+  }
+
+  Adw.ShortcutsSection {
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Select Inbox");
+      accelerator: "<Alt>1...9";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Next/Previous Pane");
+      accelerator: "<Alt>Right <Alt>Left";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Select Next/Previous Conversation");
+      accelerator: "<primary>period <primary>comma";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Focus Next/Previous Message");
+      accelerator: "space <shift>space";
+    }
+  }
+
+  Adw.ShortcutsSection {
+    title: C_("shortcut dialog", "Single-Key Shortcuts (if Enabled)");
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Reply to Sender");
+      accelerator: "R";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Reply to All");
+      accelerator: "A";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Forward");
+      accelerator: "F";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Unmark/Mark Read");
+      accelerator: "<Shift>U <Shift>I";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Unmark/Mark Starred");
+      accelerator: "S";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Archive Conversations");
+      accelerator: "E";
+    }
+  }
+
+  Adw.ShortcutsSection {
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Move Conversations");
+      accelerator: "V";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Label Conversations");
+      accelerator: "L";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Junk Conversations");
+      accelerator: "exclam";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Delete Conversations");
+      accelerator: "numbersign";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Find in Current Conversation");
+      accelerator: "slash";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("shortcut dialog", "Select Next/Previous Conversation");
+      accelerator: "J K";
+    }
+  }
+}

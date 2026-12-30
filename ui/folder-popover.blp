@@ -1,0 +1,46 @@
+using Gtk 4.0;
+
+template $FolderPopover: Popover {
+  map => $on_map();
+  unmap => $on_unmap();
+
+  Box container {
+    margin-start: 6;
+    margin-end: 6;
+    margin-top: 6;
+    margin-bottom: 6;
+    orientation: vertical;
+    spacing: 6;
+
+    SearchEntry search_entry {
+      activate => $on_search_entry_activate();
+      search-changed => $on_search_entry_search_changed();
+    }
+
+    ScrolledWindow scrolled {
+      width-request: 300;
+      min-content-height: 320;
+      hscrollbar-policy: never;
+
+      ListBox list_box {
+        valign: start;
+        activate-on-single-click: true;
+        row-activated => $on_row_activated();
+
+        styles [
+          "geary-folder-popover-list",
+        ]
+      }
+    }
+
+    Box {
+      Label {
+        hexpand: true;
+        halign: start;
+        label: _("Move message to folder");
+      }
+
+      Switch move_switch {}
+    }
+  }
+}

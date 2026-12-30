@@ -1,3 +1,11 @@
+blueprints = custom_target('blueprints',
+  input: files(
+    'imap-console.blp',
+  ),
+  output: '.',
+  command: [find_program('blueprint-compiler'), 'batch-compile', '--minify', '@OUTPUT@', '@CURRENT_SOURCE_DIR@', '@INPUT@'],
+)
+
 console_sources = files(
   'main.vala',
 )
@@ -14,6 +22,7 @@ console_dependencies = [
 
 console_resources = gnome.compile_resources('org.gnome.GearyConsole',
   files('org.gnome.GearyConsole.gresource.xml'),
+  dependencies: blueprints,
 )
 
 console = executable('geary-console',

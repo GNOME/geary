@@ -1,0 +1,329 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $ApplicationMainWindow: Adw.ApplicationWindow {
+  show-menubar: false;
+  map => $on_map();
+  unmap => $on_unmap();
+
+  styles [
+    "geary-main-window",
+  ]
+
+  EventControllerKey {
+    key-pressed => $on_key_pressed();
+    key-released => $on_key_released();
+  }
+
+  EventControllerFocus {
+    enter => $on_focus_enter();
+    leave => $on_focus_leave();
+  }
+
+  ShortcutController {
+    scope: global;
+
+    Shortcut {
+      trigger: "<Control>r";
+      action: "action(reply-conversation-sender)";
+    }
+
+    Shortcut {
+      trigger: "<Control><Shift>r";
+      action: "action(reply-conversation-all)";
+    }
+
+    Shortcut {
+      trigger: "<Control>l";
+      action: "action(forward-conversation)";
+    }
+
+    Shortcut {
+      trigger: "<Control>d";
+      action: "action(mark-conversations-starred)";
+    }
+
+    Shortcut {
+      trigger: "<Control><Shift>d";
+      action: "action(mark-conversations-unstarred)";
+    }
+
+    Shortcut {
+      trigger: "<Control>b";
+      action: "action(show-copy-menu)";
+    }
+
+    Shortcut {
+      trigger: "<Control>m";
+      action: "action(show-move-menu)";
+    }
+
+    Shortcut {
+      trigger: "<Control>k";
+      action: "action(archive-conversations)";
+    }
+
+    Shortcut {
+      trigger: "<Control>j";
+      action: "action(junk-conversations)";
+    }
+
+    Shortcut {
+      trigger: "BackSpace";
+      action: "action(trash-conversations)";
+    }
+
+    Shortcut {
+      trigger: "Delete";
+      action: "action(trash-conversations)";
+    }
+
+    Shortcut {
+      trigger: "<Shift>BackSpace";
+      action: "action(delete-conversations)";
+    }
+
+    Shortcut {
+      trigger: "<Shift>Delete";
+      action: "action(delete-conversations)";
+    }
+
+    Shortcut {
+      trigger: "<Control>f";
+      action: "action(find)";
+    }
+
+    Shortcut {
+      trigger: "<Control>s";
+      action: "action(search)";
+    }
+
+    Shortcut {
+      trigger: "<Control>comma";
+      action: "action(up-conversation)";
+    }
+
+    Shortcut {
+      trigger: "<Control>period";
+      action: "action(down-conversation)";
+    }
+
+    Shortcut {
+      trigger: "Escape";
+      action: "action(escape)";
+    }
+
+    Shortcut {
+      trigger: "<Control>a";
+      action: "action(select_all)";
+    }
+  }
+
+  Adw.ToastOverlay overlay {
+    Box main_layout {
+      orientation: vertical;
+
+      Adw.NavigationSplitView outer_view {
+        vexpand: true;
+        sidebar-width-fraction: 0.4;
+        max-sidebar-width: 700;
+
+        sidebar: Adw.NavigationPage {
+          title: _("Geary");
+
+          child: Adw.NavigationSplitView inner_view {
+            sidebar-width-fraction: 0.5;
+            notify::collapsed => $on_inner_view_changed();
+            notify::show-content => $on_inner_view_changed();
+
+            sidebar: Adw.NavigationPage folder_list_page {
+              tag: "folder_list";
+              title: _("Mail");
+
+              child: Adw.ToolbarView folder_box {
+                [top]
+                Adw.HeaderBar {
+                  $MonitoredSpinner headerbar_spinner {
+                    margin-start: 5;
+                  }
+
+                  [end]
+                  MenuButton app_menu_button {
+                    focus-on-click: false;
+                    receives-default: false;
+                    tooltip-text: _("Application Menu");
+                    icon-name: "open-menu-symbolic";
+                    menu-model: app_menu;
+                  }
+                }
+
+                content: ScrolledWindow folder_list_scrolled {
+                  vexpand: true;
+                  hscrollbar-policy: never;
+
+                  styles [
+                    "geary-folder",
+                  ]
+                };
+              };
+            };
+
+            content: Adw.NavigationPage conversation_list_page {
+              tag: "conversation_list";
+              title: _("Conversations");
+
+              child: Adw.ToolbarView {
+                [top]
+                Adw.HeaderBar conversation_list_headerbar {
+                  title-widget: Adw.WindowTitle conversation_list_title {};
+
+                  Button compose_new_message_button {
+                    focus-on-click: false;
+                    receives-default: false;
+                    tooltip-text: C_("tooltip", "Compose Message");
+                    icon-name: "mail-message-new-symbolic";
+                    action-name: "app.compose";
+                  }
+
+                  [end]
+                  ToggleButton search_button {
+                    focus-on-click: false;
+                    receives-default: false;
+                    tooltip-text: _("Toggle search bar");
+                    icon-name: "preferences-system-search-symbolic";
+                  }
+
+                  [end]
+                  ToggleButton conversation_list_selection_button {
+                    focus-on-click: false;
+                    receives-default: false;
+                    tooltip-text: _("Select conversations");
+                    icon-name: "selection-mode-symbolic";
+                  }
+                }
+
+                content: Box {
+                  orientation: vertical;
+
+                  Box conversation_list_box {
+                    orientation: vertical;
+                    vexpand: true;
+                  }
+
+                  Revealer conversation_list_actions_revealer {
+                    reveal-child: false;
+                    transition-type: slide_up;
+
+                    $ComponentsConversationActions conversation_list_actions {
+                      show-conversation-actions: true;
+                      show-response-actions: false;
+                      pack-justified: true;
+                      hexpand: true;
+                    }
+                  }
+                };
+              };
+            };
+          };
+        };
+
+        content: Adw.NavigationPage conversation_viewer_page {
+          tag: "conversation_viewer";
+          title: "Conversation";
+
+          child: Adw.ToolbarView {
+            hexpand: true;
+
+            [top]
+            $ComponentsConversationHeaderBar conversation_headerbar {}
+
+            content: Box {
+              orientation: vertical;
+
+              Box conversation_viewer_box {
+                orientation: vertical;
+              }
+
+              Revealer conversation_viewer_actions_revealer {
+                reveal-child: false;
+                transition-type: slide_up;
+
+                $ComponentsConversationActions conversation_viewer_actions {
+                  show-conversation-actions: true;
+                  show-response-actions: false;
+                }
+              }
+            };
+          };
+        };
+      }
+
+      $ComponentsInfoBarStack info_bars {}
+
+      styles [
+        "geary-main-layout",
+      ]
+    }
+  }
+
+  Adw.Breakpoint {
+    condition ("max-width: 860sp")
+
+    setters {
+      outer_view.collapsed: true;
+      inner_view.sidebar-width-fraction: 0.33;
+    }
+  }
+
+  Adw.Breakpoint {
+    condition ("max-width: 500sp")
+
+    setters {
+      outer_view.collapsed: true;
+      inner_view.sidebar-width-fraction: 0.45;
+      inner_view.collapsed: true;
+    }
+  }
+
+  Adw.Breakpoint {
+    condition ("max-width: 400sp")
+
+    setters {
+      outer_view.collapsed: true;
+      inner_view.collapsed: true;
+      conversation_headerbar.compact: true;
+      conversation_viewer_actions_revealer.reveal-child: true;
+    }
+  }
+}
+
+menu app_menu {
+  section {
+    item {
+      label: _("_Accounts");
+      action: "app.accounts";
+    }
+
+    item {
+      label: _("_Preferences");
+      action: "app.preferences";
+    }
+
+    item {
+      label: _("_Keyboard Shortcuts");
+      action: "app.shortcuts";
+      hidden-when: "action-missing";
+    }
+
+    item {
+      label: _("_Help");
+      action: "app.help";
+      accel: "F1";
+    }
+
+    item {
+      label: _("_About Geary");
+      action: "app.about";
+    }
+  }
+}

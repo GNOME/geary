@@ -1,0 +1,112 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $ComposerHeader: Adw.Bin {
+  child: Adw.HeaderBar headerbar {
+    [title]
+    Box {
+      visible: false;
+    }
+
+    Box detach_start {
+      orientation: horizontal;
+
+      Button detach_start_button {
+        focus-on-click: false;
+        receives-default: false;
+        tooltip-text: _("Detach the composer from the window");
+        margin-end: 6;
+        action-name: "cmh.detach";
+        icon-name: "detach-symbolic";
+
+        styles [
+          "flat",
+        ]
+      }
+
+      Separator detach_start_separator {
+        orientation: vertical;
+      }
+    }
+
+    Button {
+      label: _("Cancel");
+      action-name: "cmh.composer-close";
+    }
+
+    Button recipients_button {
+      focus-on-click: false;
+      receives-default: false;
+
+      styles [
+        "flat",
+      ]
+
+      clicked => $on_recipients_button_clicked();
+
+      Label recipients_label {
+        ellipsize: end;
+      }
+    }
+
+    [end]
+    Box detach_end {
+      orientation: horizontal;
+
+      Separator detach_end_separator {
+        orientation: vertical;
+      }
+
+      Button detach_end_button {
+        focus-on-click: false;
+        receives-default: false;
+        tooltip-text: _("Detach the composer from the window");
+        margin-start: 6;
+        action-name: "cmh.detach";
+        icon-name: "detach-symbolic";
+
+        styles [
+          "flat",
+        ]
+      }
+    }
+
+    [end]
+    Button send_button {
+      label: _("_Send");
+      focus-on-click: false;
+      receives-default: false;
+      action-name: "cmh.send";
+      use-underline: true;
+
+      styles [
+        "suggested-action",
+      ]
+    }
+
+    [end]
+    Box close_buttons {
+      orientation: horizontal;
+
+      Button discard_and_close_button {
+        focus-on-click: false;
+        receives-default: false;
+        tooltip-text: _("Discard and Close");
+        action-name: "cmh.discard";
+        icon-name: "user-trash-symbolic";
+      }
+
+      Button save_and_close_button {
+        focus-on-click: false;
+        receives-default: false;
+        tooltip-text: _("Save and Close");
+        action-name: "cmh.close";
+        icon-name: "document-save-symbolic";
+      }
+
+      styles [
+        "linked",
+      ]
+    }
+  };
+}

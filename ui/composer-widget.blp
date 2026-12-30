@@ -1,0 +1,157 @@
+using Gtk 4.0;
+using Adw 1;
+using Gio 2.0;
+
+template $ComposerWidget: Adw.Bin {
+  EventControllerKey {
+    key-pressed => $on_key_pressed();
+  }
+
+  DropTarget attachment_drop_target {
+    actions: copy;
+    enter => $on_drop_target_enter();
+    leave => $on_drop_target_leave();
+    drop => $on_drop_target_drop();
+  }
+
+  Box composer_container {
+    orientation: vertical;
+
+    Box header_container {}
+
+    Box hidden_on_attachment_drag_over {
+      Box hidden_on_attachment_drag_over_child {
+        orientation: vertical;
+
+        Box email_headers {
+          orientation: vertical;
+          margin-top: 12;
+          margin-bottom: 12;
+          margin-start: 12;
+          margin-end: 12;
+          hexpand: true;
+
+          ListBox filled_headers {
+            selection-mode: none;
+
+            styles [
+              "boxed-list",
+            ]
+
+            Adw.ComboRow from_row {
+              /* Translators: Label for composer From address entry */
+              title: _("_From");
+              use-underline: true;
+
+              factory: SignalListItemFactory {
+                setup => $on_from_factory_setup();
+                bind => $on_from_factory_bind();
+              };
+
+              model: Gio.ListStore from_model {
+                item-type: typeof<$ComposerWidgetFromAddressMap>;
+              };
+            }
+
+            $ComposerAddressesRow to_row {
+              /* Translators: Label for composer To address entry */
+              title: _("_To");
+              use-underline: true;
+
+              [suffix]
+              ToggleButton show_extended_headers {
+                valign: center;
+                tooltip-text: _("Show Cc, Bcc, and Reply-To fields");
+                action-name: "win.show-extended-headers";
+                icon-name: "view-more-horizontal-symbolic";
+
+                styles [
+                  "flat",
+                ]
+              }
+            }
+
+            ListBoxRow extended_headers_row {
+              visible: false;
+              activatable: false;
+              selectable: false;
+              focusable: false;
+
+              styles [
+                "geary-composer-revealer-row",
+              ]
+
+              Revealer extended_headers_revealer {
+                transition-type: slide_down;
+
+                ListBox extended_headers {
+                  selection-mode: none;
+                  show-separators: true;
+
+                  styles [
+                    "geary-composer-revealer-list",
+                  ]
+
+                  $ComposerAddressesRow cc_row {
+                    /* Translators: Label for composer CC address entry */
+                    title: _("_Cc");
+                    use-underline: true;
+                  }
+
+                  $ComposerAddressesRow bcc_row {
+                    /* Translators: Label for composer BCC address entry */
+                    title: _("_Bcc");
+                    use-underline: true;
+                  }
+
+                  $ComposerAddressesRow reply_to_row {
+                    /* Translators: Label for composer Reply-To address entry */
+                    title: _("_Reply To");
+                    use-underline: true;
+                  }
+                }
+              }
+            }
+
+            Adw.EntryRow subject_row {
+              /* Translators: Label for composer Subject line entry */
+              title: _("_Subject");
+              use-underline: true;
+              changed => $on_subject_changed();
+            }
+          }
+        }
+      }
+    }
+
+    Box visible_on_attachment_drag_over {
+      Box visible_on_attachment_drag_over_child {
+        valign: center;
+        orientation: vertical;
+        spacing: 6;
+
+        Label label1 {
+          valign: center;
+          label: _("Drop files here");
+          attributes: "weight bold";
+        }
+
+        Label label2 {
+          valign: center;
+          label: _("To add them as attachments");
+        }
+      }
+    }
+
+    Adw.Bin editor_bin {}
+
+    Box attachments_box {
+      orientation: vertical;
+
+      styles [
+        "geary-attachments-box",
+      ]
+    }
+  }
+}
+

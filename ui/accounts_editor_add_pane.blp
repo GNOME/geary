@@ -1,0 +1,91 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $AccountsEditorAddPane: $AccountsEditorPane {
+  title: _("Add Account");
+
+  styles [
+    "geary-accounts-editor-pane",
+  ]
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar header {
+      [end]
+      Button action_button {
+        label: _("_Next");
+        sensitive: false;
+        receives-default: true;
+        use-underline: true;
+        clicked => $on_action_button_clicked();
+      }
+
+      [end]
+      Adw.Spinner action_spinner {
+        visible: false;
+      }
+    }
+
+    content: ScrolledWindow accounts_list_scrolled {
+      hexpand: true;
+      vexpand: true;
+      hscrollbar-policy: never;
+      min-content-height: 300;
+
+      Adw.Clamp {
+        margin-top: 24;
+        margin-bottom: 24;
+        margin-start: 24;
+        margin-end: 24;
+
+        Stack stack {
+          StackPage {
+            name: "user_settings";
+
+            child: Adw.PreferencesGroup details_list {
+              Adw.EntryRow name_row {
+                title: _("Your Name");
+                input-purpose: name;
+              }
+
+              Adw.EntryRow email_row {
+                title: _("Email Address");
+                input-purpose: email;
+                changed => $on_email_row_changed();
+              }
+            };
+          }
+
+          StackPage {
+            name: "server_settings";
+
+            child: Box {
+              orientation: vertical;
+
+              $AccountsServiceInformationWidget receiving_service_widget {
+                title: _("Receiving");
+              }
+
+              $AccountsServiceInformationWidget sending_service_widget {
+                title: _("Sending");
+              }
+            };
+          }
+        }
+      }
+    };
+  };
+
+  validators: $ComponentsValidatorGroup {
+    changed => $on_validated();
+    activated => $on_activated();
+
+    $ComponentsValidator {
+      target: "name_row";
+    }
+
+    $ComponentsEmailValidator email_validator {
+      target: "email_row";
+    }
+  };
+}

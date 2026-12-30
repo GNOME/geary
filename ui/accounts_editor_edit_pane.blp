@@ -1,0 +1,114 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $AccountsEditorEditPane: $AccountsEditorPane {
+  title: _("Edit Account");
+
+  styles [
+    "geary-accounts-editor-pane",
+  ]
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar header {
+      [end]
+      Button undo_button {
+        visible: false;
+        receives-default: true;
+        tooltip-text: _("Undo");
+        action-name: "edt.undo";
+        icon-name: "edit-undo-symbolic";
+      }
+    }
+
+    content: Adw.PreferencesPage {
+      Adw.PreferencesGroup details_group {
+        Adw.EntryRow display_name_row {
+          title: _("Account Name");
+          show-apply-button: true;
+          apply => $on_display_name_applied();
+        }
+      }
+
+      Adw.PreferencesGroup {
+        title: _("Email Addresses");
+
+        ListBox senders_list {
+          selection-mode: none;
+
+          styles [
+            "boxed-list",
+          ]
+        }
+
+        [header-suffix]
+        Button {
+          child: Adw.ButtonContent {
+            icon-name: "list-add-symbolic";
+            label: _("_Add");
+            use-underline: true;
+          };
+
+          tooltip-text: _("Add a new sender email address");
+          clicked => $on_add_mailbox_clicked();
+
+          styles [
+            "flat",
+          ]
+        }
+      }
+
+      Adw.PreferencesGroup signature_bin {
+        title: _("Signature");
+
+        styles [
+          "geary-settings",
+        ]
+      }
+
+      Adw.PreferencesGroup {
+        title: _("Settings");
+
+        Adw.ComboRow email_prefetch_row {
+          title: _("Download Mail");
+          expression: expr $period_to_string(item as <Adw.EnumListItem>.value) as <string>;
+
+          model: Adw.EnumListModel {
+            enum-type: typeof<$AccountsPrefetchPeriod>;
+          };
+        }
+
+        styles [
+          "geary-settings",
+        ]
+      }
+
+      Adw.PreferencesGroup {
+        Button remove_button {
+          tooltip-text: _("Remove this account from Geary");
+          icon-name: "user-trash-symbolic";
+          clicked => $on_remove_account_clicked();
+
+          styles [
+            "destructive-action",
+          ]
+        }
+
+        Button {
+          /* Translators: This is a button in the account settings to show server settings. */
+          label: _("Server Settings");
+          halign: center;
+          clicked => $on_server_settings_clicked();
+
+          styles [
+            "pill",
+          ]
+        }
+
+        styles [
+          "geary-settings",
+        ]
+      }
+    };
+  };
+}
