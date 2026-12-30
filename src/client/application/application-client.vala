@@ -15,7 +15,6 @@ public class Application.Client : Adw.Application {
     public const string NAME = "Geary" + Config.NAME_SUFFIX;
     public const string RESOURCE_BASE_PATH = "/org/gnome/Geary";
     public const string SCHEMA_ID = "org.gnome.Geary";
-    public const string DESCRIPTION = _("Send and receive email");
     public const string COPYRIGHT_1 = _("Copyright © 2016 Software Freedom Conservancy Inc.");
     public const string COPYRIGHT_2 = _("Copyright © 2016-2021 Geary Development Team.");
 
@@ -24,7 +23,7 @@ public class Application.Client : Adw.Application {
     public const string PROFILE_BETA = "beta";
     public const string PROFILE_DEVEL = "development";
 
-    public const string[] AUTHORS = {
+    public const string[] DEVELOPERS = {
         "Jim Nelson <jim@yorba.org>",
         "Eric Gregory <eric@yorba.org>",
         "Nate Lillich <nate@yorba.org>",
@@ -523,17 +522,16 @@ public class Application.Client : Adw.Application {
     public async void show_about() {
         yield this.present();
 
-        Gtk.show_about_dialog(get_active_window(),
-            "program-name", NAME,
-            "comments", DESCRIPTION,
-            "authors", AUTHORS,
+        Adw.show_about_dialog(get_active_window(),
+            "application-name", NAME,
+            "developers", DEVELOPERS,
             "copyright", string.join("\n", COPYRIGHT_1, COPYRIGHT_2),
             "license-type", Gtk.License.LGPL_2_1,
-            "logo-icon-name", Config.APP_ID,
+            "application-icon", Config.APP_ID,
             "version", Config.REVNO == "" ? Config.VERSION : "%s (%s)".printf(Config.VERSION, Config.REVNO),
             "website", "https://gitlab.gnome.org/GNOME/geary/-/wikis",
-            "website-label", _("Visit the Geary web site"),
-            "title", _("About %s").printf(NAME),
+            "support-url", "https://discourse.gnome.org/tags/c/applications/7/geary",
+            "issue-url", "https://gitlab.gnome.org/GNOME/geary/-/work_items",
             // Translators: add your name and email address to receive
             // credit in the About dialog For example: Yamada Taro
             // <yamada.taro@example.com>
