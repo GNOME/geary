@@ -51,42 +51,7 @@ build.container.fedora@x86_64:
     FDO_EXPIRES_AFTER: 8w
     # Geary build dependencies (Fedora packages)
     FDO_DISTRIBUTION_PACKAGES: >-
-      appstream
       codespell
-      dbus-daemon
-      dconf
-      desktop-file-utils
-      enchant2-devel
-      folks-devel
-      gcr-devel
-      git
-      glib-networking
-      glib2-devel
-      glibc-langpack-en
-      gmime30-devel
-      gnome-online-accounts-devel
-      gnutls-utils
-      gsettings-desktop-schemas
-      gtk4-devel
-      iso-codes-devel
-      itstool
-      json-glib-devel
-      libadwaita-devel
-      libgee-devel
-      libicu-devel
-      libpeas-devel
-      libsecret-devel
-      libspelling-devel
-      libstemmer-devel
-      libxml2-devel
-      libytnef-devel
-      meson
-      ninja
-      pinentry-gnome3
-      sqlite-devel
-      vala
-      webkitgtk6.0-devel
-      Xvfb
 
 .fedora.container.common:
   variables:
@@ -133,27 +98,8 @@ codespell:
 ##
 # Stage: Build
 #
-# This stage actually builds & tests Geary. It does so both in Fedora, and in Flatpak
+# This stage actually builds & tests Geary in Flatpak
 ##
-
-fedora:
-  extends:
-    - '.fdo.suffixed-image@fedora'
-    - '.fedora.container.common'
-  stage: build
-
-  variables:
-    BUILD_DIR: _build
-  script:
-    - meson setup --buildtype=debug "$BUILD_DIR"
-    - meson compile -C "$BUILD_DIR"
-    - xvfb-run -a dbus-run-session -- meson test -v --no-stdsplit -C "$BUILD_DIR" "$TEST_ARGS"
-    - meson install -C "$BUILD_DIR"
-  artifacts:
-    when: 'always'
-    paths:
-      - '$BUILD_DIR/meson-logs'
-    expire_in: 2 days
 
 flatpak:
   stage: build
