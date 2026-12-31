@@ -259,25 +259,25 @@ public class Application.MainWindow :
     /** Keybinding signal for replying to sender for the current conversation. */
     [Signal (action=true)]
     public virtual signal void reply_conversation_sender() {
-        activate_action(get_window_action(ACTION_REPLY_CONVERSATION));
+        activate_window_action(get_window_action(ACTION_REPLY_CONVERSATION));
     }
 
     /** Keybinding signal for replying to all for the current conversation. */
     [Signal (action=true)]
     public virtual signal void reply_conversation_all() {
-        activate_action(get_window_action(ACTION_REPLY_ALL_CONVERSATION));
+        activate_window_action(get_window_action(ACTION_REPLY_ALL_CONVERSATION));
     }
 
     /** Keybinding signal for forwarding the current conversation. */
     [Signal (action=true)]
     public virtual signal void forward_conversation() {
-        activate_action(get_window_action(ACTION_FORWARD_CONVERSATION));
+        activate_window_action(get_window_action(ACTION_FORWARD_CONVERSATION));
     }
 
     /** Keybinding signal for marking the current selection read. */
     [Signal (action=true)]
     public virtual signal void mark_conversations_read(bool prefer_read) {
-        activate_action(
+        activate_window_action(
             prefer_read
             ? get_window_action(ACTION_MARK_AS_READ)
             : get_window_action(ACTION_MARK_AS_UNREAD)
@@ -287,7 +287,7 @@ public class Application.MainWindow :
     /** Keybinding signal for marking the current selection starred. */
     [Signal (action=true)]
     public virtual signal void mark_conversations_starred(bool prefer_starred) {
-        activate_action(
+        activate_window_action(
             prefer_starred
             ? get_window_action(ACTION_MARK_AS_STARRED)
             : get_window_action(ACTION_MARK_AS_UNSTARRED)
@@ -297,19 +297,19 @@ public class Application.MainWindow :
     /** Keybinding signal for showing the copy/label menu. */
     [Signal (action=true)]
     public virtual signal void show_copy_menu() {
-        activate_action(get_window_action(ACTION_SHOW_COPY_MENU));
+        activate_window_action(get_window_action(ACTION_SHOW_COPY_MENU));
     }
 
     /** Keybinding signal for archiving the current selection. */
     [Signal (action=true)]
     public virtual signal void archive_conversations() {
-        activate_action(get_window_action(ACTION_ARCHIVE_CONVERSATION));
+        activate_window_action(get_window_action(ACTION_ARCHIVE_CONVERSATION));
     }
 
     /** Keybinding signal for junking the current selection. */
     [Signal (action=true)]
     public virtual signal void junk_conversations() {
-        activate_action(get_window_action(ACTION_TOGGLE_JUNK));
+        activate_window_action(get_window_action(ACTION_TOGGLE_JUNK));
     }
 
     /** Keybinding signal for trashing the current selection. */
@@ -317,7 +317,7 @@ public class Application.MainWindow :
     public virtual signal void trash_conversations() {
         // XXX the Shift+BackSpace combo above doesn't seem to work
         // for delete, so double-check here.
-        activate_action(
+        activate_window_action(
             !this.is_shift_down
             ? get_window_action(ACTION_TRASH_CONVERSATION)
             : get_window_action(ACTION_DELETE_CONVERSATION)
@@ -327,19 +327,19 @@ public class Application.MainWindow :
     /** Keybinding signal for deleting the current selection. */
     [Signal (action=true)]
     public virtual signal void delete_conversations() {
-        activate_action(get_window_action(ACTION_DELETE_CONVERSATION));
+        activate_window_action(get_window_action(ACTION_DELETE_CONVERSATION));
     }
 
     /** Keybinding signal for activating conversation search. */
     [Signal (action=true)]
     public virtual signal void search() {
-        activate_action(get_window_action(ACTION_SEARCH));
+        activate_window_action(get_window_action(ACTION_SEARCH));
     }
 
     /** Keybinding signal for activating in-conversation find. */
     [Signal (action=true)]
     public virtual signal void find() {
-        activate_action(get_window_action(ACTION_FIND_IN_CONVERSATION));
+        activate_window_action(get_window_action(ACTION_FIND_IN_CONVERSATION));
     }
 
     /** Keybinding signal for selecting all elements in current view. */
@@ -353,10 +353,10 @@ public class Application.MainWindow :
     public virtual signal void navigate(Gtk.ScrollType type) {
         switch (type) {
         case Gtk.ScrollType.STEP_UP:
-            activate_action(get_window_action(ACTION_CONVERSATION_UP));
+            activate_window_action(get_window_action(ACTION_CONVERSATION_UP));
             break;
         case Gtk.ScrollType.STEP_DOWN:
-            activate_action(get_window_action(ACTION_CONVERSATION_DOWN));
+            activate_window_action(get_window_action(ACTION_CONVERSATION_DOWN));
             break;
         default:
             error_bell();
@@ -1735,7 +1735,7 @@ public class Application.MainWindow :
         return (SimpleAction) this.edit_actions.lookup_action(name);
     }
 
-    private new void activate_action(GLib.Action? action) {
+    private void activate_window_action(GLib.Action? action) {
         if (action != null && action.get_enabled()) {
             action.activate(null);
         } else {
