@@ -360,6 +360,7 @@ public class Application.Client : Adw.Application {
         add_app_accelerators(Action.Application.HELP, { "F1" });
         add_app_accelerators(Action.Application.INSPECT, { "<Alt><Shift>I" });
         add_app_accelerators(Action.Application.NEW_WINDOW, { "<Ctrl><Shift>N" });
+        add_app_accelerators(Action.Application.PREFERENCES, { "<Ctrl>comma" });
         add_app_accelerators(Action.Application.QUIT, { "<Ctrl>Q" });
         add_app_accelerators(
             Action.Application.SHORTCUTS, { "<Ctrl>question", "<Ctrl>F1" }
