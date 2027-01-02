@@ -279,6 +279,20 @@ row.geary-folder-popover-list-row > label {
 
 /* ContactPopover */
 
+popover.geary-contact-popover button.flat {
+  font-weight: normal;
+}
+
+popover.geary-contact-popover button.flat:not(.image-button) {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+popover.geary-contact-popover label.dim-label {
+  margin-left: 0;
+  margin-right: 0;
+}
+
 .geary-contact-popover .dim-label {
   font-size: 80%;
 }

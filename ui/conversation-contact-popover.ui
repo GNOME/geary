@@ -2,6 +2,9 @@
 <interface>
   <template class="ConversationContactPopover" parent="GtkPopover">
     <signal name="closed" handler="after_closed" after="yes" swapped="no"/>
+    <style>
+      <class name="geary-contact-popover"/>
+    </style>
     <child>
       <object class="GtkBox">
         <property name="orientation">vertical</property>
@@ -13,9 +16,10 @@
             <property name="margin-bottom">10</property>
             <property name="orientation">vertical</property>
             <child>
-              <object class="GtkGrid">
+              <object class="GtkBox">
+                <property name="orientation">horizontal</property>
                 <property name="margin-bottom">6</property>
-                <property name="column_spacing">12</property>
+                <property name="spacing">12</property>
                 <child>
                   <object class="AdwAvatar" id="avatar">
                     <property name="can_focus">False</property>
@@ -26,6 +30,7 @@
                 <child>
                   <object class="GtkBox">
                     <property name="orientation">vertical</property>
+                    <property name="hexpand">True</property>
                     <child>
                       <object class="GtkLabel" id="contact_name">
                         <property name="halign">start</property>
@@ -46,76 +51,73 @@
                         </style>
                       </object>
                     </child>
-                    <layout>
-                      <property name="row">0</property>
-                      <property name="column">1</property>
-                    </layout>
                   </object>
                 </child>
                 <child>
-                  <object class="GtkButton" id="unstarred_button">
+                  <object class="GtkBox">
+                    <property name="orientation">horizontal</property>
                     <property name="halign">end</property>
                     <property name="valign">center</property>
-                    <property name="tooltip_text" translatable="yes">Mark as Starred</property>
-                    <property name="icon-name">non-starred-symbolic</property>
-                    <property name="action-name">con.star</property>
-                    <style>
-                      <class name="flat"/>
-                    </style>
-                    <layout>
-                      <property name="row">0</property>
-                      <property name="column">2</property>
-                    </layout>
-                  </object>
-                </child>
-                <child>
-                  <object class="GtkButton" id="starred_button">
-                    <property name="halign">end</property>
-                    <property name="valign">center</property>
-                    <property name="tooltip_text" translatable="yes">Mark as Unstarred</property>
-                    <property name="action-name">con.unstar</property>
-                    <property name="icon-name">starred-symbolic</property>
-                    <style>
-                      <class name="flat"/>
-                    </style>
-                    <layout>
-                      <property name="row">0</property>
-                      <property name="column">3</property>
-                    </layout>
+                    <property name="spacing">2</property>
+                    <child>
+                      <object class="GtkButton">
+                        <property name="tooltip-text" translatable="yes">New Conversation…</property>
+                        <property name="icon-name">mail-message-new-symbolic</property>
+                        <property name="action-name">con.new-conversation</property>
+                        <style>
+                          <class name="flat"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton">
+                        <property name="tooltip-text" translatable="yes">Copy Email Address</property>
+                        <property name="icon-name">edit-copy-symbolic</property>
+                        <property name="action-name">con.copy-email</property>
+                        <style>
+                          <class name="flat"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton" id="unstarred_button">
+                        <property name="tooltip_text" translatable="yes">Mark as Starred</property>
+                        <property name="icon-name">non-starred-symbolic</property>
+                        <property name="action-name">con.star</property>
+                        <style>
+                          <class name="flat"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton" id="starred_button">
+                        <property name="tooltip_text" translatable="yes">Mark as Unstarred</property>
+                        <property name="action-name">con.unstar</property>
+                        <property name="icon-name">starred-symbolic</property>
+                        <style>
+                          <class name="flat"/>
+                        </style>
+                      </object>
+                    </child>
                   </object>
                 </child>
               </object>
             </child>
             <child>
               <object class="GtkSeparator">
-              </object>
-            </child>
-            <child>
-              <object class="GtkButton">
-                <property name="action-name">con.new-conversation</property>
-                <property name="label" translatable="yes">New Conversation…</property>
-                <style>
-                  <class name="flat"/>
-                </style>
-              </object>
-            </child>
-            <child>
-              <object class="GtkButton">
-                <property name="action-name">con.copy-email</property>
-                <property name="label" translatable="yes">Copy Email Address</property>
-                <style>
-                  <class name="flat"/>
-                </style>
-              </object>
-            </child>
-            <child>
-              <object class="GtkSeparator">
+                <property name="margin-top">4</property>
+                <property name="margin-bottom">4</property>
               </object>
             </child>
             <child>
               <object class="GtkButton">
                 <property name="action-name">con.show-conversations</property>
-                <property name="label" translatable="yes">Show Conversations</property>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="xalign">0</property>
+                    <property name="label" translatable="yes">Show Conversations</property>
+                  </object>
+                </child>
                 <style>
                   <class name="flat"/>
                 </style>
@@ -124,7 +126,12 @@
             <child>
               <object class="GtkButton" id="open_button">
                 <property name="action-name">con.open</property>
-                <property name="label" translatable="yes">Open in Contacts</property>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="xalign">0</property>
+                    <property name="label" translatable="yes">Open in Contacts</property>
+                  </object>
+                </child>
                 <style>
                   <class name="flat"/>
                 </style>
@@ -133,16 +140,38 @@
             <child>
               <object class="GtkButton" id="save_button">
                 <property name="action-name">con.save</property>
-                <property name="label" translatable="yes">Save in Contacts…</property>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="xalign">0</property>
+                    <property name="label" translatable="yes">Save in Contacts…</property>
+                  </object>
+                </child>
                 <style>
                   <class name="flat"/>
                 </style>
               </object>
             </child>
             <child>
-              <object class="GtkCheckButton" id="load_remote_button">
-                <property name="action-name">con.load-remote</property>
-                <property name="label" translatable="yes">Always Load Remote Images</property>
+              <object class="GtkBox" id="load_remote_row">
+                <property name="orientation">horizontal</property>
+                <property name="spacing">12</property>
+                <property name="margin-start">12</property>
+                <property name="margin-end">12</property>
+                <property name="margin-top">6</property>
+                <property name="margin-bottom">4</property>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="xalign">0</property>
+                    <property name="hexpand">True</property>
+                    <property name="label" translatable="yes">Always Load Remote Images</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkSwitch">
+                    <property name="valign">center</property>
+                    <property name="action-name">con.load-remote</property>
+                  </object>
+                </child>
               </object>
             </child>
           </object>

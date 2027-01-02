@@ -59,7 +59,7 @@ public class Conversation.ContactPopover : Gtk.Popover {
 
     [GtkChild] private unowned Gtk.Button save_button;
 
-    [GtkChild] private unowned Gtk.CheckButton load_remote_button;
+    [GtkChild] private unowned Gtk.Box load_remote_row;
 
     [GtkChild] private unowned Gtk.Box deceptive_pane;
 
@@ -139,7 +139,7 @@ public class Conversation.ContactPopover : Gtk.Popover {
 
             this.open_button.set_visible(is_desktop);
             this.save_button.set_visible(!is_desktop);
-            this.load_remote_button.set_visible(!is_desktop);
+            this.load_remote_row.set_visible(!is_desktop);
 
             GLib.SimpleAction load_remote = (GLib.SimpleAction)
                 actions.lookup_action(ACTION_LOAD_REMOTE);
@@ -246,6 +246,7 @@ public class Conversation.ContactPopover : Gtk.Popover {
 
     private void on_load_remote(GLib.SimpleAction action) {
         bool state = !action.get_state().get_boolean();
+        action.set_state(new GLib.Variant.boolean(state));
         this.set_load_remote_resources.begin(state);
     }
 
