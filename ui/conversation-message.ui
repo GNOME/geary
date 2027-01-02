@@ -16,7 +16,7 @@
       <object class="GtkBox" id="summary">
         <property name="orientation">horizontal</property>
         <property name="hexpand">True</property>
-        <property name="spacing">6</property>
+        <property name="spacing">12</property>
         <child>
           <object class="AdwAvatar" id="avatar">
             <property name="valign">start</property>
@@ -31,7 +31,9 @@
             <child>
               <object class="GtkBox" id="compact_header">
                 <property name="hexpand">True</property>
+                <property name="valign">center</property>
                 <property name="orientation">vertical</property>
+                <property name="spacing">2</property>
 
                 <child>
                   <object class="GtkBox">
@@ -83,6 +85,7 @@
                 <property name="visible">False</property>
                 <property name="hexpand">True</property>
                 <property name="orientation">vertical</property>
+                <property name="spacing">2</property>
                 <child>
                   <object class="GtkGrid" id="from_header">
                     <property name="hexpand">True</property>
@@ -277,7 +280,7 @@
     </child>
     <child>
       <object class="GtkRevealer" id="body_revealer">
-        <property name="transition_type">slide-up</property>
+        <property name="transition_type">slide-down</property>
         <child>
           <object class="GtkBox">
             <property name="orientation">vertical</property>

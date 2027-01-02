@@ -238,10 +238,10 @@ row.geary-folder-popover-list-row > label {
   background: @theme_base_color;
 }
 
-.geary-header-value > flowboxchild label.dim-label:dir(ltr) {
+.geary-header-value > flowboxchild > box > label.dim-label:dir(ltr) {
   margin-left: 6px;
 }
-.geary-header-value > flowboxchild label.dim-label:dir(rtl) {
+.geary-header-value > flowboxchild > box > label.dim-label:dir(rtl) {
   margin-right: 6px;
 }
 
