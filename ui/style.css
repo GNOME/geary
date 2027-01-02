@@ -143,7 +143,7 @@ row.geary-folder-popover-list-row > label {
 }
 
 .conversation-listbox.content > row:hover:last-child {
-  background-color: @theme_base_color;
+  background-color: var(--card-bg-color);
 }
 
 .conversation-listbox.content > row:first-child:not(.geary-loading) {
@@ -162,25 +162,29 @@ row.geary-folder-popover-list-row > label {
 }
 
 .geary-expanded:not(:first-child), .geary-expanded + row {
-  border-top-left-radius: 8px;
-  border-top-right-radius: 8px;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
   margin-top: 6px;
 }
 
 .geary-expanded,
 .geary-expanded-previous-sibling {
-  border-bottom-left-radius: 8px;
-  border-bottom-right-radius: 8px;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
   margin-bottom: 6px;
 }
 
-/* Update this to match any change in above radius value */
 .geary-message-body {
-  margin: 2px;
+  margin: 0;
 }
 
 /* ConversationEmail */
 
+.geary-expanded > .geary_email .geary-message-summary,
+.geary-expanded + row > .geary_email .geary-message-summary {
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+}
 /* ConversationMessage */
 
 .geary-unread-indicator {
